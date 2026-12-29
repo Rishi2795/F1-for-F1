@@ -32,10 +32,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         store: PublishedStore = app.state.store
         log.info(
             "api starting",
-            extra={"ctx": {"env": settings.env, "seasons": store.seasons(), "docs": settings.docs_enabled}},
+            extra={"ctx": {"env": settings.env, "seasons": store.seasons(), "docs": settings.docs_enabled,
+                           "origins": settings.allowed_origins, "trust_proxy": settings.trust_proxy}},
         )
-        if settings.fallback_origin_regex:
-            log.warning("ALLOWED_ORIGINS is not set; allowing localhost and *.vercel.app. Set it in production.")
         yield
 
     app = FastAPI(
@@ -63,11 +62,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(settings.allowed_origins),
-        allow_origin_regex=settings.fallback_origin_regex,
         allow_credentials=False,
         allow_methods=["GET", "HEAD", "OPTIONS"],
         allow_headers=["Content-Type", "If-None-Match", "X-Request-ID"],
-        expose_headers=["ETag", "X-Request-ID"],
+        expose_headers=["ETag", "X-Request-ID", "Retry-After"],
         max_age=3600,
     )
 

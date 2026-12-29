@@ -6,10 +6,12 @@ their mtime changes. Paths are built from validated ints / fixed patterns only.
 
 from __future__ import annotations
 
+import gzip
 import hashlib
 import json
 import logging
 from dataclasses import dataclass
+from functools import cached_property
 from pathlib import Path
 
 log = logging.getLogger("app.store")
@@ -19,6 +21,11 @@ log = logging.getLogger("app.store")
 class Blob:
     content: bytes
     etag: str
+
+    @cached_property
+    def gzipped(self) -> bytes:
+        """Compressed once and kept: doing it per request would let a few clients tie up the server."""
+        return gzip.compress(self.content, compresslevel=6)
 
 
 class PublishedStore:
