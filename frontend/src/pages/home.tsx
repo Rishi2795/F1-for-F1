@@ -2,17 +2,20 @@ import { Link } from "react-router-dom";
 import { NextRace } from "../components/home/nextrace";
 import { Reign } from "../components/home/reign";
 import { SpeedArt } from "../components/home/speedart";
+import { COLOUR, GREY, reveal } from "../lib/colourreveal";
+import { hideBroken } from "../lib/images";
 import { useState, useRef } from "react";
 import { useHomeScenes } from "../lib/homescenes";
 import { SceneDots } from "../components/home/scenedots";
 import { TechTimeline, TechTimelineMobile } from "../components/home/techtimeline";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import Hero from "../components/home/hero";
 import React from "react";
 
 
 
 export default function Home() {
+  const still = useReducedMotion();
   const containerRef = useRef(null);
 
   /* ================= 01. REGULATION DATA ARCHIVE ================= */
@@ -54,11 +57,11 @@ export default function Home() {
 
   /* ================= 03. DRIVER MATRIX DATA ================= */
   const driversData = [
-     {name: "Ayrton Senna", era: "1988–1991", titles: "3× World Champion", color: "#facc15", impact: "The ultimate qualifying specialist. His raw speed and spiritual approach to racing transformed the sport into an art form." },
-    { name: "Michael Schumacher", era: "2000–2004", titles: "7× World Champion", color: "#ef4444", impact: "Redefined professionalism in F1. Ferrari’s dominance was built on relentless testing and operational discipline." },
-    { name: "Sebastian Vettel", era: "2010–2013", titles: "4× World Champion", color: "#3b82f6", impact: "Mastered peak-downforce aero. His success highlighted regulation exploitation and car-driver harmony." },
-    { name: "Lewis Hamilton", era: "2014–2020", titles: "7× World Champion", color: "#14b8a6", impact: "The reference of the hybrid era: adaptable, intelligent, and elite across massive technical refinements." },
-    { name: "Max Verstappen", era: "2021–Present", titles: "4× World Champion", color: "#f97316", impact: "Combines aggressive precision with strategic maturity, defining the ground-effect era through tyre control." },
+     {name: "Ayrton Senna", era: "1988–1991", titles: "3× World Champion", img: "https://static.nationalgeographicbrasil.com/files/styles/image_3200/public/senna_divulgacao-gov-bra--1-.jpeg.webp?w=1600&h=1067&p=top", color: "#facc15", impact: "The ultimate qualifying specialist. His raw speed and spiritual approach to racing transformed the sport into an art form." },
+    { name: "Michael Schumacher", era: "2000–2004", titles: "7× World Champion", img: "https://www.merkur.de/assets/images/40/852/40852597-michael-schumacher-laesst-die-korken-knallen-2ta7xEQOSTBG.jpg", color: "#ef4444", impact: "Redefined professionalism in F1. Ferrari’s dominance was built on relentless testing and operational discipline." },
+    { name: "Sebastian Vettel", era: "2010–2013", titles: "4× World Champion", img: "https://cdn.mos.cms.futurecdn.net/c6CmwiEQ2cHYUqYAK45ed8.jpg", color: "#3b82f6", impact: "Mastered peak-downforce aero. His success highlighted regulation exploitation and car-driver harmony." },
+    { name: "Lewis Hamilton", era: "2014–2020", titles: "7× World Champion", img: "https://a.espncdn.com/photo/2024/1120/r1417327_1296x729_16-9.jpg", color: "#14b8a6", impact: "The reference of the hybrid era: adaptable, intelligent, and elite across massive technical refinements." },
+    { name: "Max Verstappen", era: "2021–Present", titles: "4× World Champion", img: "https://4kwallpapers.com/images/wallpapers/max-verstappen-f1-1280x1280-13972.jpeg", color: "#f97316", impact: "Combines aggressive precision with strategic maturity, defining the ground-effect era through tyre control." },
   ];
 
   /* ================= 04. REGULATION TIMELINE ================= */
@@ -351,7 +354,19 @@ export default function Home() {
         >
           {/* Background Image: Changed to 70% height on mobile to ensure face is visible */}
           <div className="absolute inset-0 h-[70%] md:h-full transition-transform duration-1000 group-hover:scale-[1.05]">
-            <SpeedArt color={d.color} seed={i + 1} className="h-full w-full" />
+            <SpeedArt color={d.color} seed={i + 1} className="absolute inset-0 h-full w-full" />{/* seen only if the photo does not load */}
+            <motion.img 
+              initial={still ? false : GREY}
+              whileInView={COLOUR}
+              viewport={{ once: true, amount: 0.35 }}
+              transition={reveal(i)}
+              src={d.img}
+              alt={d.name}
+              referrerPolicy="no-referrer"
+              onError={hideBroken}
+              loading="lazy"
+              className="absolute inset-0 w-full h-full object-cover object-top" /* object-top keeps faces visible */
+            />
             <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-[#050505]/20 to-transparent" />
           </div>
 

@@ -1,9 +1,8 @@
 /** Official driver portraits: a standard studio shot in team kit, on a transparent background, published by Formula 1.
  *
  *  The pictures belong to Formula 1 and are shown straight from its server (never copied into this project), with a credit.
- *  They are OFF unless the site is built with VITE_DRIVER_HEADSHOTS=on: by default every driver shows the site's own drawing in
- *  their team's colour, and nothing is requested from Formula 1. */
-export const OFFICIAL_HEADSHOTS = import.meta.env.VITE_DRIVER_HEADSHOTS === "on";
+ *  Set VITE_DRIVER_HEADSHOTS=off at build time to switch them off everywhere: every driver then shows the number design. */
+export const OFFICIAL_HEADSHOTS = import.meta.env.VITE_DRIVER_HEADSHOTS !== "off";
 const HOSTS = ["media.formula1.com", "www.formula1.com"]; // both are Formula 1's own (the older portraits are served from www)
 
 /** The link at a given size, or null for anything that is not an https png on one of F1's own hosts.

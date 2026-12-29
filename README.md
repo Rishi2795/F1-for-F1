@@ -76,7 +76,7 @@ Deployment (Vercel for the site, Render for the API, no database) is in [docs/de
 
 ## Disclaimer
 
-This project uses publicly available race data for educational and analytical purposes. It is not endorsed by Formula 1, the FIA, or any team. Drivers are shown as drawings in their team's colour; Formula 1's own portraits are off unless the site is built with `VITE_DRIVER_HEADSHOTS=on`, and are then shown from formula1.com with a credit; headlines and links belong to their publishers.
+This project uses publicly available race data for educational and analytical purposes. It is not endorsed by Formula 1, the FIA, or any team. Driver portraits are the property of Formula 1 and are shown from formula1.com with a credit; headlines and links belong to their publishers.
 
 ## Author
 
