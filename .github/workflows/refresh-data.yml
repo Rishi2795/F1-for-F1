@@ -1,15 +1,19 @@
 name: Refresh data
 
-# Pulls the latest results, rebuilds the models and forecasts, runs every data-quality gate, and opens a pull
-# request if anything changed. Merging it redeploys the site. Nothing here needs a login or a secret: every
-# source is free and public.
+# Pulls the latest results, rebuilds the models and forecasts, runs every data-quality gate, and publishes the result
+# straight to main, which redeploys the API. No person and no secret is involved: every source is free and public.
+#
+# Two jobs on purpose. "build" runs all the third-party code and can only read the repository. "publish" can write, and
+# runs nothing but git and GitHub's own command line on the files "build" produced.
 on:
   schedule:
-    # Race weekends: look every 20 minutes from Sunday midday to Monday small hours (UTC), which covers every flag-to-flag
-    # window from Australia to Las Vegas. A run with nothing new changes nothing and opens no pull request.
+    # Race weekends: look every 20 minutes from Sunday morning to Monday small hours (UTC), which covers every
+    # flag-to-flag window from Australia to Las Vegas.
     - cron: "*/20 5-23 * * 0"
     - cron: "*/20 0-3 * * 1"
-    - cron: "30 6 * * *"   # and once a day for everything else (late corrections, qualifying, standings)
+    # Fridays and Saturdays: pick up each practice and qualifying session so the forecast uses it.
+    - cron: "15 */3 * * 5,6"
+    - cron: "30 6 * * *"   # and once a day for everything else (late corrections, qualifying, standings, news)
   workflow_dispatch:
     inputs:
       seasons:
@@ -17,47 +21,112 @@ on:
         required: false
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 concurrency:
   group: refresh-data
   cancel-in-progress: false
 
 jobs:
-  refresh:
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 75  # the replay download for a new race is the slow part (OpenF1 rate-limits)
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main  # a queued run must build on what the run before it published
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
           cache: pip
-          cache-dependency-path: pipeline/requirements-dev.txt
-      - run: pip install -r pipeline/requirements-dev.txt
-      - name: Refresh (ingest, qualifying, derived stats, ratings, forecasts, gates)
+          cache-dependency-path: |
+            pipeline/requirements-dev.txt
+            backend/requirements.txt
+      - run: pip install -r pipeline/requirements-dev.txt -r backend/requirements.txt
+      - name: Refresh (ingest, qualifying, practice, derived stats, ratings, forecasts, gates)
         working-directory: pipeline
         env:
           SEASONS: ${{ inputs.seasons }}
         run: python -m f1data refresh ${SEASONS:+--seasons "$SEASONS"}
-      - name: Open a pull request if the data changed
-        env:
-          GH_TOKEN: ${{ github.token }}
-          # Set the repository variable AUTO_MERGE to "true" to merge as soon as the checks pass (needs "Allow auto-merge"
-          # and a required CI check on main). Otherwise the pull request waits for a person, and so does the site.
-          AUTO_MERGE: ${{ vars.AUTO_MERGE }}
+      - name: Is there anything worth publishing?
+        id: diff
+        run: bash scripts/data_changed.sh >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: steps.diff.outputs.changed == 'true'
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: The website still works with the new data
+        if: steps.diff.outputs.changed == 'true'
+        working-directory: frontend
         run: |
-          # Every run appends to the audit log, so only the published data decides whether anything is new.
-          if [ -z "$(git status --porcelain backend/data/published)" ]; then echo "Nothing new."; exit 0; fi
-          branch="data-refresh/$(date -u +%Y-%m-%d)"
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run e2e:live
+      - name: Pack the data
+        if: steps.diff.outputs.changed == 'true'
+        run: tar -czf data.tar.gz backend/data/published audit
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.diff.outputs.changed == 'true'
+        with:
+          name: data
+          path: data.tar.gz
+          retention-days: 3
+
+  publish:
+    needs: build
+    if: needs.build.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write  # push the data to main
+      actions: write   # start CI on it
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: data
+      - name: Publish to main
+        run: |
+          rm -rf backend/data/published audit
+          tar -xzf data.tar.gz backend/data/published audit
           git config user.name "f1-data-bot"
           git config user.email "f1-data-bot@users.noreply.github.com"
-          git checkout -B "$branch"
           git add -A backend/data/published audit
-          git commit -m "Refresh data $(date -u +%Y-%m-%d)"
-          git push --force origin "$branch"
-          gh pr create --base main --head "$branch" --title "Refresh data $(date -u +%Y-%m-%d)" \
-            --body "Automated refresh. All data-quality gates passed (validate, audit chain). Merge to redeploy." \
-            || gh pr edit "$branch" --body "Automated refresh. All gates passed."
-          if [ "$AUTO_MERGE" = "true" ]; then gh pr merge "$branch" --auto --squash; fi
+          git commit -m "Refresh data $(date -u +'%Y-%m-%d %H:%M') UTC"
+          for attempt in 1 2 3; do
+            git push origin HEAD:main && exit 0
+            echo "main moved on (attempt $attempt): replaying the data on top of it"
+            git pull --rebase origin main
+          done
+          exit 1
+      # A push made with the built-in token starts no other workflow, and Render only deploys a commit whose checks have
+      # passed. So CI is started here by hand.
+      - name: Start CI, which lets the API deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref main
+
+  alert:
+    needs: [build, publish]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Open an issue when the refresh fails, close it when it works again
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OK: ${{ needs.build.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.publish.result) }}
+        run: bash scripts/alert.sh "Data refresh is failing" "$OK" "The scheduled data refresh failed, so the site is not getting new results."
