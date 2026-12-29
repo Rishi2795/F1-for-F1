@@ -21,7 +21,7 @@ services:
         value: production
       - key: ALLOWED_ORIGINS
         value: https://f1-for-f1.vercel.app
-      - key: TRUST_PROXY # Render adds exactly one proxy hop
+      - key: TRUST_PROXY # requests only arrive through Cloudflare and Render's proxy (this is the default on Render)
         value: "true"
       - key: RATE_LIMIT_PER_MINUTE
         value: "240"

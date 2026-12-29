@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useApi } from "../../hooks/useApi";
 import { Skeleton } from "../ui/states";
 import { tag } from "../../lib/tag";
+import { pct } from "../../lib/forecast";
 import type { ForecastModelCard } from "../../types/api";
 
 /** Methodology section for the forecasts: what goes in, how odds are made, and where to see the scores. */
@@ -18,7 +19,8 @@ export function ForecastModelSection({ n }: { n?: string }) {
           </ul>
           <p className="text-zinc-400">
             Settings are learned on {card.tuning.seasons.join(", ")} and scored on {card.test.races} races from {card.test.seasons[0]} onward, with each
-            season using only earlier seasons. The scorecard, track record and limits are on the <Link to="/forecast#accuracy" className="text-zinc-200 underline underline-offset-4 hover:text-white">forecast page</Link>.
+            season using only earlier seasons.
+            {card.practice_comparison && ` Practice pace was tested the same way: before qualifying, on the same ${card.practice_comparison.with.races} races, the model picked the winner ${pct(card.practice_comparison.with.winner_top1)} of the time with it and ${pct(card.practice_comparison.without.winner_top1)} without.`} The scorecard, track record and limits are on the <Link to="/forecast#accuracy" className="text-zinc-200 underline underline-offset-4 hover:text-white">forecast page</Link>.
           </p>
         </>
       )}

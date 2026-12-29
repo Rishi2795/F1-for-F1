@@ -1,0 +1,46 @@
+name: Monitor the live site
+
+# Checks what visitors actually get: fresh data, HTTPS, CORS and security headers. Opens an issue when something is
+# wrong and closes it once it is right again.
+on:
+  schedule:
+    - cron: "47 */4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: monitor
+
+env:
+  API_URL: https://f1-for-f1.onrender.com
+  SITE_URL: https://f1-for-f1.vercel.app
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Is the live data up to date?
+        id: fresh
+        continue-on-error: true
+        run: python scripts/check_freshness.py "$API_URL"
+      - name: Is the live API healthy and locked down?
+        id: safe
+        continue-on-error: true
+        run: python scripts/check_deploy.py "$API_URL" --origin "$SITE_URL"
+      - run: bash scripts/alert.sh "The live data is out of date" "$OK" "Visitors are seeing old data."
+        env:
+          OK: ${{ steps.fresh.outcome == 'success' }}
+      - run: bash scripts/alert.sh "The live API failed its health or security checks" "$OK" "See the failing lines in the run."
+        env:
+          OK: ${{ steps.safe.outcome == 'success' }}

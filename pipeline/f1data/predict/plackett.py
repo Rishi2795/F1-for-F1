@@ -10,6 +10,7 @@ import math
 import random
 
 POINTS = (25, 18, 15, 12, 10, 8, 6, 4, 2, 1)
+SPRINT_POINTS = (8, 7, 6, 5, 4, 3, 2, 1)
 
 
 def _dot(w: list[float], f: list[float]) -> float:
@@ -91,6 +92,16 @@ def finishing_order(strength: list[float], p_dnf: list[float], rng: random.Rando
     return [i for _, i in running] + retired, len(running)
 
 
+def _place_at(counts: list[int], share: float) -> int:
+    """The finishing place below which `share` of the counted races fall (1 = won)."""
+    target, seen = share * sum(counts), 0
+    for place, count in enumerate(counts, start=1):
+        seen += count
+        if seen and seen >= target:
+            return place
+    return len(counts)
+
+
 def race_odds(strength: list[float], p_dnf: list[float], trials: int, seed: int) -> list[dict[str, float]]:
     """Monte Carlo summary per driver: win, podium, top-10, retirement chance, expected position and points."""
     rng = random.Random(seed)
@@ -98,6 +109,7 @@ def race_odds(strength: list[float], p_dnf: list[float], trials: int, seed: int)
     wins, podium, top10, dnf = [0] * n, [0] * n, [0] * n, [0] * n
     pos_sum = [0.0] * n
     pts = [0.0] * n
+    places = [[0] * n for _ in range(n)]  # finishing places, counting only the races a driver finishes
     for _ in range(trials):
         order, finished = finishing_order(strength, p_dnf, rng)
         for place, i in enumerate(order):
@@ -105,6 +117,7 @@ def race_odds(strength: list[float], p_dnf: list[float], trials: int, seed: int)
             if place >= finished:
                 dnf[i] += 1
                 continue
+            places[i][place] += 1
             wins[i] += place == 0
             podium[i] += place < 3
             top10[i] += place < 10
@@ -118,6 +131,8 @@ def race_odds(strength: list[float], p_dnf: list[float], trials: int, seed: int)
             "dnf": dnf[i] / trials,
             "exp_pos": pos_sum[i] / trials,
             "exp_points": pts[i] / trials,
+            "pos_lo": _place_at(places[i], 0.1),
+            "pos_hi": _place_at(places[i], 0.9),
         }
         for i in range(n)
     ]

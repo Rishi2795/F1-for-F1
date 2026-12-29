@@ -5,12 +5,13 @@ import { ToolCarousel, type CarouselTool } from "../components/pitwall/carousel"
 import { PageHead } from "../components/ui/pagehead";
 import { pct } from "../lib/forecast";
 import type { NextForecasts, RaceIndexEntry } from "../types/api";
+import { resultSeasons, type SeasonList } from "../lib/seasons";
 
 /** The hub: every tool, each as the question it answers. */
 export default function PitWall() {
   useDocumentTitle("Pit Wall");
   const next = useApi<NextForecasts>("/predictions/next").data;
-  const seasons = useApi<{ seasons: number[] }>("/seasons").data?.seasons ?? [];
+  const seasons = resultSeasons(useApi<SeasonList>("/seasons").data);
   const latest = seasons.length ? Math.max(...seasons) : undefined;
   const races = useApi<{ races: RaceIndexEntry[] }>(latest ? `/seasons/${latest}/races` : null).data;
   const best = [...(races?.races ?? [])].filter((r) => r.excitement != null).sort((a, b) => (b.excitement as number) - (a.excitement as number))[0];

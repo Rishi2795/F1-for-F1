@@ -8,6 +8,7 @@ from fastapi.responses import Response
 from app.core.errors import ApiError
 from app.core.store import Blob, PublishedStore
 
+GZIP_FROM = 500  # bytes; smaller answers are not worth compressing
 CACHE_CONTROL = "public, max-age=300, stale-while-revalidate=3600"
 
 
@@ -34,6 +35,9 @@ def json_response(request: Request, blob: Blob) -> Response:
     headers = {"ETag": blob.etag, "Cache-Control": CACHE_CONTROL}
     if etag_matches(request.headers.get("if-none-match"), blob.etag):
         return Response(status_code=304, headers=headers)
+    if len(blob.content) >= GZIP_FROM and "gzip" in request.headers.get("accept-encoding", ""):
+        headers |= {"Content-Encoding": "gzip", "Vary": "Accept-Encoding"}
+        return Response(content=blob.gzipped, media_type="application/json", headers=headers)
     return Response(content=blob.content, media_type="application/json", headers=headers)
 
 

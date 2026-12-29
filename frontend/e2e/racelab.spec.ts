@@ -4,7 +4,14 @@ import { expect, test } from "@playwright/test";
 test.describe("race lab replay", () => {
   test("shows real positions, lets you pick up to two drivers, and clears the selection", async ({ page }) => {
     await page.goto("/race/2026/9/lab");
-    await expect(page.getByText("REAL POSITIONS")).toBeVisible();
+    // the heavy position file is only fetched once the replay is used
+    let asked = 0;
+    page.on("request", (r) => { if (r.url().endsWith("/replay")) asked += 1; });
+    await expect(page.getByText("ESTIMATED POSITIONS")).toBeVisible();
+    expect(asked).toBe(0);
+    await page.getByRole("button", { name: "PLAY", exact: true }).click();
+    await expect(page.getByText("REAL POSITIONS", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "PAUSE", exact: true }).click();
     const order = page.getByRole("list", { name: /Running order/ });
     for (const code of ["HAM", "LEC", "RUS"]) await order.getByRole("button", { name: code }).click();
     await expect(order.getByRole("button", { name: "HAM" })).toHaveAttribute("aria-pressed", "false"); // the oldest pick drops off

@@ -11,8 +11,8 @@ export type WhatIf = { label: string; note: string; summary: Summary };
 const place = (n: number) => `P${n.toFixed(1)}`;
 
 export function ResultsPanel({
-  mine, reference, referenceLabel, whatIf, runs,
-}: { mine: Summary; reference: Summary | null; referenceLabel: string | null; whatIf: WhatIf[]; runs: number }) {
+  mine, reference, referenceLabel, whatIf, runs, findings,
+}: { mine: Summary; reference: Summary | null; referenceLabel: string | null; whatIf: WhatIf[]; runs: number; findings: string[] }) {
   const delta = reference ? reference.meanPosition - mine.meanPosition : 0;
   const verdict =
     !reference ? null : Math.abs(delta) < 0.15 ? "About level with the fastest plan." : delta > 0 ? `Better than the fastest plan by ${delta.toFixed(1)} places on average.` : `The fastest plan finishes ${(-delta).toFixed(1)} places higher on average.`;
@@ -28,6 +28,14 @@ export function ResultsPanel({
           { label: "Did not finish", value: mine.dnf, format: pct0, sub: "mechanical or accident" },
         ]}
       />
+      <Reveal delay={0.35}>
+        <section aria-labelledby="sim-findings" className="glass p-5 md:p-6">
+          <h3 id="sim-findings" className="mb-3 font-mono text-[11px] uppercase tracking-[0.35em] text-zinc-300">What these races tell you</h3>
+          <ul className="list-disc space-y-2 pl-5 text-zinc-200">
+            {findings.map((f) => <li key={f}>{f}</li>)}
+          </ul>
+        </section>
+      </Reveal>
       {verdict && <Reveal delay={0.4}><p className="text-lg text-white" role="status">{verdict} <span className="text-sm text-zinc-400">(Compared with {referenceLabel}, same {runs} races of luck.)</span></p></Reveal>}
 
       <Reveal delay={0.5}><Histogram finish={mine.finish} reference={reference?.finish ?? null} /></Reveal>

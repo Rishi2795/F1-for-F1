@@ -41,3 +41,19 @@ race. The model card (`model.json`) holds the weights, the settings, the fingerp
 
 Retirements are close to unpredictable. Upgrades and damage are invisible until they show up in a race. Sprint points
 are not simulated. Weather, safety cars and strategy are part of the uncertainty. The test set is small (about 70 races).
+
+## Practice pace
+
+Once a weekend has practised, the forecast before qualifying also uses each driver's (and team's) best practice lap, as a
+percentage off the quickest. `python -m f1data practice` writes one small file per race (`practice/{season}_{round}.json`)
+and `refresh` runs it for every season that is missing one. On the same 71 test races (2024 to 2026) it moved winner log
+loss from 1.89 to 1.81 and winners picked from 23% to 28%. After qualifying it added nothing measurable, so the
+post-qualifying forecast does not use it. The current figures are in `predictions/model.json` (`practice_comparison`).
+
+## The simulator against real races
+
+`cd frontend && npm run sim:backtest` replays real dry races with their real grids and strategies, fits the pace spread,
+traffic cost and overtaking threshold on 2024, scores 2025 to 2026, and writes `src/lib/sim/validation.json`. The fitted
+numbers are copied by hand into the constants at the top of `src/lib/sim/race.ts`. Circuit tyre figures still come from a
+fit that includes the replayed races, so the score flatters the simulator slightly. It beats "finish where you start" on
+average places (2.2 against 2.3) but is far behind "pole wins" at picking winners (49% against 72%).

@@ -53,7 +53,7 @@ def data_dir(tmp_path: Path) -> Path:
 def make_settings(data_dir: Path, **overrides) -> Settings:
     base = dict(
         env="development", data_dir=data_dir, log_level="WARNING",
-        allowed_origins=("http://localhost:5173",), fallback_origin_regex=None,
+        allowed_origins=("http://localhost:5173",),
         docs_enabled=False, rate_limit_per_minute=1000, log_ip_salt="test", trust_proxy=False,
     )
     return Settings(**{**base, **overrides})

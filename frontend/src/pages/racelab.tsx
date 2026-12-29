@@ -12,6 +12,7 @@ import { PaceBoxes } from "../components/racelab/paceboxes";
 import { Replay } from "../components/racelab/replay";
 import { TrackReplay } from "../components/racelab/trackreplay";
 import { WhereItWentWrong } from "../components/racelab/wrong";
+import { JumpNav } from "../components/ui/jumpnav";
 import { slugify } from "../lib/slug";
 import { TelemetryLab } from "../components/racelab/telemetrylab";
 import { buildEvents } from "../lib/events";
@@ -21,17 +22,17 @@ export default function RaceLab() {
   const { year = "", round = "" } = useParams();
   const race = useApi<RaceDoc>(`/seasons/${year}/races/${round}`);
   const laps = useApi<LapDoc>(`/seasons/${year}/races/${round}/laps`);
-  // The heavy files load in order of need so the lap data is never held up: laps first, then the real-position replay
-  // (about 0.8 MB compressed, newest races only), then the telemetry and the race-control messages. With the browser's
-  // data-saver on they are skipped and the replay falls back to lap timing, which it says on screen.
+  // Only what is on screen is fetched. The real-position replay is the heaviest file on the site (about 3 MB, newest races only),
+  // so it waits until someone presses play or moves the clock; until then the cars are placed from lap timing, which it says on
+  // screen. With the browser's data-saver on, neither it nor the telemetry is fetched at all.
   const saver = typeof navigator !== "undefined" && (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
   const base = `/seasons/${year}/races/${round}`;
   const lapsReady = !laps.loading;
-  const replayState = useApi<ReplayDoc>(lapsReady && !saver ? `${base}/replay` : null);
-  const replay = replayState.data; // absent for older races: the replay falls back to timing
-  const afterReplay = lapsReady && !replayState.loading;
-  const telemetry = useApi<TelemetryDoc>(afterReplay && !saver ? `${base}/telemetry` : null).data; // absent before 2023: section left out
-  const incidents = useApi<IncidentDoc>(afterReplay ? `${base}/incidents` : null).data; // race-control messages, where published
+  const [used, setUsed] = useState<string | null>(null); // the race whose replay has been used
+  const replayState = useApi<ReplayDoc>(used === base && !saver ? `${base}/replay` : null);
+  const replay = replayState.data; // absent for older races: the replay stays on timing
+  const telemetry = useApi<TelemetryDoc>(lapsReady && !saver ? `${base}/telemetry` : null).data; // absent before 2023: section left out
+  const incidents = useApi<IncidentDoc>(lapsReady ? `${base}/incidents` : null).data; // race-control messages, where published
   const circuit = useApi<CircuitDoc>(race.data ? `/circuits/${slugify(race.data.location)}` : null).data;
   const [clock, setClock] = useState(0);
   const outline = circuit?.outline?.points;
@@ -50,8 +51,9 @@ export default function RaceLab() {
         {laps.error && <ErrorState error={laps.error} onRetry={laps.reload} subject="lap data" backTo={{ href: `/race/${year}/${round}`, label: "Back to the race" }} />}
         {race.data && laps.data && (
           <>
+            <JumpNav items={[{ id: "replay-h", label: "Track map" }, ...(outline && telemetry && telemetry.drivers.length > 0 ? [{ id: "tel-h", label: "Fastest lap" }] : []), { id: "wrong-h", label: "What went wrong" }, { id: "gap-h", label: "Gaps" }, { id: "boxes-h", label: "Pace" }, { id: "evo-h", label: "Track evolution" }, { id: "cmp-h", label: "Compare" }, { id: "inc-h", label: "Flags" }]} />
             <Block id="replay-h" n="01" title="Track" accent="replay" note={outline ? "The race played back on the circuit" : "Scrub through the race lap by lap"}>
-              {outline && replayState.loading ? <Skeleton className="h-[480px]" /> : outline ? <TrackReplay doc={laps.data} drivers={race.data.drivers} outline={outline} telemetry={telemetry} replay={replay} incidents={incidents} events={buildEvents(laps.data, race.data.drivers, incidents)} t={clock} setT={setClock} /> : <Replay doc={laps.data} drivers={race.data.drivers} />}
+              {outline ? <TrackReplay doc={laps.data} drivers={race.data.drivers} outline={outline} telemetry={telemetry} replay={replay} incidents={incidents} events={buildEvents(laps.data, race.data.drivers, incidents)} t={clock} setT={setClock} onUse={() => setUsed(base)} loadingReal={replayState.loading} /> : <Replay doc={laps.data} drivers={race.data.drivers} />}
             </Block>
             {outline && telemetry && telemetry.drivers.length > 0 && (
               <Block id="tel-h" n="02" title="Fastest lap" accent="telemetry" note="Zoom in and read the car at any point of the track">
@@ -59,7 +61,7 @@ export default function RaceLab() {
               </Block>
             )}
             <Block id="wrong-h" n="03" title="Where it" accent="went wrong" note="Pick a driver to see the moments that cost them">
-              <WhereItWentWrong doc={laps.data} drivers={race.data.drivers} onJump={(time) => { setClock(time); document.getElementById("replay-h")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} />
+              <WhereItWentWrong doc={laps.data} drivers={race.data.drivers} onJump={(time) => { setUsed(base); setClock(time); document.getElementById("replay-h")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} />
             </Block>
             <Block id="gap-h" n="04" title="Gap to" accent="the leader" note="How the race stretched and bunched"><GapChart doc={laps.data} drivers={race.data.drivers} /></Block>
             <Block id="boxes-h" n="05" title="Pace" accent="distribution" note="Speed and consistency on clean laps"><PaceBoxes doc={laps.data} drivers={race.data.drivers} /></Block>

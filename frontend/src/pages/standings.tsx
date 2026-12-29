@@ -10,6 +10,7 @@ import { ProgressionChart, type ChartMode, type Series } from "../components/sta
 import { Podium, type PodiumEntry } from "../components/standings/podium";
 import { DriverAvatar } from "../components/ui/driveravatar";
 import type { SeasonStandings, StandingsConstructor, StandingsDriver } from "../types/api";
+import { resultSeasons, type SeasonList } from "../lib/seasons";
 
 type Tab = "drivers" | "constructors";
 const CHART_DEFAULT = 6;
@@ -18,8 +19,8 @@ const FALLBACK = "#a1a1aa";
 
 /** /standings → the latest season. */
 export function StandingsRedirect() {
-  const { data, error, reload } = useApi<{ seasons: number[] }>("/seasons");
-  if (data?.seasons.length) return <Navigate to={`/season/${data.seasons[0]}`} replace />;
+  const { data, error, reload } = useApi<SeasonList>("/seasons");
+  if (data?.seasons.length) return <Navigate to={`/season/${resultSeasons(data)[0]}`} replace />;
   if (error) return <ErrorState error={error} onRetry={reload} subject="season" />;
   return <PageSkeleton />;
 }
@@ -57,7 +58,7 @@ export default function Standings() {
   const { year = "" } = useParams();
   const navigate = useNavigate();
   const valid = /^\d{4}$/.test(year);
-  const seasons = useApi<{ seasons: number[] }>("/seasons").data?.seasons ?? [];
+  const seasons = resultSeasons(useApi<SeasonList>("/seasons").data);
   const { data, error, reload } = useApi<SeasonStandings>(valid ? `/seasons/${year}/standings` : null);
   const [highlight, setHighlight] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);

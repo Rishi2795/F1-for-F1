@@ -29,7 +29,11 @@ export type RaceConfig = {
   copilot?: boolean;
   /** How the player's engineers act when following a plan. */
   rules?: PlayerRules;
+  /** Overrides for the values fitted against real races; only the backtest sets these. */
+  tuning?: Partial<Tuning>;
 };
+
+export type Tuning = { formS: number; dnfP: number; traffic: number; pass: number };
 
 /** `pit` boxes the player's car at the end of this lap; `hold` keeps it out when the engineers would have boxed. */
 export type Command = { pit?: Compound | null; mode?: ModeKey; hold?: boolean };
@@ -52,6 +56,7 @@ type CarState = {
   compounds: Compound[];
   used: Set<Compound>;
   jitter: number;
+  held: number; // green laps spent stuck behind a car it could not pass
   wetDelay: number;
   dsq: boolean;
   outLap: number; // the lap a car retires on (Infinity: it finishes)
@@ -72,6 +77,8 @@ export type CarResult = {
   compounds: Compound[];
   dsq: boolean;
   dnf: number | null; // lap of retirement
+  grid: number;
+  held: number;
   player: boolean;
 };
 
@@ -92,8 +99,12 @@ export type Standing = {
 };
 
 export const POINTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
-export const FORM_S = 0.38; // race-to-race spread of a driver's pace (set-up, conditions, luck)
-export const DNF_P = 0.07; // chance a car does not finish
+// The four values below are fitted by replaying real races (`npm run sim:backtest`; see validation.json).
+export const FORM_S = 0.5; // race-to-race spread of a driver's pace (set-up, conditions, luck)
+export const DNF_P = 0.098; // chance a car does not finish (counted from the 2024 races)
+export const TRAFFIC = 3.5; // multiplier on the time lost following another car
+export const PASS_S = 3; // how much quicker a lap a car must be to get past, scaled by how hard the circuit is
+const HELD_GAP_S = 0.2; // where a car that could not pass stays
 const START_GAP_S = 0.3;
 const BUNCH_S = 1.1;
 const RESTART_GAP_S = 0.4; // cars line up on the grid again after a red flag
@@ -115,8 +126,11 @@ export class Race {
   /** safety cars, VSCs and red flags: a copy, so race control can add to it without touching the scenario */
   readonly events: Required<RaceEvents>;
 
+  private readonly tune: Tuning;
+
   constructor(cfg: RaceConfig) {
     this.cfg = cfg;
+    this.tune = { formS: FORM_S, dnfP: DNF_P, traffic: TRAFFIC, pass: PASS_S, ...cfg.tuning };
     this.events = { sc: [...cfg.events.sc], vsc: [...cfg.events.vsc], red: [...(cfg.events.red ?? [])] };
     this.rand = rng(cfg.seed);
     this.cars = cfg.cars.map((spec, idx) => {
@@ -136,10 +150,11 @@ export class Race {
         positions: [],
         compounds: [],
         used: new Set<Compound>([first.compound]),
-        jitter: gauss(this.rand) * FORM_S,
+        jitter: gauss(this.rand) * this.tune.formS,
+        held: 0,
         wetDelay: -1,
         dsq: false,
-        outLap: this.rand() < DNF_P ? 2 + Math.floor(this.rand() * (cfg.total - 2)) : Infinity,
+        outLap: this.rand() < this.tune.dnfP ? 2 + Math.floor(this.rand() * (cfg.total - 2)) : Infinity,
       };
     });
     this.order = this.ranked().map((c) => c.idx);
@@ -193,7 +208,7 @@ export class Race {
     this.order.forEach((id, pos) => {
       if (pos > 0 && this.cars[id].outLap > this.lap) gapAhead.set(id, this.cars[id].t - this.cars[this.order[pos - 1]].t);
     });
-    const dirty = 0.1 + 0.5 * (1 - overtakingEase(k));
+    const dirty = (0.1 + 0.5 * (1 - overtakingEase(k))) * this.tune.traffic;
     const pitLoss = k.pit_loss_s * (flag === "sc" ? 0.55 : flag === "vsc" ? 0.7 : 1);
 
     for (const c of this.cars) {
@@ -242,6 +257,7 @@ export class Race {
       c.t += t;
     }
 
+    if (flag === "green" && lap > 1 && lap !== this.restartLap) this.holdUp(lap);
     if (flag === "sc") this.bunchUp(lap);
     this.lap = lap;
     this.order = this.ranked().map((c) => c.idx);
@@ -250,6 +266,23 @@ export class Race {
     else if (this.events.red.includes(lap)) this.stopRace(events, "Red flag: the race is stopped");
     this.feed.push(...events);
     return { flag, wetness: wet, events };
+  }
+
+  /** Track position: a car that is not clearly quicker than the one ahead stays behind it. Stops still get past. */
+  private holdUp(lap: number): void {
+    const need = this.tune.pass * (1.3 - overtakingEase(this.cfg.circuit));
+    const running = this.order.map((id) => this.cars[id]).filter((c) => c.outLap > lap && !c.pits.includes(lap));
+    for (let i = 1; i < running.length; i++) {
+      const ahead = running[i - 1];
+      const car = running[i];
+      const quicker = ahead.laps[ahead.laps.length - 1] - car.laps[car.laps.length - 1];
+      if (car.t < ahead.t + HELD_GAP_S && quicker < need) {
+        const lost = ahead.t + HELD_GAP_S - car.t;
+        car.laps[car.laps.length - 1] += lost;
+        car.t += lost;
+        car.held += 1;
+      }
+    }
   }
 
   /** Behind the safety car the field closes up. */
@@ -406,10 +439,10 @@ export class Race {
       Object.assign(c, {
         t: o.t, compound: o.compound, age: o.age, mode: o.mode, plan: o.plan, stintIdx: o.stintIdx, stintLap: o.stintLap,
         pits: [...o.pits], laps: [...o.laps], positions: [...o.positions], compounds: [...o.compounds], used: new Set(o.used),
-        jitter: o.jitter, wetDelay: o.wetDelay, dsq: o.dsq,
+        jitter: o.jitter, held: o.held, wetDelay: o.wetDelay, dsq: o.dsq,
       });
       const alive = o.outLap > this.lap;
-      c.outLap = alive ? (r.rand() < DNF_P * (left / this.cfg.total) ? this.lap + 1 + Math.floor(r.rand() * left) : Infinity) : o.outLap;
+      c.outLap = alive ? (r.rand() < this.tune.dnfP * (left / this.cfg.total) ? this.lap + 1 + Math.floor(r.rand() * left) : Infinity) : o.outLap;
     });
     r.order = [...this.order];
     return r;
@@ -447,6 +480,8 @@ export class Race {
       compounds: c.compounds,
       dsq: c.dsq,
       dnf: c.outLap <= this.lap ? c.outLap : null,
+      grid: c.spec.grid,
+      held: c.held,
       player: !!c.spec.player,
     }));
   }

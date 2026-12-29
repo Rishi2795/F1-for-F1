@@ -22,10 +22,10 @@ Environment (Settings → Environment):
 | Variable | Value | Why |
 |---|---|---|
 | `PYTHON_VERSION` | `3.12.10` | Render ignores `runtime.txt`; the full version is required. Tested locally on 3.12.10 |
-| `APP_ENV` | `production` | Disables `/docs`, enables HSTS |
-| `ALLOWED_ORIGINS` | `https://f1-for-f1.vercel.app` | **Set this.** Comma-separate extra origins (custom domain). If unset, the API allows `localhost` and any `*.vercel.app` and logs a warning |
-| `TRUST_PROXY` | `true` | Render is exactly one proxy hop. Without it every visitor shares one IP and the rate limiter throttles everyone together |
-| `RATE_LIMIT_PER_MINUTE` | `240` | Per client; `0` disables |
+| `APP_ENV` | leave unset | On Render the API is in production mode by itself: `/docs` off, HSTS on |
+| `ALLOWED_ORIGINS` | leave unset, or your domains | Defaults to `https://f1-for-f1.vercel.app` in production. Set it (comma-separated) when you add a custom domain |
+| `TRUST_PROXY` | leave unset | On by default on Render, where visitors are told apart by the address Cloudflare reports |
+| `RATE_LIMIT_PER_MINUTE` | `240` | Per visitor and minute. A replay counts as 10, laps and telemetry as 3; `0` disables |
 | `LOG_LEVEL` | `INFO` | JSON logs to stdout |
 | `LOG_IP_SALT` | any random string | Optional: stable hashed client ids across restarts |
 
@@ -39,9 +39,10 @@ with it. Updating data = run the pipeline, commit, merge.
 ## 2. Frontend on Vercel
 
 Set `VITE_API_URL` to your API URL, e.g. `https://f1-for-f1.onrender.com` (with or without `/api`;
-the API answers both), then redeploy. `frontend/vercel.json` adds security headers and a
-**report-only** CSP; check the browser console for CSP reports on a preview, then switch it to
-enforcing (`Content-Security-Policy`) once clean.
+the API answers both), then redeploy. `frontend/vercel.json` adds security headers and an
+**enforced** content security policy. It names the API's address: change `connect-src` there if the API moves. The browser
+tests run under the same policy, so a page that breaks it fails before it is deployed. (Formula 1's portraits are not in
+the policy; to use `VITE_DRIVER_HEADSHOTS=on`, add their two hosts to `img-src`.)
 
 **Order matters:** deploy and verify the API *first*, then the frontend. The new frontend needs the
 new API's data format; the old API makes race pages show "This page hit an error".
@@ -99,16 +100,21 @@ python -m f1data verify-audit                # audit log hash chain
 
 ### Automatic refresh
 
-`.github/workflows/refresh-data.yml` runs `refresh` every 20 minutes on race weekends (Sunday 05:00 UTC to Monday 04:00
-UTC), once a day at 06:30 UTC otherwise, and on demand from the Actions tab (with an optional season range). If anything
-changed it opens a pull request named `data-refresh/<date>`. **Merging that PR is the deploy**: Vercel and Render
-rebuild from `main`. Nothing needs a secret: every source is free and public.
+`.github/workflows/refresh-data.yml` runs `refresh` every 20 minutes on race days (Sunday 05:00 UTC to Monday 04:00 UTC),
+every three hours on Fridays and Saturdays, once a day at 06:30 UTC, and on demand from the Actions tab. Nothing needs a
+secret or a person:
 
-A race therefore appears on the site about as soon as the sources publish it (Jolpica results usually within the
-hour; OpenF1 telemetry a little later, picked up by a later run) plus the time to merge. To remove the merge wait, set
-the repository **variable** `AUTO_MERGE` to `true` (Settings, Secrets and variables, Actions, Variables), turn on
-"Allow auto-merge", and make the CI check required on `main`: the pull request then merges itself once the data gates
-pass. Left unset, a person merges.
+1. **build** (can only read the repository) refreshes the data, runs every data gate, and opens every page of the site on it.
+2. **publish** commits the data to `main` and starts CI. Render deploys once CI passes. Headlines on their own are published
+   at most every six hours, so a race Sunday does not cause a deploy every 20 minutes.
+3. **alert** opens a GitHub issue if anything failed, and closes it when a later run works.
+
+`.github/workflows/monitor.yml` looks at the live site every four hours: is a result missing two days after a race, are the
+headlines old, are HTTPS, CORS and the security headers right. It opens and closes issues the same way. GitHub e-mails you
+about issues if you **watch** the repository.
+
+If you protect `main`, let GitHub Actions bypass the rule, or the publish step is refused (and you get an issue). GitHub
+switches scheduled workflows off after 60 days without any commit in a public repository.
 
 `python -m f1data telemetry --seasons 2023-2026` backfills fastest-lap telemetry (resumable, newest first; about a
 minute and a half a race because OpenF1 rate-limits). The scheduled refresh only fetches the 3 newest races that lack it.
@@ -130,3 +136,17 @@ its accuracy on seasons it never saw. To retrain, run `python -m f1data predict`
 
 Sources (all free, no login): Jolpica-F1, TracingInsights, OpenF1. Needs `git`.
 Every run appends tamper-evident entries to `audit/`.
+
+## How the API is protected
+
+| Risk | What stops it |
+|---|---|
+| Changing data | There is nothing to change: the API only answers GET and HEAD, from files, with no database, login or secret |
+| Flooding | A per-visitor limit that cannot be dodged with a made-up address, heavier files costing more, files compressed once |
+| Other websites using it from a browser | CORS allows only your site, and responses refuse to be embedded elsewhere |
+| Eavesdropping | HTTPS only (Render and Vercel redirect), with HSTS |
+| Leaking internals | One error format without details, `/docs` off, secrets redacted from logs, addresses stored only as salted hashes |
+
+The data itself is public: anyone can read it with a script, as with any site that needs no login. CORS is a browser rule,
+not a lock. The limiter lives in one process and does not stop a large distributed attack; Render's and Vercel's networks do
+the first line of that.

@@ -89,8 +89,8 @@ export default function RaceArchive() {
             <div className="h-[1px] w-12 bg-red-600" />
             <span className="text-[10px] font-black tracking-[0.5em] uppercase text-red-500">The Calendar</span>
           </div>
-          <h2 className="text-5xl md:text-6xl font-serif italic tracking-tighter opacity-90 leading-none">
-            Race <span className="font-sans not-italic font-black text-4xl md:text-5xl tracking-tighter">LISTING</span>
+          <h2 className="text-4xl font-black uppercase italic leading-none tracking-tighter text-white md:text-5xl">
+            Race <span className="text-red-500">results</span>
           </h2>
         </div>
 

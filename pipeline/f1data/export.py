@@ -541,10 +541,16 @@ class Publisher:
         path = self.root / "coverage.json"
         return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
+    def _has_results(self, season: int) -> bool:
+        index = self.load_index(season)
+        return any(e.data_status in ("ok", "partial") for e in index.races) if index else False
+
     def publish_manifest(self, sources: dict[str, Any]) -> str:
         seasons = self.published_seasons()
         # seasons.json is part of the hashed content, so it must be written before hashing.
-        write_if_changed(self.root / "seasons.json", dumps({"seasons": seasons}))
+        # "raced" lets results pages open on the latest season with something to show, not an empty new calendar.
+        raced = [s for s in seasons if self._has_results(s)]
+        write_if_changed(self.root / "seasons.json", dumps({"seasons": seasons, "raced": raced}))
         files = sorted(p for p in self.root.rglob("*.json") if p.name != "manifest.json")
         content_hash = self.content_hash()
         manifest = {

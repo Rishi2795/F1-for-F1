@@ -9,6 +9,7 @@ import { DataTable } from "../components/ui/datatable";
 import { HEAD, ROW, TD, TH } from "../components/ui/tablestyle";
 import { readableOnDark } from "../lib/color";
 import type { TeamPaceDoc } from "../types/api";
+import { resultSeasons, type SeasonList } from "../lib/seasons";
 
 const W = 920;
 const H = 360;
@@ -16,14 +17,16 @@ const M = { l: 52, r: 78, t: 14, b: 30 };
 
 export default function TeamPace() {
   useDocumentTitle("Team pace");
-  const seasons = useApi<{ seasons: number[] }>("/seasons").data?.seasons ?? [];
+  const seasons = resultSeasons(useApi<SeasonList>("/seasons").data);
   const [picked, setPicked] = useState<number | null>(null);
   const season = picked ?? (seasons.length ? Math.max(...seasons) : null);
   const { data, error, loading, reload } = useApi<TeamPaceDoc>(season ? `/seasons/${season}/team-pace` : null);
   const [focus, setFocus] = useState<string | null>(null);
+  const [all, setAll] = useState(false);
 
   const rounds = data?.rounds ?? [];
   const teams = data?.teams ?? [];
+  const front = new Set(teams.slice(0, 4).map((t) => t.name)); // the quickest four stand out until a team is chosen
   const cap = Math.min(6, Math.max(2, ...rounds.flatMap((r) => Object.values(r.gaps).filter((g) => g < 6))));
   const x = (i: number) => M.l + (i / Math.max(1, rounds.length - 1)) * (W - M.l - M.r);
   const y = (g: number) => M.t + (Math.min(g, cap) / cap) * (H - M.t - M.b);
@@ -43,7 +46,9 @@ export default function TeamPace() {
                   <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ backgroundColor: readableOnDark(`#${(t.team_color ?? "888888").replace("#", "")}`) }} />{t.name}
                 </button>
               ))}
+              <button type="button" aria-pressed={all && focus === null} onClick={() => { setFocus(null); setAll((v) => focus !== null || !v); }} className={`${chip(all && focus === null)} !px-2.5 !py-1`}>All teams</button>
             </div>
+            {focus === null && !all && <p className="text-sm text-zinc-400">The four quickest teams are highlighted. Pick any team to see it alone.</p>}
             <figure>
               <div tabIndex={0} role="region" aria-label="Team pace chart (scrolls sideways on small screens)" className="overflow-x-auto glass p-3">
                 <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Race pace gap to the quickest car for ${teams.length} teams over ${rounds.length} rounds in ${season}`} className="w-full min-w-[720px]">
@@ -53,14 +58,14 @@ export default function TeamPace() {
                   {rounds.map((r, i) => (i % Math.ceil(rounds.length / 12) === 0 ? <text key={r.round} x={x(i)} y={H - 8} textAnchor="middle" fontSize="11" className="fill-zinc-400">R{r.round}</text> : null))}
                   {teams.map((t) => {
                     const color = readableOnDark(`#${(t.team_color ?? "888888").replace("#", "")}`);
-                    const dim = focus !== null && focus !== t.name;
+                    const dim = focus !== null ? focus !== t.name : !all && !front.has(t.name);
                     const pts = rounds.map((r, i) => (r.gaps[t.name] === undefined ? null : [x(i), y(r.gaps[t.name])] as const));
                     const path = pts.map((p, i) => (p ? `${i && pts[i - 1] ? "L" : "M"}${p[0].toFixed(1)},${p[1].toFixed(1)}` : "")).join(" ");
                     const last = [...pts].reverse().find(Boolean);
                     return (
-                      <g key={t.name} opacity={dim ? 0.12 : 1} style={{ transition: "opacity 200ms" }}>
+                      <g key={t.name} opacity={dim ? 0.15 : 1} style={{ transition: "opacity 200ms" }}>
                         <path d={path} fill="none" stroke={color} strokeWidth={focus === t.name ? 3 : 2} strokeLinejoin="round" />
-                        {last && <text x={last[0] + 6} y={last[1] + 4} fontSize="11" fontWeight="700" fill={color}>{t.name.replace(" Racing", "").replace(" F1 Team", "").slice(0, 11)}</text>}
+                        {last && !dim && <text x={last[0] + 6} y={last[1] + 4} fontSize="11" fontWeight="700" fill={color}>{t.name.replace(" Racing", "").replace(" F1 Team", "").slice(0, 11)}</text>}
                       </g>
                     );
                   })}

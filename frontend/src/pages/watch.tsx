@@ -8,12 +8,13 @@ import { ScoreBar } from "../components/ui/scorebar";
 import { SeasonChips } from "../components/ui/seasonchips";
 import { chip } from "../components/ui/chipstyle";
 import type { RaceIndexEntry } from "../types/api";
+import { resultSeasons, type SeasonList } from "../lib/seasons";
 
 type Order = "excitement" | "calendar";
 
 export default function Watch() {
   useDocumentTitle("Was it worth watching?");
-  const seasons = useApi<{ seasons: number[] }>("/seasons").data?.seasons ?? [];
+  const seasons = resultSeasons(useApi<SeasonList>("/seasons").data);
   const [picked, setPicked] = useState<number | null>(null);
   const season = picked ?? (seasons.length ? Math.max(...seasons) : null);
   const races = useApi<{ races: RaceIndexEntry[] }>(season ? `/seasons/${season}/races` : null);

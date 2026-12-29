@@ -41,3 +41,6 @@ export function rateAll(entries: RatingEntry[]): { views: RatingView[]; drivers:
   });
   return { views, drivers, cars };
 }
+
+/** Chance that the first finishes ahead of the second, from two ratings on the published scale (400 points = 10:1 odds). */
+export const chanceAhead = (a: number, b: number): number => 1 / (1 + 10 ** ((b - a) / 400));

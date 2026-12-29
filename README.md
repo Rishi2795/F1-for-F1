@@ -59,6 +59,13 @@ Checks: `ruff check backend pipeline`, `pytest` in `backend/` and `pipeline/`, a
 
 Deployment (Vercel for the site, Render for the API, no database) is in [docs/deploy.md](docs/deploy.md).
 
+## Branches
+
+* **`main`** is the released version: Vercel and Render deploy it, and the scheduled jobs run from it. The data refresh commits new data here by itself.
+* **`dev`** is where features and fixes go. Branch from `dev`, merge back into `dev`, and open a pull request from `dev` to `main` to release.
+* Do not commit `backend/data/published` or `audit` on `dev`: they belong to the refresh on `main`. To get the latest data, merge `main` into `dev`.
+* An urgent fix can branch from `main`; merge `main` into `dev` afterwards.
+
 ## Documentation
 
 * [docs/changes.md](docs/changes.md): architecture, flows, models, APIs, data layout, every file and why it exists, what was removed
@@ -69,7 +76,7 @@ Deployment (Vercel for the site, Render for the API, no database) is in [docs/de
 
 ## Disclaimer
 
-This project uses publicly available race data for educational and analytical purposes. It is not endorsed by Formula 1, the FIA, or any team. Driver portraits are the property of Formula 1 and are shown from formula1.com with a credit; headlines and links belong to their publishers.
+This project uses publicly available race data for educational and analytical purposes. It is not endorsed by Formula 1, the FIA, or any team. Drivers are shown as drawings in their team's colour; Formula 1's own portraits are off unless the site is built with `VITE_DRIVER_HEADSHOTS=on`, and are then shown from formula1.com with a credit; headlines and links belong to their publishers.
 
 ## Author
 

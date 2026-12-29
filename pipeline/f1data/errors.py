@@ -11,7 +11,3 @@ class SourceUnavailable(F1DataError):
 
 class SourceFormatError(F1DataError):
     """A source answered, but the payload was not what we expect."""
-
-
-class PartialData(F1DataError):
-    """Requested data is not (fully) available for this race."""

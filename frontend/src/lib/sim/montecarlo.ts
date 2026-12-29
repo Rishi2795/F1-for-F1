@@ -32,6 +32,10 @@ export type Summary = {
   meanPoints: number;
   /** average race time minus the field's fastest finisher, seconds */
   meanGap: number;
+  /** average starting slot */
+  meanStart: number;
+  /** average green laps stuck behind a car that could not be passed */
+  meanHeld: number;
 };
 
 export function runOnce(s: Scenario, seed: number, plan = s.player.plan, manual = false): Race {
@@ -50,6 +54,8 @@ export function summarise(results: CarResult[][]): Summary {
   let dnf = 0;
   let points = 0;
   let gap = 0;
+  let start = 0;
+  let held = 0;
   for (const res of results) {
     const me = res.find((c) => c.player);
     if (!me) continue;
@@ -58,6 +64,8 @@ export function summarise(results: CarResult[][]): Summary {
     if (me.dsq) dsq += 1;
     else points += POINTS[me.position - 1] ?? 0;
     gap += me.gap;
+    start += me.grid;
+    held += me.held;
   }
   const runs = results.length || 1;
   const share = finish.map((c) => c / runs);
@@ -72,6 +80,8 @@ export function summarise(results: CarResult[][]): Summary {
     meanPosition: share.reduce((acc, p, i) => acc + p * (i + 1), 0),
     meanPoints: points / runs,
     meanGap: gap / runs,
+    meanStart: start / runs,
+    meanHeld: held / runs,
   };
 }
 

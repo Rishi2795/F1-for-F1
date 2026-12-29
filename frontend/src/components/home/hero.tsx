@@ -1,7 +1,7 @@
 import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { useRef, type MouseEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { hideBroken } from "../../lib/images";
+import { SpeedArt } from "./speedart";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -10,9 +10,7 @@ const Hero = () => {
   const section = useRef<HTMLElement>(null);
   const still = useReducedMotion();
   const assets = {
-    desktopBg: "https://media.formula1.com/image/upload/c_lfill,w_3392/q_auto/v1740000000/fom-website/2026%20regulations/2026_Explainer_FIA_Front_3_4_1920x1080.webp",
     desktopCutout: "/f1_new-hd.webp",
-    mobileBg: "https://www.autohebdo.fr/app/uploads/2025/12/G8X2yH-WAAAtXkx.jpg",
     mobileCutout: "/top_down-f1.webp",
   };
 
@@ -50,8 +48,7 @@ const Hero = () => {
         {/* The shifted background would leave a hard edge at the top: blend it into the page */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-[3] h-44 bg-gradient-to-b from-black via-black/80 to-transparent" />
 
-        {/* Background photo and car cutout are the same shot, one baked into the other: they are drawn at exactly the same size and
-            position and move as ONE block (entrance, scroll, pointer). Moving them separately shows a ghost second car. */}
+        {/* The backdrop and the car move as ONE block (entrance, scroll, pointer). */}
         <motion.div style={{ x: carX, y: carY, scale: carScale, opacity: carOpacity }} className="pointer-events-none absolute inset-x-0 -bottom-[100px] top-[100px] z-[1]">
           <motion.div
             style={{ y: carShift }}
@@ -60,7 +57,7 @@ const Hero = () => {
             transition={{ opacity: { duration: 1.1, delay: 0.25, ease: "easeOut" }, x: { duration: 1.5, delay: 0.25, ease: EASE } }}
             className="relative h-full w-full"
           >
-            <img src={assets.desktopBg} referrerPolicy="no-referrer" onError={hideBroken} className="absolute inset-0 h-full w-full object-cover object-center brightness-[0.25]" alt="" />
+            <SpeedArt className="absolute inset-0 h-full w-full opacity-60" />
             {/* a soft red rim light between the photo and the cutout, so it glows behind the car, not over it */}
             <motion.div aria-hidden="true" className="absolute bottom-[8%] left-[18%] z-10 h-[40%] w-[62%] bg-[radial-gradient(closest-side,rgba(185,28,28,0.34),transparent)]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 2.4, delay: 0.7, ease: "easeOut" }} />
             <img src={assets.desktopCutout} className="absolute inset-0 z-20 h-full w-full object-cover object-center drop-shadow-[0_30px_60px_rgba(0,0,0,1)]" alt="A 2026-era Formula 1 car" />
@@ -103,10 +100,10 @@ const Hero = () => {
           </h2>
         </motion.div>
 
-        {/* Same rule as desktop: photo and cutout are one shot and move together */}
+        {/* Same rule as desktop: backdrop and car move together */}
         <motion.div style={{ y: carY, scale: carScale, opacity: carOpacity }} className="pointer-events-none absolute inset-0 z-10">
           <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.3, delay: 0.25, ease: EASE }} className="relative h-full w-full">
-            <img src={assets.mobileBg} referrerPolicy="no-referrer" onError={hideBroken} className="absolute inset-0 h-full w-full object-cover brightness-[0.4]" alt="" />
+            <SpeedArt seed={2} className="absolute inset-0 h-full w-full opacity-60" />
             <img src={assets.mobileCutout} className="absolute inset-0 h-full w-full object-cover object-center" alt="A Formula 1 car seen from above" />
           </motion.div>
         </motion.div>

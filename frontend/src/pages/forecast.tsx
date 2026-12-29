@@ -4,6 +4,7 @@ import { pct } from "../lib/forecast";
 import { useApi } from "../hooks/useApi";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { ErrorState, Skeleton } from "../components/ui/states";
+import { JumpNav } from "../components/ui/jumpnav";
 import { Block } from "../components/race/detail/block";
 import { Accuracy } from "../components/forecast/accuracy";
 import { RacePanel } from "../components/forecast/racepanel";
@@ -43,6 +44,8 @@ export default function Forecast() {
             </div>
           }
         />
+
+        <JumpNav items={[{ id: "next-h", label: "Next race" }, { id: "title-h", label: "Title race" }, ...(title.data?.drivers.some((d) => d.positions?.length) ? [{ id: "final-h", label: "Final standings" }] : []), { id: "record-h", label: "Track record" }, { id: "accuracy-h", label: "How accurate" }]} />
 
         <Block id="next-h" n="01" title="Next" accent="race">
           {next.loading ? <Skeleton className="h-[420px]" /> : next.data ? <RacePanel data={next.data} /> : <ErrorState error={next.error} onRetry={next.reload} subject="forecast" />}
