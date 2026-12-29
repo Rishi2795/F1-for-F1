@@ -22,21 +22,23 @@ export default function Forecast() {
 
   const upcoming = next.data?.races[0];
   const favourite = upcoming?.drivers[0];
+  const over = next.data !== null && !upcoming; // between seasons: the title is the story, and there is no next race
+  const champion = title.data?.drivers.find((d) => d.code === title.data?.clinched_driver);
 
   return (
     <div className="min-h-screen pb-32 pt-10 md:pt-12 text-zinc-300">
       <div className="page space-y-10">
         <PageHead
           align="split"
-          kicker="FORECAST"
+          kicker="Predict"
           title="Who wins"
           accent="next?"
-          intro="Odds for every race still to come and for both championships, from a model we test in the open. It looks at how good each driver and car is, how fast each team has been lately, and how reliable they are."
+          intro="Odds for every race to come and for both championships, from a model we score in public."
           aside={
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">{upcoming ? upcoming.event_name.toUpperCase().replace(/\s+/g, "_") : "NO_RACE_LEFT"}</p>
-              <p className="mt-3 font-serif text-5xl text-white">{favourite ? pct(favourite.win) : "—"}</p>
-              <p className="mt-1 text-sm text-zinc-300">{favourite ? `${favourite.name} is the favourite` : "Forecast appears after the next calendar is published"}</p>
+              <p className="text-sm text-zinc-400">{upcoming ? upcoming.event_name : champion ? `${title.data?.season} world champion` : "Between seasons"}</p>
+              <p className="mt-3 font-serif text-5xl text-white">{favourite ? pct(favourite.win) : champion ? champion.name : "No race yet"}</p>
+              <p className="mt-1 text-sm text-zinc-300">{favourite ? `${favourite.name} is the favourite` : "The next forecast appears with the new calendar"}</p>
               <p className="mt-4 text-xs text-zinc-500">
                 {next.data && `After round ${next.data.as_of_round} of ${next.data.as_of_season}. `}Probabilities, not promises, and not betting advice.{" "}
                 <Link to="/methodology#forecast" className="text-zinc-300 underline underline-offset-4 hover:text-white">How it works</Link>
@@ -45,11 +47,13 @@ export default function Forecast() {
           }
         />
 
-        <JumpNav items={[{ id: "next-h", label: "Next race" }, { id: "title-h", label: "Title race" }, ...(title.data?.drivers.some((d) => d.positions?.length) ? [{ id: "final-h", label: "Final standings" }] : []), { id: "record-h", label: "Track record" }, { id: "accuracy-h", label: "How accurate" }]} />
+        <JumpNav items={[...(over ? [] : [{ id: "next-h", label: "Next race" }]), { id: "title-h", label: "Title race" }, ...(title.data?.drivers.some((d) => d.positions?.length) ? [{ id: "final-h", label: "Final standings" }] : []), { id: "record-h", label: "Track record" }, { id: "accuracy-h", label: "How accurate" }]} />
 
+        {!over && (
         <Block id="next-h" n="01" title="Next" accent="race">
           {next.loading ? <Skeleton className="h-[420px]" /> : next.data ? <RacePanel data={next.data} /> : <ErrorState error={next.error} onRetry={next.reload} subject="forecast" />}
         </Block>
+        )}
 
         <Block id="title-h" n="02" title="Title" accent="race">
           {title.loading ? <Skeleton className="h-[420px]" /> : title.data ? <TitlePanel data={title.data} /> : <ErrorState error={title.error} onRetry={title.reload} subject="championship forecast" />}

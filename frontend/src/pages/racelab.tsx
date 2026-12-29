@@ -42,10 +42,9 @@ export default function RaceLab() {
     <div className="min-h-screen pb-32 pt-10 md:pt-12 text-zinc-300">
       <div className="page space-y-10">
         <header className="f1-rise space-y-4">
-          <Link to={`/race/${year}/${round}`} className="font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400 hover:text-white">← BACK_TO_THE_RACE</Link>
-          <p className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.4em] text-zinc-400"><span aria-hidden="true" className="h-2 w-2 bg-red-600" />REGISTRY // RACE_LAB</p>
+          <Link to={`/race/${year}/${round}`} className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400 hover:text-white">← Back to the race</Link>
           <h1 className="text-4xl font-black uppercase italic leading-[0.95] tracking-tighter text-white md:text-6xl">{race.data ? race.data.event_name : "Race"} <span className="text-red-500">lab</span></h1>
-          <p className="max-w-2xl text-lg text-zinc-300">Every lap of the race: the gaps, the pace, the flags, the stops. Replay it, or put two drivers side by side.</p>
+          <p className="max-w-2xl text-lg text-zinc-300">Replay the race, follow the gaps and put two drivers side by side.</p>
         </header>
         {(race.loading || laps.loading) && <Skeleton className="h-[480px]" />}
         {laps.error && <ErrorState error={laps.error} onRetry={laps.reload} subject="lap data" backTo={{ href: `/race/${year}/${round}`, label: "Back to the race" }} />}

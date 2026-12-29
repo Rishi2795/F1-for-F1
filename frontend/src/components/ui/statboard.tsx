@@ -31,7 +31,7 @@ export function StatBoard({ items, label, className = "" }: { items: BoardItem[]
     <section aria-label={label} className={`grid ${cols} gap-px overflow-hidden rounded-sm border border-white/10 bg-white/10 ${className}`}>
       {items.map((it) => (
         <div key={it.label} className={it.headline ? "bg-white px-5 py-4 text-black" : "glass-cell px-5 py-4"}>
-          <p className={`font-mono text-[10px] uppercase tracking-[0.3em] ${it.headline ? "text-zinc-600" : "text-zinc-400"}`}>{it.label}</p>
+          <p className={`font-mono text-[11px] uppercase tracking-[0.1em] ${it.headline ? "text-zinc-600" : "text-zinc-400"}`}>{it.label}</p>
           <p className={`mt-2 truncate font-serif text-3xl md:text-4xl ${it.headline ? "text-black" : "text-white"}`}><Value value={it.value} format={it.format} /></p>
           {it.sub && <p className={`truncate text-xs ${it.headline ? "text-zinc-700" : "text-zinc-400"}`}>{it.sub}</p>}
         </div>

@@ -11,7 +11,7 @@ import type { CircuitDoc, CircuitIndexEntry } from "../types/api";
 function Fact({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
     <div className="glass-cell p-5">
-      <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">{label}</p>
+      <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">{label}</p>
       <p className="mt-2 font-serif text-3xl text-white">{value}</p>
       {sub && <p className="mt-1 text-sm text-zinc-400">{sub}</p>}
     </div>
@@ -22,7 +22,7 @@ function Fact({ label, value, sub }: { label: string; value: string; sub?: strin
 function Tile({ label, value, unit, note }: { label: string; value: string; unit?: string; note?: string }) {
   return (
     <div className="rounded-sm border border-white/10 bg-white/[0.03] p-4 sm:p-5">
-      <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-zinc-400">{label}</p>
+      <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">{label}</p>
       <p className="mt-2 font-serif text-3xl text-white sm:text-4xl">{value}{unit && <span className="ml-1 text-base text-zinc-400">{unit}</span>}</p>
       {note && <p className="mt-1 text-xs text-zinc-500">{note}</p>}
     </div>
@@ -54,7 +54,7 @@ export default function Circuit() {
   return (
     <div className="min-h-screen pb-32 pt-10 md:pt-12 text-zinc-300">
       <div className="page space-y-8">
-        <Link to="/circuits" className="font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400 hover:text-white">← ALL_CIRCUITS</Link>
+        <Link to="/circuits" className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400 hover:text-white">← ALL CIRCUITS</Link>
         <header className="f1-rise">
           <h1 className="text-5xl font-black uppercase italic leading-[0.95] tracking-tighter text-white md:text-7xl">{c.location}</h1>
           <p className="mt-3 flex items-center gap-2 text-sm text-zinc-300">
@@ -77,7 +77,7 @@ export default function Circuit() {
               <TrackGlow points={c.outline.points} lengthM={c.outline.length_m} name={c.location} />
             ) : c.pole_races > 0 ? (
               <div className="glass p-6">
-                <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">POLE_TO_WIN</p>
+                <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">POLE TO WIN</p>
                 <p className="mt-3 font-serif text-6xl text-white">{Math.round((c.pole_wins / c.pole_races) * 100)}%</p>
                 <p className="mt-1 text-sm text-zinc-300">the pole sitter won {c.pole_wins} of {c.pole_races}</p>
               </div>
@@ -100,17 +100,17 @@ export default function Circuit() {
 
             {c.next_race && (
               <Link to="/forecast" className="block glass p-5 transition-colors hover:border-white/40" style={{ boxShadow: "inset 3px 0 0 #dc2626" }}>
-                <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-red-500">NEXT_RACE_HERE</p>
+                <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-red-500">NEXT RACE HERE</p>
                 <p className="mt-1 text-xl font-black uppercase italic tracking-tighter text-white">{c.next_race.event_name} · {c.next_race.date}</p>
                 <p className="text-sm text-zinc-400">See who the forecast likes →</p>
               </Link>
             )}
             <div className="grid gap-px border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
               {c.avg_overtakes !== null && <Fact label="OVERTAKING" value={`${c.avg_overtakes}`} sub={`on-track passes per race${c.overtaking_rank && all ? ` · ${ordinal(c.overtaking_rank)} most of ${all.length} circuits` : ""}`} />}
-              {c.outline && c.pole_races > 0 && <Fact label="POLE_TO_WIN" value={`${Math.round((c.pole_wins / c.pole_races) * 100)}%`} sub={`the pole sitter won ${c.pole_wins} of ${c.pole_races}`} />}
-              <Fact label="SAFETY_CAR" value={`${c.safety_car_races} of ${visits}`} sub={c.red_flag_races ? `races; ${c.red_flag_races} red-flagged` : "races had one"} />
+              {c.outline && c.pole_races > 0 && <Fact label="POLE TO WIN" value={`${Math.round((c.pole_wins / c.pole_races) * 100)}%`} sub={`the pole sitter won ${c.pole_wins} of ${c.pole_races}`} />}
+              <Fact label="SAFETY CAR" value={`${c.safety_car_races} of ${visits}`} sub={c.red_flag_races ? `races; ${c.red_flag_races} red-flagged` : "races had one"} />
               <Fact label="RETIREMENTS" value={c.avg_retirements.toFixed(1)} sub="cars out per race, on average" />
-              {c.avg_winner_stops !== null && <Fact label="WINNER_STOPS" value={c.avg_winner_stops.toFixed(1)} sub={c.typical_winning_tyres ? `typical: ${c.typical_winning_tyres}` : undefined} />}
+              {c.avg_winner_stops !== null && <Fact label="WINNER STOPS" value={c.avg_winner_stops.toFixed(1)} sub={c.typical_winning_tyres ? `typical: ${c.typical_winning_tyres}` : undefined} />}
               {c.avg_excitement !== null && <Fact label="EXCITEMENT" value={`${c.avg_excitement.toFixed(1)}/10`} sub="average, against all circuits" />}
             </div>
           </div>
@@ -119,9 +119,9 @@ export default function Circuit() {
         {tab === "records" && (
           <div role="tabpanel" id="panel-records" aria-labelledby="tab-records" className="space-y-10">
             <div className="grid gap-10 md:grid-cols-2">
-              {[["MOST_WINS // DRIVERS", c.winners_by_driver], ["MOST_WINS // TEAMS", c.winners_by_team]].map(([label, rows]) => (
+              {[["MOST WINS // DRIVERS", c.winners_by_driver], ["MOST WINS // TEAMS", c.winners_by_team]].map(([label, rows]) => (
                 <div key={label as string}>
-                  <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">{label as string}</p>
+                  <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">{label as string}</p>
                   <ul className="divide-y divide-white/10 glass">
                     {(rows as CircuitDoc["winners_by_driver"]).map((r) => (
                       <li key={r.name} className="flex justify-between px-4 py-3"><span className="text-white">{r.name}</span><span className="font-serif text-xl">{r.count}</span></li>
@@ -131,14 +131,14 @@ export default function Circuit() {
               ))}
             </div>
             <div>
-              <h2 className="mb-4 text-2xl font-black uppercase italic tracking-tighter text-white">PAST_RACES</h2>
+              <h2 className="mb-4 text-2xl font-black uppercase italic tracking-tighter text-white">PAST RACES</h2>
               <DataTable caption={`Past races at ${c.location}, newest first`}>
                 <thead className={HEAD}>
                   <tr>
                     <th scope="col" className="px-4 py-4">YEAR</th>
                     <th scope="col" className={TH}>WINNER</th>
                     <th scope="col" className={`${TH} hidden sm:table-cell`}>TEAM</th>
-                    <th scope="col" className={`${TH} hidden text-right md:table-cell`}>FROM_POLE</th>
+                    <th scope="col" className={`${TH} hidden text-right md:table-cell`}>FROM POLE</th>
                     <th scope="col" className="px-4 py-4 text-right">EXCITEMENT</th>
                   </tr>
                 </thead>

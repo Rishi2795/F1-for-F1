@@ -38,7 +38,7 @@ export function RaceSkeleton() {
       <div className="page space-y-8">
         <div className="flex items-center gap-3">
           <Orbs />
-          <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-500">Loading the race</span>
+          <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-500">Loading the race</span>
         </div>
         <Skeleton className="h-4 w-40" />
         <Skeleton className="h-16 w-2/3" />

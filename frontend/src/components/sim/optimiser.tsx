@@ -34,7 +34,7 @@ export function OptimiserPanel({ data, total, current, onApply }: { data: Optimi
     <div className="space-y-8">
       <Reveal>
         <div className="glass relative space-y-4 border-l-2 border-red-500 p-5">
-          <p className="font-mono text-[10px] uppercase tracking-[0.35em] text-red-400">Best strategy for this race</p>
+          <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-red-400">Best strategy for this race</p>
           <div className="text-2xl text-white"><PlanChips plan={recommended.plan} /></div>
           <StatBoard
             label="Recommended plan, simulated results"
@@ -59,14 +59,14 @@ export function OptimiserPanel({ data, total, current, onApply }: { data: Optimi
       <div className="grid gap-4 md:grid-cols-2">
         <Reveal delay={0.08}>
           <div className="h-full border border-emerald-400/40 bg-emerald-400/[0.06] p-5">
-            <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-emerald-300">Best case</p>
+            <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-emerald-300">Best case</p>
             <p className="mt-2 text-lg text-white">A safety car around lap {data.bestCase.lap}</p>
             <p className="mt-1 text-sm text-zinc-300">The recommended plan averages <b className="text-white">{P(data.bestCase.meanPosition)}</b> when it comes then: the field bunches up just as you are due to stop.</p>
           </div>
         </Reveal>
         <Reveal delay={0.14}>
           <div className="h-full border border-red-400/40 bg-red-400/[0.06] p-5">
-            <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-red-300">Worst case</p>
+            <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-red-300">Worst case</p>
             <p className="mt-2 text-lg text-white">A safety car around lap {data.worstCase.lap}</p>
             <p className="mt-1 text-sm text-zinc-300">Averages <b className="text-white">{P(data.worstCase.meanPosition)}</b> if it comes then: the rivals who have not stopped yet get the cheap stop you just paid for.</p>
           </div>
@@ -77,11 +77,11 @@ export function OptimiserPanel({ data, total, current, onApply }: { data: Optimi
 
       <Reveal delay={0.26}>
         <div>
-          <h3 className="mb-3 font-mono text-[11px] uppercase tracking-[0.35em] text-zinc-300">If the race goes a particular way</h3>
+          <h3 className="mb-3 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-300">If the race goes a particular way</h3>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[36rem] border-collapse text-left">
               <caption className="sr-only">The best plan under different race scenarios, and how yours does</caption>
-              <thead><tr className="font-mono text-[10px] uppercase tracking-[0.25em] text-zinc-400">
+              <thead><tr className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">
                 <th scope="col" className="py-2 pr-3 font-normal">Scenario</th>
                 <th scope="col" className="py-2 pr-3 font-normal">Best plan</th>
                 <th scope="col" className="py-2 pr-3 text-right font-normal">It finishes</th>
@@ -110,11 +110,11 @@ export function OptimiserPanel({ data, total, current, onApply }: { data: Optimi
 function Ranking({ ranked, yours, onApply }: { ranked: Scored[]; yours: Scored; onApply: (p: PlanStint[]) => void }) {
   return (
     <div>
-      <h3 className="mb-3 font-mono text-[11px] uppercase tracking-[0.35em] text-zinc-300">Every plan tried, best first</h3>
+      <h3 className="mb-3 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-300">Every plan tried, best first</h3>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[30rem] border-collapse text-left">
           <caption className="sr-only">Strategies ranked by average finishing position</caption>
-          <thead><tr className="font-mono text-[10px] uppercase tracking-[0.25em] text-zinc-400">
+          <thead><tr className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">
             <th scope="col" className="py-2 pr-3 font-normal">Plan</th>
             <th scope="col" className="py-2 pr-3 text-right font-normal">Average finish</th>
             <th scope="col" className="py-2 pr-3 text-right font-normal">Win</th>
@@ -124,11 +124,11 @@ function Ranking({ ranked, yours, onApply }: { ranked: Scored[]; yours: Scored; 
           <tbody>
             {ranked.map((r, i) => (
               <tr key={r.label} className="border-t border-white/10">
-                <td className="py-2.5 pr-3"><PlanChips plan={r.plan} />{r === yours && <span className="ml-3 font-mono text-[9px] uppercase tracking-widest text-red-400">yours</span>}{i === 0 && <span className="ml-3 font-mono text-[9px] uppercase tracking-widest text-emerald-300">best</span>}</td>
+                <td className="py-2.5 pr-3"><PlanChips plan={r.plan} />{r === yours && <span className="ml-3 font-mono text-[11px] uppercase tracking-widest text-red-400">yours</span>}{i === 0 && <span className="ml-3 font-mono text-[11px] uppercase tracking-widest text-emerald-300">best</span>}</td>
                 <td className="py-2.5 pr-3 text-right font-mono tabular-nums text-white">{P(r.summary.meanPosition)}</td>
                 <td className="py-2.5 pr-3 text-right font-mono tabular-nums text-zinc-300">{pct0(r.summary.win)}</td>
                 <td className="py-2.5 pr-3 text-right font-mono tabular-nums text-zinc-300">{pct0(r.summary.points)}</td>
-                <td className="py-2.5 text-right">{r !== yours && <button type="button" onClick={() => onApply(r.plan)} className="font-mono text-[10px] uppercase tracking-widest text-zinc-300 underline-offset-4 hover:text-white hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-600">Use</button>}</td>
+                <td className="py-2.5 text-right">{r !== yours && <button type="button" onClick={() => onApply(r.plan)} className="font-mono text-[11px] uppercase tracking-widest text-zinc-300 underline-offset-4 hover:text-white hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-600">Use</button>}</td>
               </tr>
             ))}
           </tbody>
@@ -146,7 +146,7 @@ function ScanChart({ scan, best, worst, total }: { scan: Optimisation["scScan"];
   const span = Math.max(0.3, hi - lo);
   return (
     <figure>
-      <figcaption className="mb-3 font-mono text-[11px] uppercase tracking-[0.35em] text-zinc-300">When a safety car helps you</figcaption>
+      <figcaption className="mb-3 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-300">When a safety car helps you</figcaption>
       <div className="flex h-36 items-end gap-1.5" role="img" aria-label={`Average finish if a safety car comes at different laps. Best around lap ${best}, worst around lap ${worst}.`}>
         {scan.map((s, i) => {
           const h = 18 + (1 - (s.meanPosition - lo) / span) * 82; // better finish is taller
@@ -158,7 +158,7 @@ function ScanChart({ scan, best, worst, total }: { scan: Optimisation["scScan"];
           );
         })}
       </div>
-      <div aria-hidden="true" className="mt-1 flex gap-1.5 font-mono text-[9px] text-zinc-400">
+      <div aria-hidden="true" className="mt-1 flex gap-1.5 font-mono text-[11px] text-zinc-400">
         {scan.map((s) => <span key={s.lap} className="flex-1 text-center">{s.lap}</span>)}
       </div>
       <p className="mt-2 text-xs text-zinc-400">Safety car starting at each lap of {total}; taller is a better finish for your plan. Green is the best timing, red the worst.</p>

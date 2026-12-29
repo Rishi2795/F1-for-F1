@@ -12,6 +12,7 @@ import { RaceHero } from "../components/race/detail/racehero";
 import { Summary } from "../components/race/detail/summary";
 import { TeamCards } from "../components/race/detail/teamcards";
 import type { RaceDoc } from "../types/api";
+import { JumpNav } from "../components/ui/jumpnav";
 
 export default function RaceDashboard() {
   const { year = "", round = "" } = useParams();
@@ -35,7 +36,7 @@ export default function RaceDashboard() {
   const accent = readableOnDark(`#${(winner?.team_color ?? "e10600").replace("#", "")}`);
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#050505] pb-32 text-zinc-300 antialiased selection:bg-red-600 selection:text-white">
+    <div className="relative min-h-screen overflow-clip bg-[#050505] pb-32 text-zinc-300 antialiased selection:bg-red-600 selection:text-white">
 
       <div className="page relative space-y-8 md:space-y-10 pt-24 md:space-y-10">
         <RaceHero race={race} accent={accent} />
@@ -45,6 +46,20 @@ export default function RaceDashboard() {
             Some data is unavailable for this race: {describeMissing(race.quality.missing) || "see the coverage report"}. Missing values are shown as “{DASH}” rather than estimated.
           </div>
         )}
+
+        <JumpNav
+          top="top-11"
+          items={[
+            { id: "story-h", label: "Story" },
+            { id: "classification-h", label: "Results" },
+            ...(race.drivers.filter((d) => d.quali_position != null).length >= 5 ? [{ id: "quali-h", label: "Qualifying" }] : []),
+            ...(race.drivers.some((d) => d.lap_positions) ? [{ id: "lapchart-h", label: "Lap by lap" }] : []),
+            ...(race.drivers.some((d) => d.pace_rank != null) ? [{ id: "pace-h", label: "Pace" }] : []),
+            ...(race.drivers.some((d) => d.stints?.length) ? [{ id: "strategy-h", label: "Tyres" }] : []),
+            { id: "teams-h", label: "Teams" },
+            { id: "h2h-h", label: "Head to head" },
+          ]}
+        />
 
         <Block id="story-h" n="01" title="How the" accent="race went">
           <Summary race={race} />

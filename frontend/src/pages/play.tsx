@@ -10,6 +10,8 @@ import { readableOnDark } from "../lib/color";
 import { picksClosed, scorePodium, tally, type Picks } from "../lib/picks";
 import { pct } from "../lib/forecast";
 import type { NextForecasts, RaceDoc } from "../types/api";
+import { shortDate } from "../lib/dates";
+import { Link } from "react-router-dom";
 
 /** The real podium of each picked race that has a result; `undefined` while loading, `null` when there is none yet. */
 function usePodiums(ids: string[]) {
@@ -33,13 +35,13 @@ function usePodiums(ids: string[]) {
 
 function Result({ id, actual, picks, model }: { id: string; actual: string[] | null | undefined; picks: string[]; model: string[] }) {
   if (actual === undefined) return <span className="text-zinc-500">checking…</span>;
-  if (actual === null) return <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">AWAITING_RESULT</span>;
+  if (actual === null) return <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-500">Awaiting result</span>;
   const you = scorePodium(picks, actual);
   const them = scorePodium(model, actual);
   return (
     <span data-testid={`result-${id}`} className="font-mono text-xs uppercase tracking-widest text-zinc-300">
       {actual.join(" · ")} — YOU <b className="text-white">{you}</b> / MODEL <b className="text-white">{them}</b>{" "}
-      <span className={you > them ? "text-white" : you < them ? "text-red-400" : "text-zinc-500"}>{you > them ? "YOU_WIN" : you < them ? "MODEL_WINS" : "DRAW"}</span>
+      <span className={you > them ? "text-white" : you < them ? "text-red-400" : "text-zinc-500"}>{you > them ? "YOU WIN" : you < them ? "MODEL WINS" : "DRAW"}</span>
     </span>
   );
 }
@@ -69,15 +71,27 @@ export default function Play() {
   return (
     <div className="min-h-screen pb-32 pt-10 md:pt-12 text-zinc-300">
       <div className="page space-y-10">
-        <PageHead align="center" kicker="PLAY" title="Beat the" accent="model" intro="Pick the podium before the race. When the result is in, you are scored against the forecast model. Your picks stay on this device: no account, nothing sent." />
+        <PageHead kicker="Play" title="Beat the" accent="model" intro="Pick the podium before the race and see if you can beat our forecast. Your picks stay on this device." />
         {next.loading && <Skeleton className="h-72" />}
         {next.error && <ErrorState error={next.error} onRetry={next.reload} subject="forecast" />}
+        {next.data && !race && (
+          <section aria-labelledby="closed-h" className="glass space-y-4 p-6">
+            <h2 id="closed-h" className="text-2xl font-black uppercase italic tracking-tighter text-white">Picks open with the next season</h2>
+            <p className="max-w-2xl text-zinc-300">There is no race left to predict. When the new calendar is out, pick your podium here and see whether you can beat the model.</p>
+            <p className="text-zinc-300">Until then:</p>
+            <div className="flex flex-wrap gap-2">
+              <Link to="/simulation?run=1" className={chip(true)}>Test a race strategy</Link>
+              <Link to="/forecast" className={chip(false)}>See how the model did</Link>
+              <Link to="/watch" className={chip(false)}>Find a race to rewatch</Link>
+            </div>
+          </section>
+        )}
         {race && next.data && (
           <section aria-labelledby="pick-h" className="space-y-6">
             <h2 id="pick-h" className="sr-only">Make your pick</h2>
             {next.data.races.length > 1 && (
               <div role="group" aria-label="Choose a race" className="flex flex-wrap gap-2">
-                {next.data.races.map((r, i) => <button key={r.round} type="button" aria-pressed={i === which} onClick={() => { setWhich(i); setDraft([]); }} className={chip(i === which)}>{r.event_name.replace(" Grand Prix", "")} · {r.date}</button>)}
+                {next.data.races.map((r, i) => <button key={r.round} type="button" aria-pressed={i === which} onClick={() => { setWhich(i); setDraft([]); }} className={chip(i === which)}>{r.event_name.replace(" Grand Prix", "")} · {shortDate(r.date)}</button>)}
               </div>
             )}
             <div className="grid gap-px border border-white/10 bg-white/10 sm:grid-cols-3" role="group" aria-label="Your podium">
@@ -85,9 +99,9 @@ export default function Play() {
                 const code = saved ? saved.codes[i] : draft[i];
                 return (
                   <div key={i} className="glass-cell p-5">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">P{i + 1}</p>
+                    <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">P{i + 1}</p>
                     <p className="mt-2 min-h-[2.5rem] font-serif text-3xl text-white" style={code ? { borderLeft: `3px solid ${color(code)}`, paddingLeft: "0.75rem" } : undefined}>{code ?? "—"}</p>
-                    <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">MODEL: {modelTop[i]}</p>
+                    <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-500">MODEL: {modelTop[i]}</p>
                   </div>
                 );
               })}
@@ -95,7 +109,7 @@ export default function Play() {
             {!saved && closed ? (
               <p className="text-sm text-zinc-300">Picks for the {race.event_name} have closed: they shut when race day begins. The next race opens with the next forecast.</p>
             ) : saved ? (
-              <p className="text-sm text-zinc-300">Locked in for the {race.event_name}. The model chose {modelTop.join(", ")}. Come back after the race to see who scored more. {!closed && <button type="button" onClick={() => { const { [key]: _gone, ...rest } = picks; void _gone; setPicks(rest); setDraft([]); }} className="ml-2 font-mono text-[10px] uppercase tracking-[0.25em] text-red-400 underline underline-offset-4">CHANGE_MY_PICK</button>}</p>
+              <p className="text-sm text-zinc-300">Locked in for the {race.event_name}. The model chose {modelTop.join(", ")}. Come back after the race to see who scored more. {!closed && <button type="button" onClick={() => { const { [key]: _gone, ...rest } = picks; void _gone; setPicks(rest); setDraft([]); }} className="ml-2 font-mono text-[11px] uppercase tracking-[0.1em] text-red-400 underline underline-offset-4">Change my pick</button>}</p>
             ) : (
               <>
                 <div role="group" aria-label="Pick three drivers in finishing order" className="flex flex-wrap gap-2">
@@ -107,7 +121,7 @@ export default function Play() {
                   ))}
                 </div>
                 <div className="flex items-center gap-4">
-                  <button type="button" disabled={draft.length < 3} onClick={save} className="border border-red-600 bg-red-600 px-6 py-3 font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-white transition-colors hover:bg-red-500 disabled:cursor-not-allowed disabled:border-white/20 disabled:bg-transparent disabled:text-zinc-500">LOCK_IN_PODIUM</button>
+                  <button type="button" disabled={draft.length < 3} onClick={save} className="border border-red-600 bg-red-600 px-6 py-3 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-white transition-colors hover:bg-red-500 disabled:cursor-not-allowed disabled:border-white/20 disabled:bg-transparent disabled:text-zinc-500">Lock in podium</button>
                   <span className="text-sm text-zinc-500">Tap three drivers in the order you expect them to finish. The percentage is the model's win chance.</span>
                 </div>
               </>
@@ -116,7 +130,7 @@ export default function Play() {
         )}
         {history.length > 0 && (
           <section aria-labelledby="hist-h" className="space-y-4">
-            <h2 id="hist-h" className="text-2xl font-black uppercase italic tracking-tighter text-white">YOUR_PICKS</h2>
+            <h2 id="hist-h" className="text-2xl font-black uppercase italic tracking-tighter text-white">Your picks</h2>
             {score.races > 0 && (
               <p data-testid="scoreboard" className="glass px-5 py-4 text-zinc-200">
                 <b className="font-serif text-2xl text-white">You {score.you} – {score.model} Model</b>
@@ -129,7 +143,7 @@ export default function Play() {
               {history.map(([id, p]) => {
                 return (
                   <li key={id} className="grid gap-2 px-5 py-4 md:grid-cols-[1fr_auto]">
-                    <span><span className="font-semibold text-white">{p.event.replace(" Grand Prix", "")}</span> <span className="font-mono text-xs text-zinc-500">{p.date}</span><span className="block text-sm text-zinc-400">You: {p.codes.join(" · ")} · Model: {p.model.join(" · ")}</span></span>
+                    <span><span className="font-semibold text-white">{p.event.replace(" Grand Prix", "")}</span> <span className="font-mono text-xs text-zinc-500">{shortDate(p.date, true)}</span><span className="block text-sm text-zinc-400">You: {p.codes.join(" · ")} · Model: {p.model.join(" · ")}</span></span>
                     <Result id={id} actual={podiums[id]} picks={p.codes} model={p.model} />
                   </li>
                 );

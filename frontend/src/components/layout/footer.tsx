@@ -60,7 +60,7 @@ const link =
 // On phones the link lists become compact chips so the whole footer fits one screen; on laptops they are plain lists.
 const chip = "max-lg:rounded-full max-lg:border max-lg:border-white/10 max-lg:bg-white/[0.04] max-lg:px-3 max-lg:py-1.5 max-lg:text-xs";
 const list = "mt-3 flex flex-wrap gap-2 lg:mt-4 lg:block lg:space-y-2.5";
-const heading = "text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-500";
+const heading = "text-[11px] font-bold uppercase tracking-[0.1em] text-zinc-500";
 
 /** One footer for every page: who made this, where the data comes from, a map of the site, and when the data was last built. */
 export function Footer() {

@@ -142,9 +142,9 @@ export default function Standings() {
             />
           </div>
 
-          <p className="relative flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.4em] text-zinc-400">
+          <p className="relative flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">
             <span aria-hidden="true" className="h-2 w-2 bg-red-600" />
-            REGISTRY // CHAMPIONSHIP
+            CHAMPIONSHIP
           </p>
           <h1 className="relative mt-4 text-6xl font-black uppercase italic leading-[0.95] tracking-tighter md:text-7xl">
             <span className="text-white">{data.season}</span> <span className="f1-outline" style={{ "--stroke": "#dc2626" } as CSSProperties}>standings</span>
@@ -282,13 +282,13 @@ export default function Standings() {
               <caption className="sr-only">
                 {tab} standings after round {view.last.round} of {data.season}
               </caption>
-              <thead className="font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">
+              <thead className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">
                 <tr>
                   <th scope="col" className="px-4 py-4 lg:py-2">POS</th>
                   <th scope="col" className="px-3 py-4 lg:py-2">{tab === "drivers" ? "Driver" : "Team"}</th>
                   {tab === "drivers" && <th scope="col" className="hidden px-3 py-4 md:table-cell lg:py-2">TEAM</th>}
                   <th scope="col" className="px-3 py-4 text-right lg:py-2">POINTS</th>
-                  <th scope="col" className="hidden px-3 py-4 text-right sm:table-cell lg:py-2">BEHIND_LEADER</th>
+                  <th scope="col" className="hidden px-3 py-4 text-right sm:table-cell lg:py-2">BEHIND LEADER</th>
                   <th scope="col" className="hidden px-4 py-4 text-right sm:table-cell lg:py-2">WINS</th>
                 </tr>
               </thead>
@@ -297,7 +297,7 @@ export default function Standings() {
                   <tr key={row.id} className="group border-t border-white/[0.06] transition-colors hover:bg-white/[0.04]">
                     <td className="px-4 py-3.5 lg:py-0" style={row.position !== null && row.position <= 3 ? { boxShadow: `inset 3px 0 0 ${row.color}` } : undefined}>
                       <span className={`text-xl font-black italic leading-none lg:text-lg ${row.position === 1 ? "text-white" : row.position !== null && row.position <= 3 ? "text-zinc-200" : "text-zinc-500"}`}>{row.position ?? "—"}</span>
-                      {row.moved ? <span aria-label={`${row.moved > 0 ? "up" : "down"} ${Math.abs(row.moved)} since the last round`} className={`ml-2 font-mono text-[10px] ${row.moved > 0 ? "text-white" : "text-red-500"}`}>{row.moved > 0 ? "▲" : "▼"}{Math.abs(row.moved)}</span> : null}
+                      {row.moved ? <span aria-label={`${row.moved > 0 ? "up" : "down"} ${Math.abs(row.moved)} since the last round`} className={`ml-2 font-mono text-[11px] ${row.moved > 0 ? "text-white" : "text-red-500"}`}>{row.moved > 0 ? "▲" : "▼"}{Math.abs(row.moved)}</span> : null}
                     </td>
                     <td className="px-3 py-3.5 lg:py-0">
                       <span className="flex items-center gap-3 lg:gap-2.5">
@@ -341,7 +341,7 @@ export default function Standings() {
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
     <div className="glass-cell px-5 py-4">
-      <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">{tag(label)}</p>
+      <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">{tag(label)}</p>
       <p className="mt-2 truncate font-serif text-3xl text-white">{value}</p>
       {sub && <p className="truncate text-xs text-zinc-400">{sub}</p>}
     </div>

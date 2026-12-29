@@ -16,9 +16,9 @@ export default function Circuits() {
   return (
     <div className="min-h-screen pb-32 pt-10 md:pt-12 text-zinc-300">
       <div className="page space-y-10">
-        <PageHead align="center" kicker="CIRCUITS" title="Know the" accent="track" intro="What usually happens at each circuit: who wins from pole, how much overtaking to expect, how often a safety car comes out. Built from every race since 2020." />
+        <PageHead kicker="The season" title="Know the" accent="track" intro="Who wins from pole, how much overtaking to expect and how often a safety car comes out." />
         <label className="block max-w-sm">
-          <span className="mb-2 block font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">FIND_A_CIRCUIT</span>
+          <span className="mb-2 block font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">FIND A CIRCUIT</span>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Monza, Spa, Monaco…" className="w-full border border-white/20 bg-black px-4 py-3 text-white outline-none placeholder:text-zinc-500 focus:border-white" />
         </label>
         {loading && <Skeleton className="h-96" />}
@@ -28,10 +28,10 @@ export default function Circuits() {
             <li key={c.slug} className="f1-rise glass-cell" style={{ "--d": `${Math.min(i, 10) * 30}ms` } as React.CSSProperties}>
               <Link to={`/circuit/${c.slug}`} className="group flex items-start justify-between gap-3 p-4 transition-colors hover:bg-white/[0.04]">
                <span className="min-w-0 flex-1">
-                <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">{(c.country ?? "").toUpperCase().replace(/\s+/g, "_")}</p>
+                <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">{(c.country ?? "").toUpperCase().replace(/\s+/g, " ")}</p>
                 <p className="mt-2 text-xl font-black uppercase italic tracking-tighter text-white transition-colors group-hover:text-red-500">{c.location}</p>
-                <p className="mt-1 flex justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">
-                  <span>{c.races}_{c.races === 1 ? "RACE" : "RACES"}</span>
+                <p className="mt-1 flex justify-between font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-500">
+                  <span>{c.races} {c.races === 1 ? "RACE" : "RACES"}</span>
                   {c.avg_excitement !== null && <span>EXCITEMENT {c.avg_excitement.toFixed(1)}</span>}
                 </p>
                </span>

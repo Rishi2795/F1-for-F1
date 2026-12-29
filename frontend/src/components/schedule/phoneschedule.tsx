@@ -40,7 +40,7 @@ export function PhoneNext({ race, forecast, zone }: { race: RaceIndexEntry; fore
       <section id="next-scene-m" aria-labelledby="next-h-m" className="glass relative flex flex-col gap-6 overflow-hidden p-5" style={{ boxShadow: "inset 3px 0 0 #dc2626" }}>
         <span aria-hidden="true" className="pointer-events-none absolute -right-3 -top-4 select-none font-serif text-[9rem] font-black italic leading-none text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.09)]">{String(race.round).padStart(2, "0")}</span>
         <div className="relative">
-          <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-red-500">
+          <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.1em] text-red-500">
             <span aria-hidden="true" className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-500" />
             Next race · round {race.round}
           </p>
@@ -51,13 +51,13 @@ export function PhoneNext({ race, forecast, zone }: { race: RaceIndexEntry; fore
         {left && (
           <div role="timer" aria-label={left.over ? "The race has started" : `${left.days} days, ${left.hours} hours and ${left.minutes} minutes to the race`} className="relative">
             {left.over ? (
-              <p className="font-serif text-4xl text-white">Lights out</p>
+              <p className="font-serif text-4xl text-white">{start && now - start.getTime() > 4 * 3_600_000 ? "Result coming soon" : "Lights out"}</p>
             ) : (
               <div className="grid grid-cols-3 gap-px overflow-hidden rounded-sm border border-white/10 bg-white/10">
                 {([["Days", left.days, true], ["Hours", left.hours, false], ["Min", left.minutes, false]] as const).map(([k, v, head]) => (
                   <div key={k} className={`px-2 py-4 text-center ${head ? "bg-white text-black" : "glass-cell"}`}>
                     <div className={`font-serif text-5xl tabular-nums ${head ? "text-black" : "text-white"}`}>{String(v).padStart(2, "0")}</div>
-                    <div className={`font-mono text-[9px] uppercase tracking-[0.25em] ${head ? "text-zinc-600" : "text-zinc-400"}`}>{k}</div>
+                    <div className={`font-mono text-[11px] uppercase tracking-[0.1em] ${head ? "text-zinc-600" : "text-zinc-400"}`}>{k}</div>
                   </div>
                 ))}
               </div>
@@ -66,19 +66,19 @@ export function PhoneNext({ race, forecast, zone }: { race: RaceIndexEntry; fore
         )}
 
         <div className="relative grid grid-cols-[1.4fr_1fr] gap-2">
-          <Link to="/forecast" className="grid place-items-center bg-red-500 px-4 py-3.5 font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-black active:bg-red-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Full forecast →</Link>
-          <Link to={`/circuit/${slugify(race.location)}`} className="grid place-items-center border border-white/20 px-4 py-3.5 font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white active:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">Circuit</Link>
+          <Link to="/forecast" className="grid place-items-center bg-red-500 px-4 py-3.5 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-black active:bg-red-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Full forecast →</Link>
+          <Link to={`/circuit/${slugify(race.location)}`} className="grid place-items-center border border-white/20 px-4 py-3.5 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-white active:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">Circuit</Link>
         </div>
       </section>
 
       <section aria-label="This weekend" className="glass space-y-5 p-5">
         <div>
-          <h3 className="mb-3 font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">Weekend timetable{zone ? ` · ${zone}` : ""}</h3>
+          <h3 className="mb-3 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">Weekend timetable{zone ? ` · ${zone}` : ""}</h3>
           {days.length > 0 ? (
             <div className="grid gap-px overflow-hidden rounded-sm border border-white/10 bg-white/10" style={{ gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }}>
               {days.map((d) => (
                 <div key={d.day} className="bg-[#0a0a0a] p-3">
-                  <p className="font-mono text-[10px] font-bold tracking-[0.25em] text-zinc-500">{d.day}</p>
+                  <p className="font-mono text-[11px] font-bold tracking-[0.1em] text-zinc-500">{d.day}</p>
                   <ul className="mt-2 space-y-3">
                     {d.rows.map((r) => (
                       <li key={r.name} className="leading-tight">
@@ -96,7 +96,7 @@ export function PhoneNext({ race, forecast, zone }: { race: RaceIndexEntry; fore
         </div>
         {top.length > 0 && (
           <div>
-            <h3 className="mb-3 font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">Win chance</h3>
+            <h3 className="mb-3 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">Win chance</h3>
             <ol className="space-y-2.5">
               {top.map((d, i) => (
                 <li key={d.code}>
@@ -131,7 +131,7 @@ export function RoundDeck({ races, next, forecastOf, layout }: { races: RaceInde
   useEffect(() => {
     const el = deck.current;
     if (!el || sorted.length === 0) return;
-    const i = Math.max(0, sorted.findIndex((r) => r.round === next?.round));
+    const i = next?.round === undefined ? sorted.length - 1 : Math.max(0, sorted.findIndex((r) => r.round === next?.round)); // a finished season opens on its last race
     const card = el.children[i] as HTMLElement | undefined;
     if (card) el.scrollLeft = card.offsetLeft - (el.clientWidth - card.clientWidth) / 2; // the scroll handler below picks up the new active card
   }, [sorted, next?.round, first]);
@@ -158,8 +158,11 @@ export function RoundDeck({ races, next, forecastOf, layout }: { races: RaceInde
     return () => { el.removeEventListener("scroll", onScroll); if (frame) cancelAnimationFrame(frame); };
   }, [sorted]);
 
-  // switching back from the list: land on the card you were last on
+  // switching back from the list: land on the card you were last on (not on arrival: the effect above has just chosen the card)
+  const lastView = useRef(view);
   useEffect(() => {
+    if (lastView.current === view) return;
+    lastView.current = view;
     const el = deck.current;
     const card = el?.children[active] as HTMLElement | undefined;
     if (view === "cards" && el && card) el.scrollLeft = card.offsetLeft - (el.clientWidth - card.clientWidth) / 2;
@@ -180,7 +183,7 @@ export function RoundDeck({ races, next, forecastOf, layout }: { races: RaceInde
   };
 
   if (sorted.length === 0) return <p className="text-sm text-zinc-400 lg:hidden">No rounds to show here.</p>;
-  const tab = (on: boolean) => `px-4 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.2em] ${on ? "bg-white text-black" : "text-zinc-300"} focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-600`;
+  const tab = (on: boolean) => `px-4 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.1em] ${on ? "bg-white text-black" : "text-zinc-300"} focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-600`;
   return (
     <div className="space-y-4 lg:hidden">
       <div role="group" aria-label="How to see the rounds" className="inline-flex divide-x divide-white/15 overflow-hidden rounded-sm border border-white/15">
@@ -199,23 +202,23 @@ export function RoundDeck({ races, next, forecastOf, layout }: { races: RaceInde
                 <div className={`grid h-11 w-11 shrink-0 place-items-center rounded-sm text-center leading-none ${isNext ? "bg-red-500 text-black" : upcoming ? "bg-white text-black" : "border border-white/20 text-zinc-300"}`}>
                   <span>
                     <span className="block font-serif text-lg">{dayOf(r)}</span>
-                    <span className="block font-mono text-[8px] font-bold tracking-widest">{monthOf(r)}</span>
+                    <span className="block font-mono text-[11px] font-bold tracking-widest">{monthOf(r)}</span>
                   </span>
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-bold text-white">{r.event_name}</p>
-                  <p className="truncate font-mono text-[10px] uppercase tracking-widest text-zinc-500">
+                  <p className="truncate font-mono text-[11px] uppercase tracking-widest text-zinc-500">
                     R{String(r.round).padStart(2, "0")} · {r.location}
                     {isNext ? <span className="ml-2 text-red-400">NEXT</span> : null}
                   </p>
                 </div>
                 {upcoming ? (
-                  <Link to="/forecast" className="shrink-0 text-right font-mono text-[10px] uppercase tracking-widest text-zinc-300">
+                  <Link to="/forecast" className="shrink-0 text-right font-mono text-[11px] uppercase tracking-widest text-zinc-300">
                     {fav ? <span className="block text-white">{fav.name.split(" ").at(-1)} <span className="text-red-400">{pct(fav.win)}</span></span> : null}
                     Forecast →
                   </Link>
                 ) : (
-                  <Link to={`/race/${r.season}/${r.round}`} className="shrink-0 font-mono text-[10px] uppercase tracking-widest text-zinc-200">Results →</Link>
+                  <Link to={`/race/${r.season}/${r.round}`} className="shrink-0 font-mono text-[11px] uppercase tracking-widest text-zinc-200">Results →</Link>
                 )}
               </li>
             );
@@ -247,15 +250,15 @@ export function RoundDeck({ races, next, forecastOf, layout }: { races: RaceInde
           const thumb = layout.get(slugify(r.location));
           return (
             <li key={r.round} className={`relative flex w-[82%] shrink-0 snap-center flex-col gap-4 overflow-hidden rounded-sm border border-white/10 border-l-[3px] p-4 ${isNext ? "border-l-red-500 bg-red-500/[0.08]" : upcoming ? "border-l-white/70 bg-white/[0.04]" : "border-l-white/15 bg-white/[0.03]"}`}>
-              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.3em]">
+              <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.1em]">
                 <span className={isNext ? "text-red-400" : "text-zinc-400"}>Round {String(r.round).padStart(2, "0")}</span>
-                <span className={`rounded-sm border px-1.5 py-0.5 text-[9px] font-bold tracking-widest ${isNext ? "border-red-500 bg-red-500 text-black" : upcoming ? "border-white/60 text-white" : "border-white/20 text-zinc-400"}`}>{isNext ? "NEXT" : upcoming ? "UPCOMING" : "DONE"}</span>
+                <span className={`rounded-sm border px-1.5 py-0.5 text-[11px] font-bold tracking-widest ${isNext ? "border-red-500 bg-red-500 text-black" : upcoming ? "border-white/60 text-white" : "border-white/20 text-zinc-400"}`}>{isNext ? "NEXT" : upcoming ? "UPCOMING" : "DONE"}</span>
               </div>
               <div className="flex items-center gap-4">
                 <div className={`grid h-16 w-16 shrink-0 place-items-center rounded-sm text-center leading-none ${isNext ? "bg-red-500 text-black" : upcoming ? "bg-white text-black" : "border border-white/20 text-zinc-300"}`}>
                   <span>
                     <span className="block font-serif text-3xl">{dayOf(r)}</span>
-                    <span className="block font-mono text-[9px] font-bold tracking-widest">{monthOf(r)}</span>
+                    <span className="block font-mono text-[11px] font-bold tracking-widest">{monthOf(r)}</span>
                   </span>
                 </div>
                 <div className="min-w-0 flex-1">
@@ -281,7 +284,7 @@ export function RoundDeck({ races, next, forecastOf, layout }: { races: RaceInde
           );
         })}
       </ol>
-      <p aria-hidden="true" className="text-center font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-600">{String(active + 1).padStart(2, "0")} / {String(sorted.length).padStart(2, "0")} · swipe</p>
+      <p aria-hidden="true" className="text-center font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-600">{String(active + 1).padStart(2, "0")} / {String(sorted.length).padStart(2, "0")} · swipe</p>
       </>}
     </div>
   );

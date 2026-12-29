@@ -6,8 +6,8 @@ export function ZoomControls({ zoom, onIn, onOut, onReset }: { zoom: number; onI
     <div role="group" aria-label="Zoom the map" className="absolute right-3 top-3 flex flex-col gap-1">
       <button type="button" onClick={onIn} disabled={zoom >= MAX_ZOOM} className={btn}><span aria-hidden="true">+</span><span className="sr-only">Zoom in</span></button>
       <button type="button" onClick={onOut} disabled={zoom <= 1} className={btn}><span aria-hidden="true">−</span><span className="sr-only">Zoom out</span></button>
-      <button type="button" onClick={onReset} disabled={zoom === 1} className={`${btn} text-[9px] tracking-widest`}><span aria-hidden="true">1×</span><span className="sr-only">Reset the view</span></button>
-      <span aria-live="polite" className="text-center font-mono text-[9px] tracking-widest text-zinc-500">{zoom.toFixed(1)}×</span>
+      <button type="button" onClick={onReset} disabled={zoom === 1} className={`${btn} text-[11px] tracking-widest`}><span aria-hidden="true">1×</span><span className="sr-only">Reset the view</span></button>
+      <span aria-live="polite" className="text-center font-mono text-[11px] tracking-widest text-zinc-500">{zoom.toFixed(1)}×</span>
     </div>
   );
 }

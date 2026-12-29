@@ -9,7 +9,7 @@ const CIRCUIT_NOTES: Record<string, string> = {
   "Monaco Grand Prix": "Overtaking is nearly impossible. Strategy revolves entirely around track control.",
 };
 
-/** The original bento: the race told in serif italic on black, beside a white STRATEGY_WINDOW panel. */
+/** The original bento: the race told in serif italic on black, beside a white STRATEGY WINDOW panel. */
 export function Summary({ race }: { race: RaceDoc }) {
   const recipe = race.derived.winning_recipe;
   const winner = race.drivers.find((d) => d.finish === 1);
@@ -42,7 +42,7 @@ export function Summary({ race }: { race: RaceDoc }) {
         )}
       </div>
       <div className="bg-white p-8 md:p-12">
-        <h3 className="font-mono text-xs font-black uppercase tracking-[0.3em] text-zinc-600">STRATEGY_WINDOW</h3>
+        <h3 className="font-mono text-xs font-black uppercase tracking-[0.1em] text-zinc-600">STRATEGY WINDOW</h3>
         <dl className="mt-8 space-y-6">
           {facts.map(([label, value]) => (
             <div key={label} className="flex items-end justify-between gap-4 border-b border-zinc-200 pb-2 transition-colors hover:border-black">

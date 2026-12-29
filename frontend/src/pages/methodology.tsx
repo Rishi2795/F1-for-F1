@@ -68,7 +68,7 @@ export default function Methodology() {
   return (
     <div className="min-h-screen pb-24 pt-10 text-zinc-300 md:pt-12">
       <div className="page space-y-10">
-        <PageHead kicker="METHODOLOGY" title="How the numbers are" accent="made" intro="Where the data comes from, how gaps are handled, how each model works, and exactly how complete and how accurate it all is right now.">
+        <PageHead kicker="About" title="How the numbers are" accent="made" intro="Where the data comes from, how each model works, and how accurate it is right now.">
           {meta?.generated_at && <p className="mt-3 text-sm text-zinc-500">Data last built {new Date(meta.generated_at).toLocaleString()}.</p>}
         </PageHead>
 
@@ -91,7 +91,7 @@ export default function Methodology() {
                 {SOURCES.map((s, i) => (
                   <li key={s.name} className={`rounded-sm border border-white/10 border-t-2 ${ACCENT[i % ACCENT.length]} bg-white/[0.03] p-5`}>
                     <p className="text-lg font-bold text-white">{s.name}</p>
-                    <p className="mt-1 inline-block rounded-sm border border-white/20 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-zinc-300">{s.years}</p>
+                    <p className="mt-1 inline-block rounded-sm border border-white/20 px-2 py-0.5 font-mono text-[11px] uppercase tracking-widest text-zinc-300">{s.years}</p>
                     <p className="mt-3 text-sm text-zinc-300">{s.gives}</p>
                   </li>
                 ))}
@@ -120,7 +120,7 @@ export default function Methodology() {
                   <div className="relative overflow-x-auto rounded-sm glass">
                     <table className="w-full text-left text-sm">
                       <caption className="sr-only">Races by completeness for each season</caption>
-                      <thead className="font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">
+                      <thead className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">
                         <tr>
                           <th scope="col" className="px-4 py-3 font-normal">SEASON</th>
                           <th scope="col" className="px-4 py-3 text-right font-normal">COMPLETE</th>
@@ -150,7 +150,7 @@ export default function Methodology() {
                   </div>
                   {partial.length > 0 && (
                     <div>
-                      <h3 className="mb-2 font-mono text-[11px] uppercase tracking-[0.3em] text-zinc-300">Races with partial data</h3>
+                      <h3 className="mb-2 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-300">Races with partial data</h3>
                       <ul className="flex flex-wrap gap-2 text-sm">
                         {partial.map((r) => (
                           <li key={`${r.year}-${r.round}`} className="rounded-sm border border-red-500/30 bg-red-500/[0.06] px-3 py-1.5">

@@ -29,9 +29,9 @@ export function EventFeed({ events, picked, t, onJump }: Props) {
   return (
     <div className="glass">
       <div className="flex flex-wrap items-center gap-2 border-b border-white/10 p-3">
-        <h3 className="mr-2 font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">Race events{picked.length ? ` · ${picked.join(" + ")}` : ""}</h3>
+        <h3 className="mr-2 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">Race events{picked.length ? ` · ${picked.join(" + ")}` : ""}</h3>
         {FILTERS.map((f) => <button key={f.id} type="button" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)} className={`${chip(filter === f.id)} !px-2.5 !py-1`}>{f.label}</button>)}
-        <span className="ml-auto font-mono text-[10px] text-zinc-500">{shown.length} events</span>
+        <span className="ml-auto font-mono text-[11px] text-zinc-500">{shown.length} events</span>
       </div>
       {shown.length === 0 ? (
         <p className="p-4 text-sm text-zinc-500">Nothing of this kind{picked.length ? " for the selected drivers" : ""}.</p>
@@ -40,15 +40,15 @@ export function EventFeed({ events, picked, t, onJump }: Props) {
           {shown.map((e, i) => (
             <li key={`${e.kind}-${e.t}-${e.text}-${i}`}>
               <button type="button" onClick={() => onJump(Math.max(0, e.t - 8))} className={`grid w-full grid-cols-[3.2rem_3.6rem_1fr] items-baseline gap-3 border-t border-white/[0.06] px-3 py-2 text-left first:border-t-0 hover:bg-white/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-red-600 ${i === now ? "bg-white/[0.08]" : ""}`}>
-                <span className="font-mono text-[10px] tabular-nums text-zinc-500">{e.lap ? `L${e.lap}` : clock(e.t)}</span>
-                <span className={`border px-1.5 py-0.5 text-center font-mono text-[9px] font-bold tracking-widest ${MARK[e.kind].tone}`}>{MARK[e.kind].tag}</span>
+                <span className="font-mono text-[11px] tabular-nums text-zinc-500">{e.lap ? `L${e.lap}` : clock(e.t)}</span>
+                <span className={`border px-1.5 py-0.5 text-center font-mono text-[11px] font-bold tracking-widest ${MARK[e.kind].tone}`}>{MARK[e.kind].tag}</span>
                 <span className="text-xs text-zinc-200">{e.text}{e.detail && <span className="block text-[11px] text-zinc-500">{e.detail}</span>}</span>
               </button>
             </li>
           ))}
         </ol>
       )}
-      <p className="border-t border-white/10 px-3 py-2 text-[10px] leading-snug text-zinc-500">Passes are found lap by lap (a car behind at the end of one lap and ahead at the end of the next, with no pit stop or retirement in between), so each is placed at the line. Pit times and results are official.</p>
+      <p className="border-t border-white/10 px-3 py-2 text-[11px] leading-snug text-zinc-500">Passes are found lap by lap (a car behind at the end of one lap and ahead at the end of the next, with no pit stop or retirement in between), so each is placed at the line. Pit times and results are official.</p>
     </div>
   );
 }

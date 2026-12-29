@@ -96,12 +96,12 @@ export function CommandPalette() {
             <li key={item.id} id={`opt-${item.id}`} role="option" aria-selected={i === active}>
               <button type="button" onMouseEnter={() => setActive(i)} onClick={() => go(item)} className={`flex w-full items-center justify-between gap-4 px-5 py-2.5 text-left transition-colors ${i === active ? "bg-white/10 text-white" : "text-zinc-300"}`}>
                 <span className="flex items-center gap-3">{item.code && <DriverAvatar code={item.code} color={item.color} number={item.number} size={26} />}<span>{item.label}{item.hint && <span className="ml-3 text-xs text-zinc-500">{item.hint}</span>}</span></span>
-                <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-zinc-500">{item.group}</span>
+                <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-500">{item.group}</span>
               </button>
             </li>
           ))}
         </ul>
-        <p className="border-t border-white/10 px-5 py-2 font-mono text-[10px] uppercase tracking-[0.25em] text-zinc-500">↑↓ MOVE · ENTER OPEN · ESC CLOSE</p>
+        <p className="border-t border-white/10 px-5 py-2 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-500">↑↓ MOVE · ENTER OPEN · ESC CLOSE</p>
       </div>
     </div>
   );

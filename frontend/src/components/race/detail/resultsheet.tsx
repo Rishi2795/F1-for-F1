@@ -16,7 +16,7 @@ export function ResultSheet({ drivers }: { drivers: DriverRace[] }) {
           <th scope="col" className={`${TH} hidden text-right sm:table-cell`}>GRID</th>
           <th scope="col" className={`${TH} hidden text-right sm:table-cell`}>PLACES</th>
           <th scope="col" className={`${TH} text-right`}>GAP</th>
-          <th scope="col" className={`${TH} hidden text-right md:table-cell`}>FASTEST_LAP</th>
+          <th scope="col" className={`${TH} hidden text-right md:table-cell`}>FASTEST LAP</th>
           <th scope="col" className="px-4 py-4 text-right">PTS</th>
         </tr>
       </thead>

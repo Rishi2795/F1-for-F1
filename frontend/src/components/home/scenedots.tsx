@@ -59,7 +59,7 @@ export function SceneDots() {
           onClick={() => window.scrollTo({ top: sceneTop(s.el), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}
           className="group relative flex items-center p-1 -m-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-red-600"
         >
-          <span className="pointer-events-none absolute right-full mr-4 translate-x-1 whitespace-nowrap rounded-sm border border-white/15 bg-black/85 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.25em] text-white opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100">{s.title}</span>
+          <span className="pointer-events-none absolute right-full mr-4 translate-x-1 whitespace-nowrap rounded-sm border border-white/15 bg-black/85 px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.1em] text-white opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100">{s.title}</span>
           <span aria-hidden="true" className={`block rounded-full transition-all duration-500 ${i === active ? "h-6 w-1.5 bg-red-500 shadow-[0_0_12px_#ef4444]" : "h-1.5 w-1.5 bg-white/30 group-hover:bg-white"}`} />
         </button>
       ))}

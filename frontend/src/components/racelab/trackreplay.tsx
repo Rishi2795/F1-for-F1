@@ -12,7 +12,7 @@ import { useZoomPan } from "./usezoompan";
 import { ZoomControls } from "./zoomsvg";
 
 const SPEEDS = [1, 2, 5, 10, 30];
-const FLAG: Record<string, string> = { SC: "SAFETY_CAR", VSC: "VIRTUAL_SAFETY_CAR", R: "RED_FLAG", Y: "YELLOW_FLAGS" };
+const FLAG: Record<string, string> = { SC: "SAFETY CAR", VSC: "VIRTUAL SAFETY CAR", R: "RED FLAG", Y: "YELLOW FLAGS" };
 const clock = (s: number) => `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 type Props = { doc: LapDoc; drivers: DriverRace[]; outline: number[][]; telemetry?: TelemetryDoc | null; replay?: ReplayDoc | null; incidents?: IncidentDoc | null; events?: RaceEvent[]; t: number; setT: Dispatch<SetStateAction<number>>; onUse?: () => void; loadingReal?: boolean };
@@ -160,12 +160,12 @@ export function TrackReplay({ doc, drivers, outline, telemetry, replay, incident
           {(["team", "tyre"] as const).map((p) => <button key={p} type="button" aria-pressed={paint === p} onClick={() => setPaint(p)} className={`${chip(paint === p)} !px-2.5`}>{p.toUpperCase()}</button>)}
         </div>
         <button type="button" aria-pressed={follow === "pack"} onClick={() => { if (follow !== "pack") view.ensureZoom(3); setFollow((f) => (f === "pack" ? "off" : "pack")); }} className={chip(follow === "pack")}>{follow === "pack" ? "FOLLOWING PACK" : "AUTO-ZOOM PACK"}</button>
-        <span title={replay ? "Cars are placed from position data sampled once a second" : "Cars are placed from lap timing: order and gaps are exact, the spot within a lap is estimated"} className={`border px-3 py-1 font-mono text-[10px] uppercase tracking-[0.25em] ${replay ? "border-emerald-500/60 text-emerald-300" : "border-white/15 text-zinc-500"}`}>{replay ? "REAL POSITIONS" : loadingReal ? "LOADING REAL POSITIONS" : "ESTIMATED POSITIONS"}</span>
-        <span className={`ml-auto border px-3 py-1 font-mono text-[10px] uppercase tracking-[0.25em] ${flag === "G" ? "border-white/15 text-zinc-500" : flag === "R" ? "border-red-500 text-red-400" : "border-white/60 text-white"}`}>{flag === "G" ? "GREEN" : (FLAG[flag] ?? flag)}</span>
+        <span title={replay ? "Cars are placed from position data sampled once a second" : "Cars are placed from lap timing: order and gaps are exact, the spot within a lap is estimated"} className={`border px-3 py-1 font-mono text-[11px] uppercase tracking-[0.1em] ${replay ? "border-emerald-500/60 text-emerald-300" : "border-white/15 text-zinc-500"}`}>{replay ? "REAL POSITIONS" : loadingReal ? "LOADING REAL POSITIONS" : "ESTIMATED POSITIONS"}</span>
+        <span className={`ml-auto border px-3 py-1 font-mono text-[11px] uppercase tracking-[0.1em] ${flag === "G" ? "border-white/15 text-zinc-500" : flag === "R" ? "border-red-500 text-red-400" : "border-white/60 text-white"}`}>{flag === "G" ? "GREEN" : (FLAG[flag] ?? flag)}</span>
       </div>
 
       <label className="flex flex-wrap items-center gap-x-4 gap-y-1">
-        <span className="shrink-0 whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">LAP_{lap}_OF_{doc.laps} · {clock(t)}</span>
+        <span className="shrink-0 whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">LAP {lap} OF {doc.laps} · {clock(t)}</span>
         <input type="range" min={0} max={Math.floor(length)} value={Math.floor(t)} onChange={(e) => { onUse?.(); setPlaying(false); setT(Number(e.target.value)); }} aria-label="Race time" className="h-2 min-w-full flex-1 cursor-pointer accent-red-600 sm:min-w-[6rem]" />
       </label>
 
@@ -221,7 +221,7 @@ export function TrackReplay({ doc, drivers, outline, telemetry, replay, incident
                   <dt className="text-zinc-500">Last lap</dt><dd className="text-right">{last ? lapClock(last * 1000) : "—"}</dd>
                   {(car.inPit || car.cause) && <><dt className="text-zinc-500">Status</dt><dd className="text-right text-white">{car.inPit ? "In the pit lane" : "Stopped"}</dd></>}
                 </dl>
-                {car.cause && <p className="mt-2 border-t border-white/10 pt-2 text-[10px] leading-snug text-zinc-400">{car.cause}</p>}
+                {car.cause && <p className="mt-2 border-t border-white/10 pt-2 text-[11px] leading-snug text-zinc-400">{car.cause}</p>}
               </div>
             );
           })()}
@@ -250,7 +250,7 @@ export function TrackReplay({ doc, drivers, outline, telemetry, replay, incident
                   </div>
                 );
               })}
-              {replay ? <p className="text-[10px] text-zinc-500">Live readings from the race data, once a second.</p> : telemetry && <p className="text-[10px] text-zinc-500">Readings are each driver’s fastest lap at this point on the track, not this lap.</p>}
+              {replay ? <p className="text-[11px] text-zinc-500">Live readings from the race data, once a second.</p> : telemetry && <p className="text-[11px] text-zinc-500">Readings are each driver’s fastest lap at this point on the track, not this lap.</p>}
             </div>
           )}
           <p className="px-2 pt-1 text-[11px] leading-snug text-zinc-500">Who is ahead, and by how much, comes straight from the lap timing. Where a car is within its lap assumes an even pace round that lap. Scroll or pinch to zoom, drag to move, click a driver (up to two) to highlight them.</p>
@@ -263,12 +263,12 @@ export function TrackReplay({ doc, drivers, outline, telemetry, replay, incident
               <button type="button" aria-pressed={picked.includes(car.code)} onClick={() => pick(car.code)} className="flex items-center gap-2 text-left font-mono text-xs font-bold text-white">
                 <span aria-hidden="true" className="h-3 w-3 rounded-full border-2 border-white" style={{ backgroundColor: colorOf(car) }} />{car.code}
               </button>
-              <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-zinc-400">
+              <span className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-zinc-400">
                 {car.tyre && <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full border border-black" style={{ backgroundColor: COMPOUND_COLORS[car.tyre] ?? "#52525b" }} />}
                 {car.c.state === "out" ? "OUT" : car.c.state === "finished" ? "FINISHED" : car.inPit ? "PIT" : car.tyre ? car.tyre.slice(0, 1) : ""}
               </span>
               <span className="text-right font-mono text-xs text-zinc-300">
-                {car.c.state === "out" || car.c.state === "grid" ? "" : i === 0 ? "LEADER" : leader.dist - car.dist >= 1 ? `+${Math.floor(leader.dist - car.dist)}_LAP` : `+${((leader.dist - car.dist) * avgLap).toFixed(1)}s`}
+                {car.c.state === "out" || car.c.state === "grid" ? "" : i === 0 ? "LEADER" : leader.dist - car.dist >= 1 ? `+${Math.floor(leader.dist - car.dist)} LAP` : `+${((leader.dist - car.dist) * avgLap).toFixed(1)}s`}
               </span>
             </li>
           ))}

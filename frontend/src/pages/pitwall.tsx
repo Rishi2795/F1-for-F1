@@ -32,7 +32,7 @@ export default function PitWall() {
   return (
     <div className="min-h-screen pb-32 pt-10 md:pt-12 text-zinc-300">
       <div className="page space-y-10">
-        <PageHead align="center" kicker="PIT_WALL" title="The" accent="pit wall" intro="Every tool, as the question it answers. Start anywhere: each one explains itself, and each shows its working." />
+        <PageHead align="center" kicker="Tools" title="The" accent="pit wall" intro="Every tool, as the question it answers." />
         <ToolCarousel tools={tools} />
         <p className="text-sm text-zinc-500">Standings and race pages have their own tools too: the race lab (replay, gaps, pace, flags, undercuts), the strategy what-if and the tyre model sit on each race, and the title maths sits on the forecast page.</p>
       </div>

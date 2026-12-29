@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
  *  top of both pages so the full race list is never hidden behind a menu. */
 export function RacesTabs({ current }: { current: "calendar" | "results" }) {
   const item = (on: boolean) =>
-    `px-4 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.2em] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 ${
+    `px-4 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.1em] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 ${
       on ? "bg-white text-black" : "text-zinc-300 hover:bg-white/10 hover:text-white"
     }`;
   return (

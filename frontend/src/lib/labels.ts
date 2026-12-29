@@ -26,3 +26,14 @@ export function placeLabels(points: { x: number; y: number }[]): (Side | null)[]
     return null;
   });
 }
+
+/** Heights for a column of names, moved down just enough that no two are closer than `gap`. */
+export function spread(items: { id: string; y: number }[], gap: number): Map<string, number> {
+  const out = new Map<string, number>();
+  let last = -Infinity;
+  for (const { id, y } of [...items].sort((a, b) => a.y - b.y)) {
+    last = Math.max(y, last + gap);
+    out.set(id, last);
+  }
+  return out;
+}

@@ -9,6 +9,7 @@ import { SeasonChips } from "../components/ui/seasonchips";
 import { chip } from "../components/ui/chipstyle";
 import type { RaceIndexEntry } from "../types/api";
 import { resultSeasons, type SeasonList } from "../lib/seasons";
+import { shortDate } from "../lib/dates";
 
 type Order = "excitement" | "calendar";
 
@@ -30,20 +31,19 @@ export default function Watch() {
     <div className="min-h-screen pb-32 pt-10 md:pt-12 text-zinc-300">
       <div className="page space-y-10">
         <PageHead
-          align="right"
-          kicker="WATCH"
+          kicker="Analyse"
           title="Worth"
           accent="watching?"
-          intro="Every race scored 0 to 10 for how eventful it was: real overtakes, a close finish, safety cars, retirements. Skip the processions, find the classics. Winners stay hidden until you ask."
+          intro="Every race scored 0 to 10 for how eventful it was. Winners stay hidden until you ask."
         />
 
         <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
           {seasons.length > 0 && season && <SeasonChips seasons={seasons} value={season} onChange={setPicked} />}
           <div role="group" aria-label="Order" className="flex gap-2">
-            <button type="button" aria-pressed={order === "excitement"} onClick={() => setOrder("excitement")} className={chip(order === "excitement")}>MOST_EXCITING</button>
+            <button type="button" aria-pressed={order === "excitement"} onClick={() => setOrder("excitement")} className={chip(order === "excitement")}>MOST EXCITING</button>
             <button type="button" aria-pressed={order === "calendar"} onClick={() => setOrder("calendar")} className={chip(order === "calendar")}>CALENDAR</button>
           </div>
-          <button type="button" aria-pressed={reveal} onClick={() => setReveal((v) => !v)} className={chip(reveal)}>{reveal ? "WINNERS_SHOWN" : "SHOW_WINNERS"}</button>
+          <button type="button" aria-pressed={reveal} onClick={() => setReveal((v) => !v)} className={chip(reveal)}>{reveal ? "WINNERS SHOWN" : "SHOW WINNERS"}</button>
         </div>
 
         {races.loading && <Skeleton className="h-[480px]" />}
@@ -56,18 +56,18 @@ export default function Watch() {
                 <span className="hidden font-mono text-xs text-zinc-500 md:block">{String(i + 1).padStart(2, "0")}</span>
                 <span className="min-w-0">
                   <span className="block text-lg font-black uppercase italic tracking-tighter text-white transition-colors group-hover:text-red-500">{r.event_name.replace(" Grand Prix", "")}</span>
-                  <span className="block font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">
-                    R{r.round} · {r.date}{reveal && r.winner ? ` · WON_BY_${r.winner.toUpperCase().replace(/\s+/g, "_")}` : ""}
+                  <span className="block font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-500">
+                    R{r.round} · {shortDate(r.date)}{reveal && r.winner ? ` · WON BY ${r.winner.toUpperCase().replace(/\s+/g, " ")}` : ""}
                   </span>
                   <span className="mt-2 flex flex-wrap gap-1.5">
                     {(r.watch_tags ?? []).filter((t) => reveal || !/Tight finish/.test(t)).map((t) => (
-                      <span key={t} className="border border-white/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-zinc-400">{t}</span>
+                      <span key={t} className="border border-white/10 px-2 py-0.5 font-mono text-[11px] uppercase tracking-widest text-zinc-400">{t}</span>
                     ))}
                   </span>
                 </span>
                 <span className="md:text-right">
                   <ScoreBar value={r.excitement as number} label={`${r.event_name} excitement`} delay={Math.min(i, 12) * 40} hot={(r.excitement as number) >= 7.5} />
-                  {r.overtakes != null && <span className="mt-1 block font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">{r.overtakes} ON_TRACK_PASSES</span>}
+                  {r.overtakes != null && <span className="mt-1 block font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-500">{r.overtakes} ON TRACK PASSES</span>}
                 </span>
               </Link>
             </li>

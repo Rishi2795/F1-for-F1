@@ -16,7 +16,7 @@ function Split({ label, a, b, aName, bName, color }: { label: string; a: number;
   const total = a + b || 1;
   return (
     <div role="img" aria-label={`${label}: ${aName} ${a}, ${bName} ${b}`}>
-      <div className="mb-1 flex justify-between font-mono text-[10px] uppercase tracking-[0.25em] text-zinc-400">
+      <div className="mb-1 flex justify-between font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">
         <span>{aName}</span><span>{label}</span><span>{bName}</span>
       </div>
       <div className="flex items-center gap-3">
@@ -55,10 +55,10 @@ export default function Duels() {
     <div className="min-h-screen pb-32 pt-10 md:pt-12 text-zinc-300">
       <div className="page space-y-10">
         <PageHead
-          kicker="DUELS"
+          kicker="Analyse"
           title="Teammate"
           accent="duels"
-          intro="Two drivers, the same car: the cleanest comparison in the sport. Qualifying, race results and race pace, season by season."
+          intro="Two drivers, the same car: the fairest comparison in the sport."
         />
         {seasons.length > 0 && season && <SeasonChips seasons={seasons} value={season} onChange={setPicked} />}
         {duels.loading && <Skeleton className="h-[480px]" />}
@@ -72,7 +72,7 @@ export default function Duels() {
             return (
               <article key={`${d.team}-${d.a.code}-${d.b.code}`} className="f1-rise space-y-5 glass-cell p-6" style={{ "--d": `${Math.min(i, 8) * 50}ms`, boxShadow: `inset 3px 0 0 ${color}` } as React.CSSProperties}>
                 <header>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">{d.team.toUpperCase().replace(/\s+/g, "_")} // {d.races}_RACES_TOGETHER</p>
+                  <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">{d.team} · {d.races} races together</p>
                   <h2 className="mt-2 text-2xl font-black uppercase italic tracking-tighter text-white">
                     <Link to={`/driver/${d.a.code}`} className="hover:text-red-500">{d.a.name}</Link>
                     <span className="mx-2 font-serif text-base font-normal not-italic text-zinc-500">vs</span>
@@ -80,18 +80,18 @@ export default function Duels() {
                   </h2>
                 </header>
                 <Split label="QUALIFYING" a={d.qualifying.a} b={d.qualifying.b} aName={aName} bName={bName} color={color} />
-                <Split label="RACE_RESULT" a={d.race.a} b={d.race.b} aName={aName} bName={bName} color={color} />
+                <Split label="RACE RESULT" a={d.race.a} b={d.race.b} aName={aName} bName={bName} color={color} />
                 <p className="text-sm text-zinc-300">{verdict(d)}</p>
                 <dl className={`grid grid-cols-2 gap-px border border-white/10 bg-white/10 text-sm ${more}`}>
                   <div className="glass-cell p-3">
-                    <dt className="font-mono text-[10px] uppercase tracking-[0.25em] text-zinc-400">RACE_PACE</dt>
+                    <dt className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">RACE PACE</dt>
                     <dd className="mt-1 font-serif text-xl text-white">
                       {d.pace_gap_s === null ? "—" : d.pace_gap_s === 0 ? "level" : `${d.pace_gap_s < 0 ? aName : bName} +${Math.abs(d.pace_gap_s).toFixed(2)}s`}
                     </dd>
                     <dd className="text-xs text-zinc-500">quicker per lap, typical lap, {d.pace_races} races</dd>
                   </div>
                   <div className="glass-cell p-3">
-                    <dt className="font-mono text-[10px] uppercase tracking-[0.25em] text-zinc-400">POINTS</dt>
+                    <dt className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">POINTS</dt>
                     <dd className="mt-1 font-serif text-xl text-white">{d.points_a} – {d.points_b}</dd>
                     <dd className="text-xs text-zinc-500">{aName} – {bName}, sprints included</dd>
                   </div>

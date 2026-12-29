@@ -24,7 +24,7 @@ export function Qualifying({ drivers }: { drivers: DriverRace[] }) {
                 </span>
                 <span className="w-16 shrink-0 text-right font-mono text-xs text-zinc-300">{i === 0 ? "POLE" : d.quali_gap_pct == null ? "—" : `+${d.quali_gap_pct.toFixed(2)}%`}</span>
               </span>
-              <span className="text-right font-mono text-[10px] uppercase tracking-[0.15em] text-zinc-400">
+              <span className="text-right font-mono text-[11px] uppercase tracking-[0.15em] text-zinc-400">
                 {d.classified && d.finish !== null ? `→ P${d.finish}` : "→ OUT"}{" "}
                 {delta !== null && delta !== 0 && <b className={delta > 0 ? "text-white" : "text-red-500"}>{delta > 0 ? `▲${delta}` : `▼${-delta}`}</b>}
               </span>
@@ -35,7 +35,7 @@ export function Qualifying({ drivers }: { drivers: DriverRace[] }) {
       <p className="text-xs text-zinc-500">Gap is each driver's best qualifying lap against the pole lap. ▲ means they finished ahead of where they qualified, ▼ behind. Penalties and pit-lane starts can move the real grid.</p>
       {sprint.length > 0 && (
         <div>
-          <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">SPRINT_RESULT // TOP_8</p>
+          <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">SPRINT RESULT // TOP 8</p>
           <ol className="grid gap-px border border-white/10 bg-white/10 sm:grid-cols-4">
             {sprint.slice(0, 8).map((d) => (
               <li key={d.driver_code} className="flex items-baseline justify-between glass-cell px-4 py-3">

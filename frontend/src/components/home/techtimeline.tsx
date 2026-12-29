@@ -47,7 +47,7 @@ export function TechTimeline({ items }: { items: Era[] }) {
             >
               <span aria-hidden="true" className={`relative z-10 block rounded-full border-2 transition-all duration-500 ${on ? "h-[2.2rem] w-[2.2rem] -translate-y-px border-red-500 bg-red-500/20 shadow-[0_0_24px_#ef4444]" : past ? "mt-[0.45rem] h-[1.3rem] w-[1.3rem] border-red-500 bg-red-500" : "mt-[0.45rem] h-[1.3rem] w-[1.3rem] border-white/30 bg-[#050505] group-hover:border-white"}`} />
               <span className={`font-black italic leading-none transition-all duration-500 ${on ? "text-5xl text-white" : "text-4xl text-zinc-500 group-hover:text-zinc-300"}`}>{it.year}</span>
-              <span className={`font-mono text-xs uppercase tracking-[0.25em] transition-colors ${on ? "text-red-400" : "text-zinc-500"}`}>{it.t}</span>
+              <span className={`font-mono text-xs uppercase tracking-[0.1em] transition-colors ${on ? "text-red-400" : "text-zinc-500"}`}>{it.t}</span>
             </button>
           );
         })}
@@ -67,15 +67,15 @@ export function TechTimeline({ items }: { items: Era[] }) {
         >
           <span aria-hidden="true" className="pointer-events-none select-none font-serif text-[clamp(6rem,13vw,11rem)] font-black italic leading-[0.85] text-transparent [-webkit-text-stroke:1.5px_rgba(255,255,255,0.18)]">{era.year}</span>
           <div className="space-y-5">
-            <p className="flex flex-wrap items-center gap-3 font-mono text-xs uppercase tracking-[0.25em]">
+            <p className="flex flex-wrap items-center gap-3 font-mono text-xs uppercase tracking-[0.1em]">
               <span className="border border-red-600/50 px-2.5 py-1 text-red-400">{era.tag}</span>
               <span className="text-zinc-400">{era.short}</span>
             </p>
             <h3 className="text-4xl font-black uppercase italic leading-none tracking-tighter text-white xl:text-5xl">{era.t}</h3>
             <p className="max-w-2xl font-serif text-lg italic leading-relaxed text-zinc-300 xl:text-xl">“{era.d}”</p>
             <div className="flex items-center justify-between gap-6 border-t border-white/10 pt-5">
-              <p className="font-mono text-xs uppercase tracking-[0.25em] text-zinc-400">
-                <span className="text-white">{String(i + 1).padStart(2, "0")}</span> / {String(items.length).padStart(2, "0")} · FIA_STD_{era.year}
+              <p className="font-mono text-xs uppercase tracking-[0.1em] text-zinc-400">
+                <span className="text-white">{String(i + 1).padStart(2, "0")}</span> / {String(items.length).padStart(2, "0")} · {era.year}
               </p>
               <div className="flex gap-2">
                 <button type="button" aria-label="Previous era" onClick={() => go(i - 1)} className="grid h-11 w-11 place-items-center rounded-full border border-white/20 text-white transition-colors hover:border-white hover:bg-white hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"><ChevronLeft aria-hidden="true" size={20} /></button>
@@ -111,7 +111,7 @@ export function TechTimelineMobile({ items }: { items: Era[] }) {
         {items.map((it, n) => (
           <button key={it.year} type="button" role="tab" aria-selected={n === i} aria-label={`${it.year}, ${it.t}`} onClick={() => go(n)} className="relative flex flex-col items-center gap-2 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-600">
             <span aria-hidden="true" className={`block h-3 w-3 rounded-full border-2 transition-all duration-300 ${n === i ? "scale-150 border-red-500 bg-red-500 shadow-[0_0_14px_#ef4444]" : n < i ? "border-red-500 bg-red-500" : "border-white/30 bg-[#050505]"}`} />
-            <span className={`font-mono text-[10px] tracking-wider transition-colors ${n === i ? "text-white" : "text-zinc-500"}`}>{it.year}</span>
+            <span className={`font-mono text-[11px] tracking-wider transition-colors ${n === i ? "text-white" : "text-zinc-500"}`}>{it.year}</span>
           </button>
         ))}
       </div>
@@ -137,7 +137,7 @@ export function TechTimelineMobile({ items }: { items: Era[] }) {
           >
             <span aria-hidden="true" className="pointer-events-none absolute left-4 top-2 select-none [@media(max-height:720px)]:hidden font-serif text-[clamp(5rem,26vw,7.5rem)] font-black italic leading-none text-transparent [-webkit-text-stroke:1.5px_rgba(255,255,255,0.28)]">{era.year}</span>
             <span aria-hidden="true" className="pointer-events-none absolute -bottom-16 -left-16 h-44 w-44 rounded-full bg-red-600/15 blur-3xl" />
-            <p className="relative flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em]">
+            <p className="relative flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.1em]">
               <span className="border border-red-600/50 px-2 py-0.5 text-red-400">{era.tag}</span>
               <span className="text-zinc-400">{era.short}</span>
             </p>
@@ -148,7 +148,7 @@ export function TechTimelineMobile({ items }: { items: Era[] }) {
       </div>
 
       <div className="flex items-center justify-between">
-        <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-400">
+        <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">
           <span className="text-white">{String(i + 1).padStart(2, "0")}</span> / {String(items.length).padStart(2, "0")} · swipe
         </p>
         <div className="flex gap-2">

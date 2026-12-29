@@ -118,8 +118,8 @@ const Hero = () => {
       <div className="relative z-30 w-full min-h-[100dvh] flex flex-col p-8 pointer-events-none">
         <motion.div style={{ opacity: cueOpacity }} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 1.5, ease: EASE }} className="mt-auto pb-44 md:pb-12 flex justify-center md:justify-start">
           <button onClick={() => navigate("/explore")} className="group flex flex-col items-center md:items-start gap-2 pointer-events-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-red-600">
-            <span className="flex items-center gap-3 text-[10px] font-black italic text-red-500 tracking-[0.5em] uppercase">
-              Start_exploring
+            <span className="flex items-center gap-3 text-[11px] font-black italic text-red-500 tracking-[0.1em] uppercase">
+              Start exploring
               <motion.span aria-hidden="true" animate={still ? undefined : { x: [0, 6, 0] }} transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}>→</motion.span>
             </span>
             <div className="w-12 h-[1px] bg-red-600/40 group-hover:w-24 transition-all duration-500" />

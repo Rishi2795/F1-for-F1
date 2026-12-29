@@ -49,7 +49,7 @@ export function PlanBuilder({
     <div className="space-y-6">
       {suggestions.length > 0 && (
         <div>
-          <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">Fastest plans on pace alone</p>
+          <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">Fastest plans on pace alone</p>
           <ul className="flex flex-wrap gap-2">
             {suggestions.slice(0, 4).map((s, i) => (
               <li key={s.plan.map((p) => p.compound[0] + p.laps).join("")}>
@@ -77,7 +77,7 @@ export function PlanBuilder({
             exit={still ? undefined : { opacity: 0, x: 16 }}
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             className="grid gap-3 border border-white/10 bg-black/30 p-3 sm:grid-cols-[auto_1fr_auto_auto] sm:items-center lg:grid-cols-[auto_1fr_auto_auto]">
-            <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">Stint {i + 1}</span>
+            <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">Stint {i + 1}</span>
             <div role="group" aria-label={`Stint ${i + 1} tyre`} className="flex flex-wrap gap-1.5">
               {ALL.map((c) => (
                 <button
@@ -167,7 +167,7 @@ function Timeline({ plan, total, events }: { plan: PlanStint[]; total: number; e
           const left = (plan.slice(0, i).reduce((n, x) => n + x.laps, 0) / sum) * 100;
           const width = (s.laps / sum) * 100;
           return (
-            <div key={i} className="absolute inset-y-0 flex items-center justify-center font-mono text-[10px] font-bold text-black" style={{ left: `${left}%`, width: `${width}%`, backgroundColor: COMPOUND_COLOR[s.compound], borderRight: "2px solid #000" }}>
+            <div key={i} className="absolute inset-y-0 flex items-center justify-center font-mono text-[11px] font-bold text-black" style={{ left: `${left}%`, width: `${width}%`, backgroundColor: COMPOUND_COLOR[s.compound], borderRight: "2px solid #000" }}>
               {width > 7 ? `${s.compound[0]} ${s.laps}` : ""}
             </div>
           );
@@ -176,7 +176,7 @@ function Timeline({ plan, total, events }: { plan: PlanStint[]; total: number; e
           <span key={e.id} title={`${e.kind === "red" ? "Red flag" : e.kind === "sc" ? "Safety car" : "VSC"} at lap ${e.lap}`} aria-hidden="true" className={`absolute inset-y-0 w-[3px] ${e.kind === "red" ? "bg-red-600" : e.kind === "sc" ? "bg-amber-400" : "bg-yellow-200"}`} style={{ left: `${(e.lap / total) * 100}%`, boxShadow: "0 0 8px currentColor" }} />
         ))}
       </div>
-      {events.length > 0 && <figcaption className="mt-1 font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-400">Marks: <span className="text-amber-300">safety car</span> · <span className="text-yellow-100">VSC</span> · <span className="text-red-400">red flag</span></figcaption>}
+      {events.length > 0 && <figcaption className="mt-1 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">Marks: <span className="text-amber-300">safety car</span> · <span className="text-yellow-100">VSC</span> · <span className="text-red-400">red flag</span></figcaption>}
     </figure>
   );
 }

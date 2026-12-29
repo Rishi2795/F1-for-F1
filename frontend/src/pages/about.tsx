@@ -55,7 +55,7 @@ export default function About() {
           ].map((s) => (
             <div key={s.l} className="bg-[#050505] px-6 py-10 text-center md:py-14">
               <dd className="font-serif text-5xl font-bold tabular-nums text-white md:text-7xl">{coverage || s.v === 0 ? <CountUp to={s.v} /> : "—"}</dd>
-              <dt className="mt-3 font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">{s.l}</dt>
+              <dt className="mt-3 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">{s.l}</dt>
             </div>
           ))}
         </dl>
@@ -65,7 +65,7 @@ export default function About() {
       <section id="what" className="scroll-mt-10 py-24">
         <div className="page">
           <Reveal>
-            <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.4em] text-red-500">What is here</p>
+            <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.1em] text-red-500">What is here</p>
             <h2 className="max-w-3xl text-4xl font-black uppercase italic leading-[0.95] tracking-tighter md:text-6xl">Answers, not just <span className="text-red-500">tables.</span></h2>
             <p className="mt-6 max-w-2xl text-lg text-zinc-400">Most sites show you what happened. These tools are built around the questions fans actually ask: was it a good race, was the strategy right, is it the driver or the car.</p>
           </Reveal>
@@ -73,7 +73,7 @@ export default function About() {
             {TOOLS.map((t, i) => (
               <motion.div key={t.to} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-8%" }} transition={{ duration: 0.55, delay: (i % 4) * 0.08 }} className="bg-[#050505]">
                 <Link to={t.to} className="group flex h-full flex-col gap-4 p-7 transition-colors hover:bg-white/[0.04] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-red-600">
-                  <span className="font-mono text-[10px] font-bold uppercase tracking-[0.35em] text-red-500">{t.tag}</span>
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-red-500">{t.tag}</span>
                   <h3 className="text-2xl font-black uppercase italic leading-none tracking-tight">{t.title}</h3>
                   <p className="flex-1 text-sm leading-relaxed text-zinc-400">{t.text}</p>
                   <span aria-hidden="true" className="font-mono text-xs text-zinc-500 transition group-hover:translate-x-1 group-hover:text-white">Open →</span>
@@ -88,7 +88,7 @@ export default function About() {
       <section className="border-t border-white/5 bg-zinc-950/70 py-24">
         <div className="page">
           <Reveal>
-            <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.4em] text-red-500">How it works</p>
+            <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.1em] text-red-500">How it works</p>
             <h2 className="max-w-3xl text-4xl font-black uppercase italic leading-[0.95] tracking-tighter md:text-6xl">From a timing feed to <span className="text-red-500">a number you can trust.</span></h2>
           </Reveal>
           <div className="relative mt-16">
@@ -111,7 +111,7 @@ export default function About() {
       <section className="border-t border-white/5 py-24">
         <div className="page grid gap-14 lg:grid-cols-[0.8fr_1.2fr]">
           <Reveal>
-            <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.4em] text-red-500">Straight talk</p>
+            <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.1em] text-red-500">Straight talk</p>
             <h2 className="text-4xl font-black uppercase italic leading-[0.95] tracking-tighter md:text-5xl">What this site <span className="text-red-500">will not pretend.</span></h2>
           </Reveal>
           <dl className="divide-y divide-white/10 border-y border-white/10">
@@ -142,7 +142,7 @@ export default function About() {
             </div>
           </Reveal>
           <Reveal className="space-y-6">
-            <p className="font-mono text-[11px] uppercase tracking-[0.4em] text-red-500">The person behind it</p>
+            <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-red-500">The person behind it</p>
             <h2 className="text-4xl font-black uppercase italic tracking-tighter md:text-5xl">Who am I?</h2>
             <p className="leading-relaxed text-zinc-400">I am a Computer Science student and motorsport enthusiast who believes that racing is not just about drivers and cars: it is about data, strategy and engineering excellence.</p>
             <p className="leading-relaxed text-zinc-400">My interest in Formula 1 and software development merged into this platform, where I turn raw race data into insights and visual stories. It is my journey through full-stack development, data engineering and system design.</p>
@@ -160,7 +160,7 @@ export default function About() {
         <motion.div aria-hidden="true" className="absolute left-1/2 top-1/2 -z-0 h-[26rem] w-[26rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-red-600/15 blur-[120px]" animate={{ scale: [1, 1.15, 1] }} transition={{ duration: 8, repeat: Infinity }} />
         <Reveal className="relative">
           <h2 className="mb-10 text-4xl font-black uppercase italic leading-[0.95] tracking-tighter md:text-7xl">Explore the data.<br /><span className="text-red-500">Understand the race.</span></h2>
-          <Link to="/explore" className="inline-block skew-x-[-12deg] bg-red-500 px-12 py-5 font-mono text-xs font-black uppercase tracking-[0.25em] text-black transition hover:bg-red-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+          <Link to="/explore" className="inline-block skew-x-[-12deg] bg-red-500 px-12 py-5 font-mono text-xs font-black uppercase tracking-[0.1em] text-black transition hover:bg-red-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
             <span className="inline-block skew-x-[12deg]">Go to the races</span>
           </Link>
         </Reveal>

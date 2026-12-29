@@ -19,6 +19,20 @@ test.describe("menu", () => {
     await expect(bar.getByRole("link", { name: "Pit Wall", exact: true })).toHaveAttribute("aria-current", "page");
   });
 
+  test("on a phone every tab is named, and the bar stays put", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto("/explore");
+    const bar = page.getByRole("navigation", { name: "Main" });
+    for (const name of ["Home", "Schedule", "Standings", "News", "Pit Wall", "Sim", "Menu"]) {
+      const text = bar.getByText(name, { exact: true });
+      await expect(text).toBeVisible();
+      expect((await text.boundingBox())!.width, name).toBeGreaterThan(10); // drawn, not only there for screen readers
+    }
+    await page.waitForTimeout(4000); // longer than the larger screens' idle time
+    expect(await bar.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
+
   test("the menu lists every part of the site, opens a page, and closes", async ({ page }) => {
     await page.goto("/explore");
     await page.getByRole("button", { name: "Menu" }).click();

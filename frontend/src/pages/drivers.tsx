@@ -15,7 +15,7 @@ import type { DriverListEntry } from "../types/api";
 type Show = "all" | "grid" | "champions";
 const SHOW: { key: Show; label: string }[] = [
   { key: "all", label: "ALL" },
-  { key: "grid", label: "ON_THE_GRID" },
+  { key: "grid", label: "ON THE GRID" },
   { key: "champions", label: "CHAMPIONS" },
 ];
 
@@ -111,12 +111,12 @@ function DriverCard({ d, photo }: { d: DriverListEntry; photo?: Photo }) {
         <img src={official} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} className="absolute bottom-0 left-1/2 h-[90%] w-auto max-w-none -translate-x-1/2 object-contain object-bottom" />
       )}
       {photo && <img src={`/drivers/${photo.file}`} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: framing(photo, 0.75, 0.36) }} />}
-      <span className="absolute left-1.5 top-1.5 z-10 rounded-sm border border-white/20 bg-black/40 px-1 py-0.5 font-mono text-[9px] sm:left-3 sm:top-3 sm:px-1.5 sm:text-[10px] font-bold tracking-widest text-zinc-200">{d.code}</span>
+      <span className="absolute left-1.5 top-1.5 z-10 rounded-sm border border-white/20 bg-black/40 px-1 py-0.5 font-mono text-[11px] sm:left-3 sm:top-3 sm:px-1.5 sm:text-[11px] font-bold tracking-widest text-zinc-200">{d.code}</span>
       <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-black via-black/70 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 z-10 space-y-1 p-2 sm:space-y-1.5 sm:p-4">
-        <p className="flex items-center gap-1.5 sm:gap-2 text-[10px] font-semibold uppercase tracking-wider sm:text-xs" style={{ color: text }}>
+        <p className="flex items-center gap-1.5 sm:gap-2 text-[11px] font-semibold uppercase tracking-wider sm:text-xs" style={{ color: text }}>
           <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: colour }} />
-          <span className="truncate max-sm:text-[8px] max-sm:tracking-normal">{d.team ?? "—"}</span>
+          <span className="truncate max-sm:text-[11px] max-sm:tracking-normal">{d.team ?? "—"}</span>
         </p>
         <h2 className="line-clamp-2 text-[12px] font-black leading-tight text-white sm:text-xl">{d.name}</h2>
         <div className="flex items-center justify-between gap-2 text-[11px] text-zinc-400 max-sm:hidden">
@@ -124,7 +124,7 @@ function DriverCard({ d, photo }: { d: DriverListEntry; photo?: Photo }) {
           {d.titles !== null && d.titles > 0 && <ChampionBadge titles={d.titles} compact />}
         </div>
       </div>
-      {photo && <span className="absolute right-1.5 top-1.5 z-10 max-w-[80%] truncate rounded-sm bg-black/60 px-1.5 py-0.5 text-[9px] text-zinc-300 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">© {photo.credit}</span>}
+      {photo && <span className="absolute right-1.5 top-1.5 z-10 max-w-[80%] truncate rounded-sm bg-black/60 px-1.5 py-0.5 text-[11px] text-zinc-300 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">© {photo.credit}</span>}
     </Link>
   );
 }

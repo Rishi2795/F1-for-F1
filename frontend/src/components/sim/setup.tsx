@@ -44,7 +44,7 @@ export function SetupPanel({ model, circuit, value, onChange }: { model: SimMode
     <div className="grid gap-5 lg:grid-cols-3">
       <Reveal delay={0} className="h-full">
       <section aria-labelledby="sim-circuit" className="glass h-full space-y-5 p-5">
-        <h2 id="sim-circuit" className="font-mono text-[11px] uppercase tracking-[0.35em] text-red-400">1 · Circuit</h2>
+        <h2 id="sim-circuit" className="font-mono text-[11px] uppercase tracking-[0.1em] text-red-400">1 · Circuit</h2>
         <Field label="Grand Prix">
           {(id) => (
             <select id={id} className={control} value={value.slug} onChange={(e) => set({ slug: e.target.value })}>
@@ -72,7 +72,7 @@ export function SetupPanel({ model, circuit, value, onChange }: { model: SimMode
 
       <Reveal delay={0.08} className="h-full">
       <section aria-labelledby="sim-car" className="glass h-full space-y-5 p-5">
-        <h2 id="sim-car" className="font-mono text-[11px] uppercase tracking-[0.35em] text-red-400">2 · Driver and car</h2>
+        <h2 id="sim-car" className="font-mono text-[11px] uppercase tracking-[0.1em] text-red-400">2 · Driver and car</h2>
         <Field label="Driver" hint={me ? `${me.team}: ${teamPace <= 0 ? "" : "+"}${teamPace.toFixed(2)} s a lap against the field's average car` : undefined}>
           {(id) => (
             <select id={id} className={control} value={value.code} onChange={(e) => set({ code: e.target.value })}>
@@ -107,9 +107,9 @@ export function SetupPanel({ model, circuit, value, onChange }: { model: SimMode
 
       <Reveal delay={0.16} className="h-full">
       <section aria-labelledby="sim-cond" className="glass h-full space-y-5 p-5">
-        <h2 id="sim-cond" className="font-mono text-[11px] uppercase tracking-[0.35em] text-red-400">3 · Conditions</h2>
+        <h2 id="sim-cond" className="font-mono text-[11px] uppercase tracking-[0.1em] text-red-400">3 · Conditions</h2>
         <div>
-          <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">Weather</p>
+          <p className="mb-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">Weather</p>
           <div role="group" aria-label="Weather" className="flex flex-wrap gap-2">
             {WEATHER.map((w) => <button key={w.key} type="button" aria-pressed={value.weather === w.key} onClick={() => set({ weather: w.key })} className={`${chip(value.weather === w.key)} !px-3`}>{w.label}</button>)}
           </div>

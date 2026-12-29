@@ -21,7 +21,7 @@ export function RatingPanel({ code, name, rating }: { code: string; name: string
   return (
     <section aria-labelledby="rating-h" className="rounded-sm border border-white/10 bg-[#080808] p-6">
       <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
-        <h3 id="rating-h" className="font-mono text-[10px] uppercase tracking-[0.4em] text-zinc-400"><span aria-hidden="true" className="mr-3 inline-block h-2 w-2 bg-red-600" />DRIVER_AND_CAR_RATING</h3>
+        <h3 id="rating-h" className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400"><span aria-hidden="true" className="mr-3 inline-block h-2 w-2 bg-red-600" />DRIVER AND CAR RATING</h3>
         <Link to="/ratings" className="text-xs text-zinc-400 underline-offset-4 hover:text-white hover:underline">See everyone</Link>
       </div>
 
@@ -43,7 +43,7 @@ export function RatingPanel({ code, name, rating }: { code: string; name: string
       {view && (
         <p className="mb-6 text-sm text-zinc-300">
           <span className="font-semibold text-white">{VERDICT_TEXT[view.verdict].label}.</span> {VERDICT_TEXT[view.verdict].meaning}.
-          {rating.provisional && <span className="ml-2 rounded-sm border border-red-500/60 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-red-400">Still learning: fewer than 15 races so far</span>}
+          {rating.provisional && <span className="ml-2 rounded-sm border border-red-500/60 px-2 py-0.5 font-mono text-[11px] uppercase tracking-widest text-red-400">Still learning: fewer than 15 races so far</span>}
         </p>
       )}
 
@@ -58,7 +58,7 @@ export function RatingPanel({ code, name, rating }: { code: string; name: string
 function Tile({ label, value, sub }: { label: string; value: string; sub: string }) {
   return (
     <div className="rounded-sm glass p-4 transition-colors duration-200 hover:bg-white/[0.06]">
-      <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">{tag(label)}</p>
+      <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">{tag(label)}</p>
       <p className="mt-2 font-serif text-4xl text-white">{value}</p>
       <p className="text-xs text-zinc-400">{sub}</p>
     </div>

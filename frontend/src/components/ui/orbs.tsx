@@ -33,7 +33,7 @@ export function OrbitLoader({ label = "Loading", className = "" }: { label?: str
         ))}
         <span className="orbit__key">F1</span>
       </div>
-      <p key={phrase} aria-hidden="true" className="f1-rise font-mono text-[10px] uppercase tracking-[0.35em] text-zinc-500">
+      <p key={phrase} aria-hidden="true" className="f1-rise font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-500">
         {PHRASES[phrase]}
       </p>
     </div>

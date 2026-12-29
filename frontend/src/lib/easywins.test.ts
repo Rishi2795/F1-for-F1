@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { champions } from "./champions";
-import { placeLabels } from "./labels";
+import { shortDate } from "./dates";
+import { placeLabels, spread } from "./labels";
 import { comingRace } from "./nextrace";
 import { chanceAhead } from "./ratings";
 import { wrap } from "./sharecard";
@@ -44,5 +45,18 @@ describe("share cards", () => {
     const measure = (s: string) => s.length;
     expect(wrap("one two three", 7, 3, measure)).toEqual(["one two", "three"]);
     expect(wrap("one two three four", 7, 2, measure)).toEqual(["one two", "three…"]);
+  });
+});
+
+describe("small readability helpers", () => {
+  it("writes dates the way people do", () => {
+    expect(shortDate("2026-11-22")).toBe("22 Nov");
+    expect(shortDate("2026-03-01", true)).toBe("1 Mar 2026");
+    expect(shortDate("soon")).toBe("soon");
+  });
+
+  it("keeps names in a column apart", () => {
+    const out = spread([{ id: "a", y: 10 }, { id: "b", y: 11 }, { id: "c", y: 60 }], 12);
+    expect([out.get("a"), out.get("b"), out.get("c")]).toEqual([10, 22, 60]);
   });
 });

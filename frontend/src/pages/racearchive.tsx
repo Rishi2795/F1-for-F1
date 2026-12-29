@@ -7,6 +7,7 @@ import { ErrorState, Skeleton } from "../components/ui/states";
 import { RacesTabs } from "../components/ui/racestabs";
 import { Logo } from "../components/ui/logo";
 import type { DataStatus, RaceIndexEntry } from "../types/api";
+import { shortDate } from "../lib/dates";
 
 const STATUS_LABEL: Record<DataStatus, string | null> = {
   ok: null,
@@ -62,7 +63,7 @@ export default function RaceArchive() {
         onChange={(e) => setSearch(e.target.value)}
         aria-label="Search races"
         placeholder="Search..."
-        className="w-full bg-white text-black rounded-full py-2 px-4 sm:px-6 text-[10px] sm:text-[11px] font-bold tracking-widest uppercase outline-none ring-4 ring-white/5 focus:ring-red-600/20 transition-all placeholder:text-black/40"
+        className="w-full bg-white text-black rounded-full py-2 px-4 sm:px-6 text-[11px] sm:text-[11px] font-bold tracking-widest uppercase outline-none ring-4 ring-white/5 focus:ring-red-600/20 transition-all placeholder:text-black/40"
       />
     </div>
     
@@ -74,7 +75,7 @@ export default function RaceArchive() {
       aria-expanded={open} 
       className="flex items-center gap-2 sm:gap-4 px-1 sm:px-2 py-1 border-b-2 border-white/10 hover:border-red-600 transition-all group shrink-0"
     >
-      <span className="hidden xs:block text-[9px] font-black tracking-[0.2em] uppercase opacity-40 group-hover:opacity-100 transition-opacity">Season</span>
+      <span className="hidden xs:block text-[11px] font-black tracking-[0.1em] uppercase opacity-40 group-hover:opacity-100 transition-opacity">Season</span>
       <span className="text-xs sm:text-sm font-bold">{season ?? "—"}</span>
     </button>
   </div>
@@ -87,7 +88,7 @@ export default function RaceArchive() {
         <div className="mb-8 space-y-2 md:mb-14">
           <div className="flex items-center gap-3">
             <div className="h-[1px] w-12 bg-red-600" />
-            <span className="text-[10px] font-black tracking-[0.5em] uppercase text-red-500">The Calendar</span>
+            <span className="text-[11px] font-black tracking-[0.1em] uppercase text-red-500">The Calendar</span>
           </div>
           <h2 className="text-4xl font-black uppercase italic leading-none tracking-tighter text-white md:text-5xl">
             Race <span className="text-red-500">results</span>
@@ -113,23 +114,23 @@ export default function RaceArchive() {
                   className="group relative flex flex-col bg-[#0A0A0A] border border-white/[0.05] rounded-sm p-4 md:p-6 text-left transition-all duration-500 enabled:hover:bg-white enabled:hover:text-black enabled:active:scale-[0.96] disabled:opacity-50"
                 >
                   <span className="text-[11px] font-mono font-bold opacity-50 group-enabled:group-hover:text-red-500 group-enabled:group-hover:opacity-100 transition-all mb-4 md:mb-8">
-                    R{race.round.toString().padStart(2, "0")} · {race.date}
+                    R{race.round.toString().padStart(2, "0")} · {shortDate(race.date)}
                   </span>
 
                   <div className="mt-auto">
                     <h3 className="text-xs font-black uppercase tracking-tight leading-[1.1] mb-1 group-enabled:group-hover:translate-x-1 transition-transform">
                       {race.event_name.replace("Grand Prix", "").trim()}
                     </h3>
-                    <p className="text-[10px] font-medium opacity-50 uppercase tracking-[0.2em] truncate">
+                    <p className="text-[11px] font-medium opacity-50 uppercase tracking-[0.1em] truncate">
                       {race.location}
                     </p>
                     {race.excitement != null && (
-                      <p className="mt-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] opacity-70">
-                        <span aria-hidden="true" className="h-1 w-8 bg-current/20"><span className="block h-full bg-red-600" style={{ width: `${race.excitement * 10}%` }} /></span>
-                        <span>WATCH {race.excitement.toFixed(1)}</span>
+                      <p className="mt-2 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.1em] opacity-70">
+                        <span aria-hidden="true" className="hidden h-1 w-8 bg-current/20 sm:block"><span className="block h-full bg-red-600" style={{ width: `${race.excitement * 10}%` }} /></span>
+                        <span className="whitespace-nowrap">Excitement {race.excitement.toFixed(1)}</span>
                       </p>
                     )}
-                    {note && <p className="mt-2 text-[10px] font-bold uppercase tracking-widest text-red-500">{note}</p>}
+                    {note && <p className="mt-2 text-[11px] font-bold uppercase tracking-widest text-red-500">{note}</p>}
                   </div>
                 </button>
               );
@@ -149,7 +150,7 @@ export default function RaceArchive() {
                   {y}
                 </button>
               ))}
-              <button onClick={() => setOpen(false)} className="col-span-2 mt-4 text-[10px] font-bold uppercase tracking-widest opacity-40">Close</button>
+              <button onClick={() => setOpen(false)} className="col-span-2 mt-4 text-[11px] font-bold uppercase tracking-widest opacity-40">Close</button>
             </div>
           </div>
         )}

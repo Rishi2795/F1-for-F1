@@ -17,9 +17,9 @@ export function TrackRecord({ rows }: { rows: ForecastReviewRow[] }) {
         <thead className={HEAD}>
           <tr>
             <th scope="col" className="px-4 py-4">RACE</th>
-            <th scope="col" className={TH}>MODEL_BACKED</th>
+            <th scope="col" className={TH}>MODEL BACKED</th>
             <th scope="col" className={TH}>WINNER</th>
-            <th scope="col" className={`${TH} hidden text-right sm:table-cell`}>CHANCE_GIVEN_TO_WINNER</th>
+            <th scope="col" className={`${TH} hidden text-right sm:table-cell`}>CHANCE GIVEN TO WINNER</th>
             <th scope="col" className="px-4 py-4 text-right">VERDICT</th>
           </tr>
         </thead>
@@ -31,8 +31,8 @@ export function TrackRecord({ rows }: { rows: ForecastReviewRow[] }) {
               <td className={`${TD} text-white`}>{r.winner_name}</td>
               <td className={`${TD} hidden text-right font-mono text-zinc-300 sm:table-cell`}>{pct(r.winner_win)}</td>
               <td className="px-4 py-3 text-right">
-                <span className={`inline-block whitespace-nowrap rounded-sm border px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider ${r.winner_rank === 1 ? "border-white bg-white text-black" : r.winner_rank <= 3 ? "border-white/25 text-zinc-300" : "border-red-500/70 text-red-400"}`}>
-                  {r.winner_rank === 1 ? "BACKED" : r.winner_rank <= 3 ? `RANKED_${r.winner_rank}` : `MISSED_RANKED_${r.winner_rank}`}
+                <span className={`inline-block whitespace-nowrap rounded-sm border px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider ${r.winner_rank === 1 ? "border-white bg-white text-black" : r.winner_rank <= 3 ? "border-white/25 text-zinc-300" : "border-red-500/70 text-red-400"}`}>
+                  {r.winner_rank === 1 ? "BACKED" : r.winner_rank <= 3 ? `RANKED ${r.winner_rank}` : `MISSED RANKED ${r.winner_rank}`}
                 </span>
               </td>
             </tr>

@@ -8,6 +8,7 @@ import { chip } from "../components/ui/chipstyle";
 import { DataTable } from "../components/ui/datatable";
 import { HEAD, ROW, TD, TH } from "../components/ui/tablestyle";
 import { readableOnDark } from "../lib/color";
+import { spread } from "../lib/labels";
 import type { TeamPaceDoc } from "../types/api";
 import { resultSeasons, type SeasonList } from "../lib/seasons";
 
@@ -31,22 +32,26 @@ export default function TeamPace() {
   const x = (i: number) => M.l + (i / Math.max(1, rounds.length - 1)) * (W - M.l - M.r);
   const y = (g: number) => M.t + (Math.min(g, cap) / cap) * (H - M.t - M.b);
 
+  const isDim = (name: string) => (focus !== null ? focus !== name : !all && !front.has(name));
+  const lastY = (name: string) => { const r = [...rounds].reverse().find((x2) => x2.gaps[name] !== undefined); return r ? y(r.gaps[name]) : null; };
+  const nameY = spread(teams.filter((t) => !isDim(t.name)).flatMap((t) => { const v = lastY(t.name); return v === null ? [] : [{ id: t.name, y: v }]; }), 12);
+
   return (
     <div className="min-h-screen pb-32 pt-10 md:pt-12 text-zinc-300">
       <div className="page space-y-10">
-        <PageHead align="right" kicker="TEAM_PACE" title="Who has the" accent="quickest car?" intro="Race pace for every team, round by round: how far each car was from the quickest car that weekend, on clean laps. It shows who is improving, who is fading, and who only looked quick at one track." />
+        <PageHead kicker="Analyse" title="Who has the" accent="quickest car?" intro="How far each team was from the quickest car, race by race, on clean laps." />
         {seasons.length > 0 && season && <SeasonChips seasons={seasons} value={season} onChange={(s) => { setPicked(s); setFocus(null); }} />}
         {loading && <Skeleton className="h-[420px]" />}
         {error && <ErrorState error={error} onRetry={reload} subject="team pace" />}
         {data && rounds.length > 1 && (
           <>
-            <div role="group" aria-label="Highlight a team" className="flex flex-wrap gap-2">
+            <div role="group" aria-label="Highlight a team" className="relative -mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
               {teams.map((t) => (
-                <button key={t.name} type="button" aria-pressed={focus === t.name} onClick={() => setFocus((f) => (f === t.name ? null : t.name))} className={`${chip(focus === t.name)} !px-2.5 !py-1`}>
+                <button key={t.name} type="button" aria-pressed={focus === t.name} onClick={() => setFocus((f) => (f === t.name ? null : t.name))} className={`${chip(focus === t.name)} shrink-0 whitespace-nowrap !px-3`}>
                   <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ backgroundColor: readableOnDark(`#${(t.team_color ?? "888888").replace("#", "")}`) }} />{t.name}
                 </button>
               ))}
-              <button type="button" aria-pressed={all && focus === null} onClick={() => { setFocus(null); setAll((v) => focus !== null || !v); }} className={`${chip(all && focus === null)} !px-2.5 !py-1`}>All teams</button>
+              <button type="button" aria-pressed={all && focus === null} onClick={() => { setFocus(null); setAll((v) => focus !== null || !v); }} className={`${chip(all && focus === null)} shrink-0 whitespace-nowrap !px-3`}>All teams</button>
             </div>
             {focus === null && !all && <p className="text-sm text-zinc-400">The four quickest teams are highlighted. Pick any team to see it alone.</p>}
             <figure>
@@ -58,14 +63,14 @@ export default function TeamPace() {
                   {rounds.map((r, i) => (i % Math.ceil(rounds.length / 12) === 0 ? <text key={r.round} x={x(i)} y={H - 8} textAnchor="middle" fontSize="11" className="fill-zinc-400">R{r.round}</text> : null))}
                   {teams.map((t) => {
                     const color = readableOnDark(`#${(t.team_color ?? "888888").replace("#", "")}`);
-                    const dim = focus !== null ? focus !== t.name : !all && !front.has(t.name);
+                    const dim = isDim(t.name);
                     const pts = rounds.map((r, i) => (r.gaps[t.name] === undefined ? null : [x(i), y(r.gaps[t.name])] as const));
                     const path = pts.map((p, i) => (p ? `${i && pts[i - 1] ? "L" : "M"}${p[0].toFixed(1)},${p[1].toFixed(1)}` : "")).join(" ");
                     const last = [...pts].reverse().find(Boolean);
                     return (
                       <g key={t.name} opacity={dim ? 0.15 : 1} style={{ transition: "opacity 200ms" }}>
                         <path d={path} fill="none" stroke={color} strokeWidth={focus === t.name ? 3 : 2} strokeLinejoin="round" />
-                        {last && !dim && <text x={last[0] + 6} y={last[1] + 4} fontSize="11" fontWeight="700" fill={color}>{t.name.replace(" Racing", "").replace(" F1 Team", "").slice(0, 11)}</text>}
+                        {last && !dim && <text x={last[0] + 6} y={(nameY.get(t.name) ?? last[1]) + 4} fontSize="11" fontWeight="700" fill={color}>{t.name.replace(" Racing", "").replace(" F1 Team", "").slice(0, 11)}</text>}
                       </g>
                     );
                   })}
@@ -74,7 +79,7 @@ export default function TeamPace() {
               <figcaption className="mt-2 text-xs text-zinc-500">Each line is a team's quicker driver's median clean lap against the quickest car that weekend. Lower is better. Gaps above {cap.toFixed(0)}% are drawn at the edge.</figcaption>
             </figure>
             <DataTable caption={`Season ${season} team pace, quickest first`}>
-              <thead className={HEAD}><tr><th scope="col" className="px-4 py-4">TEAM</th><th scope="col" className={`${TH} text-right`}>AVG_GAP</th><th scope="col" className={`${TH} hidden text-right sm:table-cell`}>FIRST_HALF</th><th scope="col" className={`${TH} hidden text-right sm:table-cell`}>SECOND_HALF</th><th scope="col" className="px-4 py-4 text-right">TREND</th></tr></thead>
+              <thead className={HEAD}><tr><th scope="col" className="px-4 py-4">TEAM</th><th scope="col" className={`${TH} text-right`}>AVG GAP</th><th scope="col" className={`${TH} hidden text-right sm:table-cell`}>FIRST HALF</th><th scope="col" className={`${TH} hidden text-right sm:table-cell`}>SECOND HALF</th><th scope="col" className="px-4 py-4 text-right">TREND</th></tr></thead>
               <tbody>
                 {teams.map((t) => {
                   const d = t.first_half_pct !== null && t.second_half_pct !== null ? t.second_half_pct - t.first_half_pct : null;

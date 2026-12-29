@@ -30,7 +30,7 @@ export function ResultsPanel({
       />
       <Reveal delay={0.35}>
         <section aria-labelledby="sim-findings" className="glass p-5 md:p-6">
-          <h3 id="sim-findings" className="mb-3 font-mono text-[11px] uppercase tracking-[0.35em] text-zinc-300">What these races tell you</h3>
+          <h3 id="sim-findings" className="mb-3 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-300">What these races tell you</h3>
           <ul className="list-disc space-y-2 pl-5 text-zinc-200">
             {findings.map((f) => <li key={f}>{f}</li>)}
           </ul>
@@ -42,11 +42,11 @@ export function ResultsPanel({
 
       {whatIf.length > 0 && (
         <Reveal delay={0.7}>
-          <h3 className="mb-3 font-mono text-[11px] uppercase tracking-[0.35em] text-zinc-300">What if the race changes?</h3>
+          <h3 className="mb-3 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-300">What if the race changes?</h3>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[30rem] border-collapse text-left">
               <caption className="sr-only">Your plan under different race scenarios</caption>
-              <thead><tr className="font-mono text-[10px] uppercase tracking-[0.25em] text-zinc-400">
+              <thead><tr className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">
                 <th scope="col" className="py-2 pr-3 font-normal">Scenario</th>
                 <th scope="col" className="py-2 pr-3 text-right font-normal">Average finish</th>
                 <th scope="col" className="py-2 pr-3 text-right font-normal">Win</th>
@@ -75,7 +75,7 @@ function Histogram({ finish, reference }: { finish: number[]; reference: number[
   const max = Math.max(0.05, ...finish, ...(reference ?? []));
   return (
     <figure>
-      <figcaption className="mb-3 font-mono text-[11px] uppercase tracking-[0.35em] text-zinc-300">Where it finishes</figcaption>
+      <figcaption className="mb-3 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-300">Where it finishes</figcaption>
       <div className="flex h-40 items-end gap-1" role="img" aria-label={`Finishing position chances: ${finish.slice(0, 5).map((p, i) => `P${i + 1} ${pct0(p)}`).join(", ")} and so on`}>
         {finish.map((p, i) => (
           <div key={i} className="relative flex h-full flex-1 flex-col justify-end" title={`P${i + 1}: ${pct0(p)}`}>
@@ -91,7 +91,7 @@ function Histogram({ finish, reference }: { finish: number[]; reference: number[
           </div>
         ))}
       </div>
-      <div aria-hidden="true" className="mt-1 flex gap-1 font-mono text-[9px] text-zinc-400">
+      <div aria-hidden="true" className="mt-1 flex gap-1 font-mono text-[11px] text-zinc-400">
         {finish.map((_, i) => <span key={i} className="flex-1 text-center">{i + 1}</span>)}
       </div>
       <p className="mt-2 text-xs text-zinc-400">Red is the podium, white the points. {reference && "Dashed marks show the fastest plan."}</p>
@@ -110,7 +110,7 @@ export function SampleRace({ result, total }: { result: CarResult; total: number
   const path = result.positions.map((p, i) => `${i ? "L" : "M"}${x(i + 1).toFixed(1)},${y(p).toFixed(1)}`).join("");
   return (
     <figure>
-      <figcaption className="mb-3 font-mono text-[11px] uppercase tracking-[0.35em] text-zinc-300">One sample race</figcaption>
+      <figcaption className="mb-3 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-300">One sample race</figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Sample race: ${result.name} starts and finishes P${result.positions[result.positions.length - 1] ?? "?"}`} className="h-auto w-full">
         {[1, 5, 10, 15, 20].filter((p) => p <= n).map((p) => <g key={p}><line x1="10" x2={W - 10} y1={y(p)} y2={y(p)} stroke="#ffffff14" /><text x="12" y={y(p) - 3} fill="#a1a1aa" fontSize="6" fontFamily="monospace">P{p}</text></g>)}
         <motion.path d={path} fill="none" stroke="#fff" strokeWidth="2.5" strokeLinejoin="round" initial={still ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 2.2, ease: "easeInOut" }} />

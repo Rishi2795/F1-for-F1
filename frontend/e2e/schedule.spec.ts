@@ -30,6 +30,22 @@ test.describe("schedule, news and possible standings", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
 
+  test("on a phone a finished season says so and opens on its last race", async ({ page }) => {
+    await page.route("**/api/seasons/2026/races", async (route) => {
+      const response = await route.fetch();
+      const body = await response.json();
+      for (const r of body.races) if (r.data_status === "scheduled") r.data_status = "ok";
+      await route.fulfill({ response, json: body });
+    });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/schedule");
+    await expect(page.getByText("The 2026 season is complete.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "UPCOMING" })).toHaveCount(0);
+    const deck = page.getByRole("list", { name: /Rounds, swipe sideways/ });
+    await deck.scrollIntoViewIfNeeded();
+    await expect(deck.locator("li").filter({ hasText: "Abu Dhabi" })).toBeInViewport();
+  });
+
   test("the full race list is one tap from the calendar, and back", async ({ page }) => {
     await page.goto("/schedule");
     const tabs = page.getByRole("navigation", { name: "Races" });
