@@ -26,16 +26,20 @@ VARIANTS: dict[str, tuple[bool, list[int]]] = {
     "grid_only": (True, [1]),
     "ratings_only": (False, [0]),
     "ratings_pace": (False, [0, 1]),
-    "ratings_pace_form": (False, [0, 1, 2]),  # the published pre-qualifying forecast
+    "ratings_pace_form": (False, [0, 1, 2]),  # before qualifying, when there has been no practice yet
+    "ratings_pace_form_practice": (False, [0, 1, 2, 3, 4]),  # before qualifying, after practice
     "ratings_grid": (True, [0, 1]),
     "everything_with_grid": (True, [0, 1, 3, 4]),
     "everything_with_quali": (True, [0, 1, 2, 3, 4]),  # the published post-qualifying forecast
 }
 PRE = "ratings_pace_form"
+PRE_PRACTICE = "ratings_pace_form_practice"
+NEEDS_PRACTICE = {PRE_PRACTICE}  # fitted and scored only on weekends that have practice data
 POST = "everything_with_quali"
 FEATURE_NAMES = {
-    False: ["ratings", "recent car pace", "recent form"],
-    True: ["ratings", "grid slot", "qualifying gap", "recent car pace", "recent form"],
+    False: ["ratings", "recent car pace", "recent form", "practice pace", "team practice pace"],
+    True: ["ratings", "grid slot", "qualifying gap", "recent car pace", "recent form", "practice pace",
+           "team practice pace"],
 }
 CONFIGS = [Config(f, p, 20) for f in (3, 5, 8) for p in (2, 3, 5)]
 
@@ -45,6 +49,10 @@ class Sample:
     race: PRace
     pre: list[Feat]
     post: list[Feat]
+
+    @property
+    def has_practice(self) -> bool:
+        return any(s.practice_gap is not None for s in self.race.starters)
 
     def winner(self) -> int | None:
         return next((i for i, s in enumerate(self.race.starters) if s.finish == 1 and s.classified), None)
@@ -99,12 +107,17 @@ def orders(samples: list[Sample], with_grid: bool, idx: list[int]) -> list[list[
     return out
 
 
+def usable(samples: list[Sample], variant: str) -> list[Sample]:
+    return [s for s in samples if s.has_practice] if variant in NEEDS_PRACTICE else samples
+
+
 def fit_variant(samples: list[Sample], variant: str) -> list[float]:
     """Plackett-Luce weights from whole finishing orders, then one temperature to fix the front of the field.
 
     Whole orders are mostly midfield shuffling, which makes the fitted weights too flat for picking winners.
     A single scale, chosen on the training races' winners only, corrects that without adding any feature.
     """
+    samples = usable(samples, variant)
     with_grid, idx = VARIANTS[variant]
     init = [1.0 if i == 0 and (not with_grid or idx[0] == 0) else 0.0 for i in range(len(idx))]
     w = plackett.fit(orders(samples, with_grid, idx), len(idx), init=init)
@@ -234,8 +247,8 @@ def expanding_groups(tl: Timeline, variant: str) -> list[tuple[list[Sample], lis
     """For each test season, the weights fitted on every earlier season (2020 on): nothing from the future."""
     groups = []
     for season in TEST_SEASONS:
-        test = [s for s in tl.samples if s.race.season == season]
-        past = [s for s in tl.samples if s.race.season < season]
+        test = usable([s for s in tl.samples if s.race.season == season], variant)
+        past = usable([s for s in tl.samples if s.race.season < season], variant)
         if test and past:
             groups.append((test, fit_variant(past, variant)))
     return groups
@@ -281,9 +294,10 @@ def evaluate(tl: Timeline) -> Evaluation:
     test = [s for s in tl.samples if s.race.season in TEST_SEASONS]
     starts = [st for s in tune for st in s.race.starters]
     base_dnf = sum(1 for st in starts if not st.classified) / len(starts)
-    weights = {v: fit_variant(tune, v) for v in VARIANTS}
-    final = {v: fit_variant(tl.samples, v) for v in VARIANTS}
-    metrics = {v: score(expanding_groups(tl, v), v, base_dnf) for v in VARIANTS}
+    ready = [v for v in VARIANTS if usable(tune, v)]  # no practice files yet: that variant does not exist
+    weights = {v: fit_variant(tune, v) for v in ready}
+    final = {v: fit_variant(tl.samples, v) for v in ready}
+    metrics = {v: score(expanding_groups(tl, v), v, base_dnf) for v in ready if expanding_groups(tl, v)}
     return Evaluation(
         weights,
         final,

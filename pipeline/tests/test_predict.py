@@ -135,3 +135,19 @@ def test_the_title_simulation_also_gives_the_whole_final_order_and_a_points_rang
         assert d["points_lo"] >= points[code]  # points never go down
     firsts = sum(d["positions"][0] for d in odds["drivers"].values())
     assert abs(firsts - 1.0) < 1e-9  # somebody is champion in every season
+
+
+def test_the_likely_finish_range_brackets_the_expected_place():
+    odds = plackett.race_odds([2.0, 1.0, 0.0, -1.0, -2.0], [0.05] * 5, 3000, seed=3)
+    assert all(1 <= o["pos_lo"] <= o["pos_hi"] <= 5 for o in odds)
+    assert odds[0]["pos_lo"] == 1 and odds[4]["pos_hi"] == 5
+    assert odds[0]["pos_hi"] < odds[4]["pos_hi"]
+
+
+def test_sprints_still_to_come_add_points():
+    points = {"D0": 50.0, "D1": 45.0, "D2": 0.0, "D3": 0.0}
+    args = {"trials": 400, "seed": 5, "team_sigma": 0.3, "driver_sigma": 0.1}
+    without = ch.simulate_title(points, {}, lineup([0.5, 0.2, 0.0, -0.2]), 2, **args)
+    with_two = ch.simulate_title(points, {}, lineup([0.5, 0.2, 0.0, -0.2]), 2, sprints_left=2, **args)
+    total = lambda r: sum(d["exp_points"] for d in r["drivers"].values())  # noqa: E731
+    assert 40 < total(with_two) - total(without) < 53  # two sprints share out 26 points each among four cars

@@ -62,7 +62,7 @@ def test_the_qualifying_feature_only_exists_once_the_grid_is_known():
     post = tracker.features(starters, grid_known=True)
     assert all(f.quali == 0.0 and f.grid == 0.0 for f in pre)
     assert post[0].quali > post[1].quali > post[2].quali  # the driver closest to pole scores highest
-    assert len(pre[0].vector(False)) == 3 and len(post[0].vector(True)) == 5
+    assert len(pre[0].vector(False)) == 5 and len(post[0].vector(True)) == 7
 
 
 def test_memory_lengths_change_what_the_tracker_remembers():

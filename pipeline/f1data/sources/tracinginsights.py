@@ -28,6 +28,8 @@ _SPARSE_PATTERNS = [
     "/*/Race/*/laptimes.json",
     "/*/Race/session_info.json",
     "/*/Race/drivers.json",
+    "/*/Practice */*/laptimes.json",
+    "/*/Practice */session_info.json",
 ]
 _GIT_TIMEOUT = 600
 
@@ -112,6 +114,8 @@ class TracingInsightsSource:
             self._run(["checkout", "-q"], cwd=target)
         elif refresh:
             log.info("refreshing TracingInsights/%d", season)
+            # an older local copy may have been made before a file type was added to the list
+            self._run(["sparse-checkout", "set", "--no-cone", *_SPARSE_PATTERNS], cwd=target)
             self._run(["fetch", "-q", "--depth", "1", "origin", "HEAD"], cwd=target)
             self._run(["checkout", "-q", "-f", "FETCH_HEAD"], cwd=target)
         return self._run(["rev-parse", "HEAD"], cwd=target)
@@ -134,6 +138,32 @@ class TracingInsightsSource:
             except (OSError, ValueError) as exc:
                 log.warning("unreadable session_info in %s/%s: %s", season, folder.name, type(exc).__name__)
         return found
+
+    def practice_events(self, season: int) -> dict[str, str]:
+        """Map practice session date (YYYY-MM-DD) -> event folder name."""
+        base = self.year_dir(season)
+        found: dict[str, str] = {}
+        for info in sorted(base.glob("*/Practice */session_info.json")):
+            try:
+                t0 = to_str(_load(info).get("t0_date"))
+                if t0:
+                    found[datetime.fromisoformat(t0).date().isoformat()] = info.parent.parent.name
+            except (SourceFormatError, ValueError) as exc:
+                log.warning("unreadable practice session_info in %s: %s", season, type(exc).__name__)
+        return found
+
+    def practice(self, season: int, event_folder: str) -> list[dict[str, list[Lap]]]:
+        """Each practice session of a weekend as driver code -> laps."""
+        sessions: list[dict[str, list[Lap]]] = []
+        for session_dir in sorted((self.year_dir(season) / event_folder).glob("Practice *")):
+            drivers: dict[str, list[Lap]] = {}
+            for file in sorted(session_dir.glob("*/laptimes.json")):
+                try:
+                    drivers[file.parent.name] = parse_laps(_load(file))
+                except SourceFormatError:
+                    continue  # a driver who never set a lap has an empty file
+            sessions.append(drivers)
+        return sessions
 
     def race(self, season: int, event_folder: str) -> RaceLaps:
         race_dir = self.year_dir(season) / event_folder / "Race"

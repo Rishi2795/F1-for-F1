@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from datetime import UTC, datetime
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -13,7 +14,8 @@ AUDIT_DIR = Path(os.getenv("F1_AUDIT_DIR", REPO_ROOT / "audit"))
 
 # Seasons published by default. Sources cover 2018+ so this can be widened later.
 DEFAULT_FIRST_SEASON = 2020
-DEFAULT_LAST_SEASON = int(os.getenv("F1_LAST_SEASON", "2026"))
+# The calendar year, so a new season is picked up without a code change.
+DEFAULT_LAST_SEASON = int(os.getenv("F1_LAST_SEASON") or datetime.now(UTC).year)
 
 # Generic client name on purpose: no project, person or repo details leave this machine.
 USER_AGENT = "f1-data-pipeline/0.1"

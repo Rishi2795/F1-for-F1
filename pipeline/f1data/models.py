@@ -316,6 +316,11 @@ class RatingHistory(_Model):
     history: list[list[int]]
 
 
+class ForecastFactor(_Model):
+    name: str
+    value: float  # strength added (+) or taken away (-) compared with the average driver in this race
+
+
 class ForecastDriver(_Model):
     code: str
     name: str
@@ -332,6 +337,11 @@ class ForecastDriver(_Model):
     pace_gap: float | None  # the team's recent seconds per lap behind the quickest car
     avg_finish: float | None  # the driver's recent average finish
     grid: int | None = None  # starting slot, once qualifying is done
+    pos_lo: int | None = None  # eight finishes in ten fall between these two places
+    pos_hi: int | None = None
+    practice_gap: float | None = None  # percent off the quickest practice lap this weekend
+    factors: list[ForecastFactor] = Field(default_factory=list)  # why the model rates this driver as it does
+    win_before: float | None = None  # the win chance at the previous update of this race
 
 
 class RaceForecast(_Model):
@@ -341,6 +351,8 @@ class RaceForecast(_Model):
     date: str
     mode: str  # "pre_qualifying" (grid unknown) or "post_qualifying"
     drivers: list[ForecastDriver]
+    practice: bool = False  # practice pace is in the model
+    previous_stage: str | None = None  # what `win_before` was built from: form, practice or grid
 
 
 class NextForecasts(_Model):
@@ -385,6 +397,7 @@ class TitleForecast(_Model):
     season: int
     as_of_round: int
     races_left: int
+    sprints_left: int = 0
     remaining: list[TitleRace]
     clinched_driver: str | None  # a driver nobody can catch, even with a sprint win every weekend
     clinched_constructor: str | None

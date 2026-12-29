@@ -26,7 +26,6 @@ MIN_STINTS = 3
 MIN_COMPOUND_LAPS = 40
 STEP = 2  # candidate stop laps are tried every STEP laps
 MIN_STINT = 6
-ALT_COUNT = 3
 
 
 def _clean(laps: list[Lap]) -> list[Lap]:

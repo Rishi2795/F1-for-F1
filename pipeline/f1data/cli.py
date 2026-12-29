@@ -83,6 +83,9 @@ def run_ingest(
             audit.record("ingest.season", f"season/{season}", "failure", reason=str(exc))
             failures += 1
             continue
+        if not schedule:
+            log.info("season %d: no calendar published yet", season)
+            continue
 
         sha: str | None = None
         try:
@@ -233,6 +236,7 @@ def run_refresh(seasons: list[int], skip_sync: bool, refresh: bool) -> int:
     audit = AuditLog()
     code = run_ingest(seasons, None, refresh, skip_sync, models=False)
     run_enrich(seasons, refresh)
+    run_practice_step()
     run_news_step()
     run_simulator_step()
     run_telemetry_step(seasons, limit=REFRESH_TELEMETRY_LIMIT)
@@ -256,6 +260,17 @@ REFRESH_TELEMETRY_LIMIT = 3  # newest races only, so a scheduled refresh stays q
 
 
 REFRESH_REPLAY_LIMIT = 2  # the newest races only
+
+
+def run_practice_step(seasons: list[int] | None = None) -> int:
+    """Practice pace for races that lack it, on every published season: the forecast trains on all of them."""
+    from .practice import refresh_practice
+
+    publisher = Publisher()
+    written = refresh_practice(publisher, seasons or sorted(publisher.published_seasons()))
+    publisher.publish_manifest({})
+    AuditLog().record("practice.bundle", "published", "success", details={"files_written": written})
+    return written
 
 
 def run_simulator_step() -> int:
@@ -475,6 +490,7 @@ def main(argv: list[str] | None = None) -> int:
     rep.add_argument("--seasons", default=None, help="default: 2023 to the current season")
     rep.add_argument("--limit", type=int, default=REFRESH_REPLAY_LIMIT, help="how many of the newest races (default 2)")
     sub.add_parser("simmodel", help="fit and publish the strategy simulator's model from cached race laps")
+    sub.add_parser("practice", help="practice-session pace for races that lack it (needs network)")
     sub.add_parser("news", help="collect motorsport headlines from the publishers' RSS feeds (needs network)")
     sub.add_parser("derive", help="excitement, teammate duels and circuit profiles from the published races")
     sub.add_parser("predict", help="rebuild race and championship forecasts from the published races")
@@ -506,6 +522,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "simmodel":
         run_simulator_step()
+        return 0
+    if args.command == "practice":
+        run_practice_step()
         return 0
     if args.command == "news":
         run_news_step()

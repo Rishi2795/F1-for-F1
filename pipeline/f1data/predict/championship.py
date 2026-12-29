@@ -14,6 +14,7 @@ from .state import PStarter
 # Between now and the end of the season the cars can change (upgrades, damage, reliability). Each simulated
 # season draws one shared shift per team and per driver, so the odds are not overconfident.
 SIGMAS = [(0.25, 0.10), (0.40, 0.15), (0.60, 0.20), (1.00, 0.30), (1.30, 0.35), (1.60, 0.40)]
+SPRINT_DNF = 1 / 3  # a sprint is a third of the distance, so a third of the chance to retire
 SPRINT_ALLOWANCE = 8  # points a sprint winner can add on top of a Grand Prix win; used only to call a title clinched
 
 
@@ -36,6 +37,7 @@ def simulate_title(
     seed: int,
     team_sigma: float,
     driver_sigma: float,
+    sprints_left: int = 0,
 ) -> dict:
     rng = random.Random(seed)
     champion = {c: 0 for c in points}
@@ -50,12 +52,15 @@ def simulate_title(
         driver_shift = {e.code: rng.gauss(0, driver_sigma) for e in lineup}
         pts = dict(points)
         tpts = dict(team_points)
-        for _race in range(races_left):
-            strength = [e.strength + team_shift[e.key] + driver_shift[e.code] for e in lineup]
-            order, finished = plackett.finishing_order(strength, [e.p_dnf for e in lineup], rng)
-            for place in range(min(finished, len(plackett.POINTS))):
+        strength = [e.strength + team_shift[e.key] + driver_shift[e.code] for e in lineup]
+        for event in range(races_left + sprints_left):
+            sprint = event >= races_left
+            table = plackett.SPRINT_POINTS if sprint else plackett.POINTS
+            out = [e.p_dnf * (SPRINT_DNF if sprint else 1) for e in lineup]
+            order, finished = plackett.finishing_order(strength, out, rng)
+            for place in range(min(finished, len(table))):
                 e = lineup[order[place]]
-                gain = plackett.POINTS[place]
+                gain = table[place]
                 pts[e.code] = pts.get(e.code, 0.0) + gain
                 if e.team in tpts:
                     tpts[e.team] += gain
@@ -109,6 +114,20 @@ def _final_champion(publisher: Publisher, season: int) -> str | None:
     return top[0].code if top else None
 
 
+def sprint_rounds(publisher: Publisher, season: int) -> set[int]:
+    """Rounds of a season with a sprint: from the timetable, or from sprint results for older seasons."""
+    index = publisher.load_index(season)
+    found: set[int] = set()
+    for entry in index.races if index else []:
+        if any(s.name == "Sprint" for s in entry.sessions):
+            found.add(entry.round)
+        elif not entry.sessions:
+            doc = publisher.load_race(season, entry.round)
+            if doc and any(d.sprint_points is not None for d in doc.drivers):
+                found.add(entry.round)
+    return found
+
+
 def backtest(
     publisher: Publisher,
     tl: Timeline,
@@ -125,6 +144,7 @@ def backtest(
         standings = publisher.load_standings(season)
         if champ is None or standings is None:
             continue
+        sprints = sprint_rounds(publisher, season)
         last_round = max(r for (s, r) in tl.after if s == season)
         for rnd in standings.rounds:
             left = last_round - rnd.round
@@ -149,6 +169,7 @@ def backtest(
                 seed=season * 1000 + rnd.round,
                 team_sigma=sigma[0],
                 driver_sigma=sigma[1],
+                sprints_left=sum(1 for r in sprints if rnd.round < r <= last_round),
             )
             probs = {c: v["champion"] for c, v in result["drivers"].items()}
             leader = max(points, key=lambda c: points[c])

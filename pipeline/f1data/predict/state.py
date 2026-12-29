@@ -12,6 +12,7 @@ import math
 from dataclasses import dataclass
 
 from ..export import Publisher
+from ..practice import load as load_practice
 from ..ratings.data import RaceRecord, Starter
 from ..ratings.lineage import lineage
 from ..ratings.model import Params, RatingModel
@@ -43,6 +44,7 @@ class PStarter:
     classified: bool
     pace_gap: float | None  # seconds per lap behind the quickest driver, clean laps only
     quali_gap: float | None = None  # percent slower than the pole lap in qualifying
+    practice_gap: float | None = None  # percent off the quickest practice lap of the weekend
 
 
 @dataclass(frozen=True)
@@ -67,11 +69,13 @@ class Feat:
     p_dnf: float
     team_pace_gap: float | None  # for display
     avg_finish: float | None  # for display
+    practice: float = 0.0  # -(percent off the quickest practice lap), relative to the field; 0 when unknown
+    team_practice: float = 0.0  # the same, averaged over the team's two cars
 
     def vector(self, with_grid: bool) -> list[float]:
         if with_grid:
-            return [self.rating, self.grid, self.quali, self.pace, self.form]
-        return [self.rating, self.pace, self.form]
+            return [self.rating, self.grid, self.quali, self.pace, self.form, self.practice, self.team_practice]
+        return [self.rating, self.pace, self.form, self.practice, self.team_practice]
 
 
 def load_timeline(publisher: Publisher, min_starters: int = 10) -> list[PRace]:
@@ -81,6 +85,7 @@ def load_timeline(publisher: Publisher, min_starters: int = 10) -> list[PRace]:
             doc = publisher.load_race(season, int(path.stem.split("_")[1]))
             if doc is None or len(doc.drivers) < min_starters:
                 continue
+            practice = load_practice(publisher, doc.season, doc.round)
             starters = tuple(
                 PStarter(
                     d.driver_code,
@@ -93,6 +98,7 @@ def load_timeline(publisher: Publisher, min_starters: int = 10) -> list[PRace]:
                     d.classified,
                     d.pace_gap_s,
                     d.quali_gap_pct,
+                    practice.get(d.driver_code),
                 )
                 for d in doc.drivers
             )
@@ -138,8 +144,17 @@ class Tracker:
         field_mean = sum(known) / len(known) if known else 0.0
         q_known = [s.quali_gap for s in starters if s.quali_gap is not None]
         q_mean = sum(q_known) / len(q_known) if q_known else 0.0
+        p_known = [s.practice_gap for s in starters if s.practice_gap is not None]
+        p_mean = sum(p_known) / len(p_known) if p_known else 0.0
+        team_practice: dict[str, list[float]] = {}
+        for s in starters:
+            if s.practice_gap is not None:
+                team_practice.setdefault(s.key, []).append(s.practice_gap)
         out: list[Feat] = []
         for s in starters:
+            own = s.practice_gap if s.practice_gap is not None else p_mean
+            mates = team_practice.get(s.key)
+            team_own = sum(mates) / len(mates) if mates else p_mean
             gap = team_gap[s.key]
             finishes = self.finishes.get(s.code)
             avg = sum(finishes) / len(finishes) if finishes else None
@@ -159,6 +174,8 @@ class Tracker:
                     p_dnf,
                     gap,
                     avg,
+                    -(own - p_mean),
+                    -(team_own - p_mean),
                 )
             )
         return out
