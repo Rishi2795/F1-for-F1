@@ -159,3 +159,23 @@ test.describe("schedule, news and possible standings", () => {
     for (const n of colours) expect(n).toBe(1); // one colour per publisher
   });
 });
+
+test("the pit wall ring follows a quick flick on a slow phone, even while it is still turning", async ({ page }) => {
+  await page.goto("/pitwall");
+  const region = page.getByRole("region", { name: "Pit wall tools" });
+  const ring = page.getByLabel("Turn the ring with the arrow keys, the scroll wheel, or drag it");
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 6 });
+  const box = (await ring.boundingBox())!;
+  const x = box.x + box.width / 2;
+  for (let i = 0; i < 4; i++) {
+    await ring.focus();
+    await page.keyboard.press(i % 2 ? "Home" : "End");
+    await expect(region.getByText(i % 2 ? /01 \/ 09/ : /09 \/ 09/)).toBeVisible();
+    await page.mouse.move(x, box.y + 60);
+    await page.mouse.down();
+    await page.mouse.move(x - 260, box.y + 60, { steps: 3 }); // two cards on
+    await page.mouse.up();
+    await expect(region.getByText(i % 2 ? /03 \/ 09/ : /02 \/ 09/)).toBeVisible();
+  }
+});

@@ -19,7 +19,7 @@ export function ToolCarousel({ tools }: { tools: CarouselTool[] }) {
   const [turn, setTurn] = useState(0); // whole turns of one card; may run past n so the ring can keep spinning one way
   const [drag, setDrag] = useState(0); // degrees, while a finger or mouse is down
   const [size, setSize] = useState({ w: 340, ring: 560 });
-  const pointer = useRef<{ x: number; id: number; moved: boolean } | null>(null);
+  const pointer = useRef<{ x: number; last: number; id: number; moved: boolean } | null>(null);
   const active = mod(turn, n);
 
   // card width follows the screen; the ring's radius is whatever lets n cards of that width sit side by side with a little air
@@ -81,12 +81,13 @@ export function ToolCarousel({ tools }: { tools: CarouselTool[] }) {
   };
 
   const down = (e: PointerEvent) => {
-    pointer.current = { x: e.clientX, id: e.pointerId, moved: false };
+    pointer.current = { x: e.clientX, last: e.clientX, id: e.pointerId, moved: false };
   };
   const move = (e: PointerEvent) => {
     const p = pointer.current;
     if (!p || p.id !== e.pointerId) return;
-    const dx = e.clientX - p.x;
+    p.last = e.clientX;
+    const dx = p.last - p.x;
     if (Math.abs(dx) > 6 && !p.moved) {
       p.moved = true;
       stage.current?.setPointerCapture(e.pointerId);
@@ -96,7 +97,9 @@ export function ToolCarousel({ tools }: { tools: CarouselTool[] }) {
   const up = (e: PointerEvent) => {
     const p = pointer.current;
     if (!p || p.id !== e.pointerId) return;
-    if (p.moved) setTurn((t) => t - Math.round(drag / step));
+    // from the pointer itself, not from `drag`: on a slow phone the last moves may not have been drawn yet when the finger lifts
+    const cards = Math.round(((p.last - p.x) * DRAG_DEG_PER_PX) / step);
+    if (p.moved) setTurn((t) => t - cards);
     setDrag(0);
     // a drag must not count as a click on the card under the finger
     window.setTimeout(() => (pointer.current = null), 0);
@@ -159,7 +162,7 @@ export function ToolCarousel({ tools }: { tools: CarouselTool[] }) {
               >
                 <Link
                   to={t.to}
-                  onFocus={() => goTo(i)}
+                  onFocus={() => { if (!pointer.current) goTo(i); }} // keyboard only: pressing a card to drag must not turn the ring to it
                   onClickCapture={(e) => { if (pointer.current?.moved) e.preventDefault(); }}
                   draggable={false}
                   style={{ "--accent": accent, backgroundImage: `radial-gradient(circle at 15% 0%, ${accent}30, transparent 55%), radial-gradient(circle at 100% 100%, ${accent}14, transparent 50%)` } as CSSProperties}
