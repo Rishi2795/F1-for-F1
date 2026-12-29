@@ -1,4 +1,6 @@
 import type { SimModel } from "../../lib/sim/types";
+import { DNF_P } from "../../lib/sim/race";
+import checked from "../../lib/sim/validation.json";
 
 /** What the simulator is made of: what was measured from real laps, and what is an explicit assumption. */
 export function ModelCard({ model }: { model: SimModel }) {
@@ -23,11 +25,15 @@ export function ModelCard({ model }: { model: SimModel }) {
           <li><b className="text-white">Engine modes.</b> Push is {Math.abs(model.modes_assumed.push.pace_s)} s a lap quicker and wears tyres {Math.round((model.modes_assumed.push.wear - 1) * 100)}% faster; Conserve is {model.modes_assumed.conserve.pace_s} s slower and {Math.round((1 - model.modes_assumed.conserve.wear) * 100)}% gentler. Lap times cannot show this.</li>
           <li><b className="text-white">Beyond the longest run ever seen.</b> {model.cliff_assumed.note}.</li>
           <li><b className="text-white">Rain.</b> Intermediates are measured at about +{Math.round((model.wet.intermediate_penalty ?? 0) * 100)}% a lap from {model.wet.intermediate_races} wet races. Full wets, and how fast each tyre fades as the track dries, are assumed.</li>
-          <li><b className="text-white">Traffic and safety cars.</b> Following within 1.5 s costs time, more so at circuits where passing is rare. Behind a safety car the field closes to about a second apart, and a stop costs about half as much.</li>
+          <li><b className="text-white">Traffic and safety cars.</b> Following within 1.5 s costs time and a car must be clearly quicker to get past, more so at circuits where passing is rare; how strong both effects are is fitted against real races. Behind a safety car the field closes to about a second apart, and a stop costs about half as much.</li>
           <li><b className="text-white">Red flags.</b> The cars line up in running order 0.4 s apart, everyone fits fresh tyres for free, and the restart is a standing start (+2.5 s on the first lap). How often one happens at each circuit comes from its history.</li>
           <li><b className="text-white">The pit wall.</b> It is not a separate trained network. At each lap it copies the live race and plays out the rest of it 28 times for every option (stay out, box for each tyre, or the free change under a red flag), using the same random futures for each option so they compare fairly. Its advice is only as good as this model, and it does not know what will really happen: retirements, safety cars and rain are re-drawn in every try.</li>
-          <li><b className="text-white">Other cars</b> follow sensible plans for the circuit and react to rain and safety cars as teams do. Retirements are random (7% a car).</li>
+          <li><b className="text-white">Other cars</b> follow sensible plans for the circuit and react to rain and safety cars as teams do. Retirements are random ({(DNF_P * 100).toFixed(0)}% a car, the {checked.tune_season} rate).</li>
         </ul>
+        <h3 className="pt-2 font-mono text-[11px] uppercase tracking-[0.35em] text-zinc-300">Checked against real races</h3>
+        <p className="text-sm">
+          {checked.after.races} dry races from {checked.test_seasons.join(" and ")} were replayed with their real grids and tyre strategies, using car pace from earlier races only. The simulator's finishing order was off by <b className="text-white">{checked.after.places.toFixed(1)} places</b> a driver ({checked.before.places.toFixed(1)} before fitting on {checked.tune_season}); assuming everyone finishes where they started is off by {checked.after.grid_places.toFixed(1)}. It picked the winner {Math.round(checked.after.winner_picked * 100)}% of the time, while the pole sitter won {Math.round(checked.after.pole_won * 100)}%. Use it to compare strategies, not to call results.
+        </p>
         <p className="text-sm text-zinc-400">This is a model for learning how strategy trades off, not a prediction of any real race.</p>
       </div>
     </div>

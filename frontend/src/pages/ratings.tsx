@@ -6,6 +6,7 @@ import { ErrorState, Skeleton } from "../components/ui/states";
 import { DataTable, DriverCell, Pos } from "../components/ui/datatable";
 import { HEAD, ROW, TD, TH } from "../components/ui/tablestyle";
 import { DriverCarMap } from "../components/ratings/drivercarmap";
+import { SameCar } from "../components/ratings/samecar";
 import { VERDICT_TEXT, ordinal, rateAll, type Verdict } from "../lib/ratings";
 import type { RatingsCurrent } from "../types/api";
 
@@ -56,6 +57,13 @@ export default function Ratings() {
 
         {model && (
           <>
+            {model.views.length > 1 && (
+              <section aria-labelledby="same-h" className="f1-rise space-y-4">
+                <h2 id="same-h" className="text-2xl font-black uppercase italic tracking-tighter text-white md:text-3xl">Same car, who wins?</h2>
+                <SameCar views={model.views} />
+              </section>
+            )}
+
             <section aria-labelledby="map-h" className="f1-rise space-y-4" style={{ "--d": "120ms" } as React.CSSProperties}>
               <h2 id="map-h" className="text-2xl font-black uppercase italic tracking-tighter text-white md:text-3xl">The map</h2>
               <DriverCarMap views={model.views} drivers={model.drivers} cars={model.cars} />

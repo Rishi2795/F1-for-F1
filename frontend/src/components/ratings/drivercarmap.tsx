@@ -2,8 +2,11 @@ import { useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { readableOnDark } from "../../lib/color";
 import { VERDICT_TEXT, ordinal, type RatingView } from "../../lib/ratings";
+import { placeLabels, type Side } from "../../lib/labels";
 
 const AVERAGE = 1500;
+const PLOT = { w: 290, h: 320 }; // the plot on a phone: names that fit there fit everywhere
+const SIDE: Record<Side, string> = { right: "left-full ml-1 top-1/2 -translate-y-1/2", left: "right-full mr-1 top-1/2 -translate-y-1/2", top: "bottom-full left-1/2 -translate-x-1/2", bottom: "top-full left-1/2 -translate-x-1/2" };
 
 /** Each driver as a dot: further right = stronger car, higher up = stronger driver. No numbers on the
  *  axes on purpose; position is the message. Dashed lines mark the average driver and the average car. */
@@ -16,6 +19,7 @@ export function DriverCarMap({ views, drivers, cars }: { views: RatingView[]; dr
   const [y0, y1] = pad(Math.min(...ys), Math.max(...ys));
   const left = (car: number) => `${((car - x0) / (x1 - x0)) * 100}%`;
   const top = (driver: number) => `${(1 - (driver - y0) / (y1 - y0)) * 100}%`;
+  const sides = placeLabels(views.map((v) => ({ x: ((v.entry.car - x0) / (x1 - x0)) * PLOT.w, y: (1 - (v.entry.driver - y0) / (y1 - y0)) * PLOT.h })));
   const shown = views.find((v) => v.entry.code === active);
 
   return (
@@ -42,10 +46,10 @@ export function DriverCarMap({ views, drivers, cars }: { views: RatingView[]; dr
                   onMouseLeave={() => setActive(null)}
                   onFocus={() => setActive(v.entry.code)}
                   onBlur={() => setActive(null)}
-                  className="group flex items-center gap-1.5 rounded-sm outline-none"
+                  className="group relative block -translate-x-1/2 -translate-y-1/2 rounded-sm outline-none"
                 >
                   <span className={`block h-3 w-3 rounded-full ring-2 ring-[#050505] transition-transform duration-200 group-focus-visible:ring-white sm:h-3.5 sm:w-3.5 ${on ? "scale-150" : "group-hover:scale-125"}`} style={{ backgroundColor: color }} />
-                  <span className={`font-mono text-[10px] font-bold transition-colors duration-200 sm:text-xs ${on ? "text-white" : "text-zinc-300"}`}>{v.entry.code}</span>
+                  <span className={`absolute font-mono text-[10px] font-bold leading-none transition-colors duration-200 ${SIDE[sides[i] ?? "right"]} ${on ? "text-white" : sides[i] ? "text-zinc-300" : "opacity-0"}`}>{v.entry.code}</span>
                 </Link>
               </li>
             );

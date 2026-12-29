@@ -345,6 +345,7 @@ test.describe("forecast tools", () => {
   });
 
   test("beat the model: lock in a podium and it is remembered", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-11-20T12:00:00Z")); // before the races in the committed forecast
     await page.goto("/play");
     const pick = page.getByRole("group", { name: "Pick three drivers in finishing order" });
     for (const code of ["VER", "ANT", "NOR"]) await pick.getByRole("button", { name: new RegExp(code) }).click();
@@ -501,5 +502,87 @@ test.describe("map replay and analysis", () => {
     await page.goto("/circuits");
     await expect(page.getByRole("link", { name: /Monza/ })).toBeVisible();
     expect(await page.locator('a[href^="/circuit/"] svg').count()).toBeGreaterThan(15);
+  });
+});
+
+test.describe("insights", () => {
+  test("the forecast explains a driver's chance and what moved", async ({ page }) => {
+    const driver = (code: string, name: string, win: number, before: number, value: number) => ({
+      code, name, team: "McLaren", team_color: "#FF8000", win, podium: 0.6, top10: 0.9, dnf: 0.1, exp_pos: 3, exp_points: 12,
+      car_rank: 1, pace_rank: 1, pace_gap: 0, avg_finish: 3, win_before: before, practice_gap: 0.25,
+      factors: [{ name: "Driver and car rating", value }, { name: "Practice", value: value / 2 }],
+    });
+    await page.route("**/api/predictions/next", (route) =>
+      route.fulfill({
+        json: {
+          version: "test", as_of_season: 2026, as_of_round: 21,
+          races: [{
+            season: 2026, round: 22, event_name: "Qatar Grand Prix", date: "2026-11-29", mode: "pre_qualifying", practice: true, previous_stage: "form",
+            drivers: [driver("NOR", "Lando Norris", 0.3, 0.2, 0.7), driver("VER", "Max Verstappen", 0.2, 0.28, 0.4)],
+          }],
+        },
+      }),
+    );
+    await page.goto("/forecast");
+    const why = page.getByRole("region", { name: "Why Lando Norris is at 30%" });
+    await expect(why.getByText("×2.0")).toBeVisible();
+    await expect(why.getByText("NOR was at 20% before practice and is now at 30%.")).toBeVisible();
+    await why.getByRole("button", { name: "VER" }).click();
+    await expect(page.getByRole("region", { name: "Why Max Verstappen is at 20%" })).toBeVisible();
+  });
+
+  test("you against the model keeps a running score", async ({ page }) => {
+    await page.addInitScript(() =>
+      window.localStorage.setItem("f1.picks", JSON.stringify({ "2024-1": { codes: ["VER", "PER", "SAI"], model: ["LEC", "HAM", "RUS"], savedAt: "2024-03-01", event: "Bahrain Grand Prix", date: "2024-03-02" } })),
+    );
+    await page.goto("/play");
+    await expect(page.getByTestId("scoreboard")).toContainText("You 9 – 0 Model");
+  });
+
+  test("the simulator says what its runs showed and how it compares with real races", async ({ page }) => {
+    await page.goto("/simulation");
+    await page.getByRole("button", { name: /^Run \d+ races$/ }).click();
+    const findings = page.getByRole("region", { name: "What these races tell you" });
+    await expect(findings.getByRole("listitem").first()).toContainText("Starting around P", { timeout: 25_000 });
+    await page.getByText("How this simulator works, and what is assumed").click();
+    await expect(page.getByText("Checked against real races")).toBeVisible();
+  });
+});
+
+test.describe("the easy path in", () => {
+  test("home counts down to the next race and one tap runs a strategy there", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-11-20T12:00:00Z"));
+    await page.goto("/");
+    const scene = page.locator('[data-title="Next race"]');
+    await expect(scene.getByRole("heading", { name: "Qatar Grand Prix" })).toBeVisible();
+    await expect(scene.getByLabel(/Starts in \d+ days/)).toBeVisible();
+    await expect(scene.getByRole("listitem")).toHaveCount(3);
+    await scene.getByRole("link", { name: "Run a strategy here" }).click();
+    await expect(page.getByRole("region", { name: "What these races tell you" })).toBeVisible({ timeout: 25_000 });
+    await expect(page).toHaveURL(/circuit=lusail/);
+  });
+
+  test("once every race has been run, home shows the champion instead of a dead countdown", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-12-29T12:00:00Z"));
+    await page.goto("/");
+    const scene = page.locator('[data-title="Next race"]');
+    await expect(scene.getByRole("heading", { name: "Andrea Kimi Antonelli" })).toBeVisible();
+    await expect(scene.getByRole("link", { name: "Run a strategy" })).toBeVisible();
+  });
+
+  test("two drivers can be compared in equal cars, and the result saved as a picture", async ({ page }) => {
+    await page.goto("/ratings");
+    await page.getByLabel("First driver").selectOption("ALO");
+    await page.getByLabel("Second driver").selectOption("RUS");
+    await expect(page.getByRole("img", { name: /in equal cars: Fernando Alonso \d+%, George Russell \d+%/ })).toBeVisible();
+    const saved = page.waitForEvent("download");
+    await page.getByRole("button", { name: /^Share Fernando Alonso against George Russell/ }).click();
+    expect((await saved).suggestedFilename()).toBe("same-car-alo-rus.png");
+  });
+
+  test("long pages have chips that jump to a section", async ({ page }) => {
+    await page.goto("/forecast");
+    await page.getByRole("navigation", { name: "On this page" }).getByRole("button", { name: "Track record" }).click();
+    await expect(page.locator("#record-h")).toBeInViewport();
   });
 });

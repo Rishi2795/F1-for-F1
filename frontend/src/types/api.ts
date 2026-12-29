@@ -301,8 +301,16 @@ export type ForecastDriver = ForecastDriverGrid & {
   pace_rank: number | null;
   pace_gap: number | null;
   avg_finish: number | null;
+  /** Percent off the quickest practice lap. These four are absent from forecasts published before the practice input. */
+  practice_gap?: number | null;
+  factors?: ForecastFactor[];
+  win_before?: number | null;
+  /** Eight finishes in ten fall between these places. */
+  pos_lo?: number | null;
+  pos_hi?: number | null;
 };
-export type RaceForecast = { season: number; round: number; event_name: string; date: string; mode: string; drivers: ForecastDriver[] };
+export type ForecastFactor = { name: string; value: number };
+export type RaceForecast = { season: number; round: number; event_name: string; date: string; mode: string; drivers: ForecastDriver[]; practice?: boolean; previous_stage?: string | null };
 export type NextForecasts = { version: string; as_of_season: number; as_of_round: number; races: RaceForecast[] };
 
 export type TitleDriver = { code: string; name: string; team: string; team_color: string | null; points: number; champion: number; top3: number; exp_points: number; positions?: number[]; points_lo?: number | null; points_hi?: number | null };
@@ -312,6 +320,7 @@ export type TitleForecast = {
   season: number;
   as_of_round: number;
   races_left: number;
+  sprints_left?: number;
   remaining: { round: number; event_name: string; date: string }[];
   clinched_driver: string | null;
   clinched_constructor: string | null;
@@ -333,6 +342,7 @@ export type ForecastReviewRow = {
 };
 
 export type ForecastVariant = { uses: string[]; weights: number[]; races: number; winner_log_loss: number; winner_top1: number; podium_brier: number; dnf_brier: number };
+export type PracticeScore = { races: number; winner_log_loss: number; winner_top1: number; podium_brier: number };
 export type ForecastModelCard = {
   version: string;
   as_of: { season: number; round: number };
@@ -343,6 +353,7 @@ export type ForecastModelCard = {
   retirement_rate: number;
   baselines: { podium_brier_uniform: number; dnf_brier_constant: number };
   variants: Record<string, ForecastVariant>;
+  practice_comparison?: { without: PracticeScore; with: PracticeScore } | null;
   forecast_variant: string;
   title_backtest: { forecasts: number; log_loss: number; leader_baseline_log_loss: number; pick_correct: number; leader_correct: number };
   limitations: string[];

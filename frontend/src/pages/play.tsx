@@ -1,20 +1,39 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useApi } from "../hooks/useApi";
+import { apiGet } from "../lib/api";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { useLocalState } from "../hooks/useLocalState";
 import { ErrorState, Skeleton } from "../components/ui/states";
 import { PageHead } from "../components/ui/pagehead";
 import { chip } from "../components/ui/chipstyle";
 import { readableOnDark } from "../lib/color";
-import { scorePodium, type Picks } from "../lib/picks";
+import { picksClosed, scorePodium, tally, type Picks } from "../lib/picks";
 import { pct } from "../lib/forecast";
 import type { NextForecasts, RaceDoc } from "../types/api";
 
-function Result({ id, season, round, picks, model }: { id: string; season: number; round: number; picks: string[]; model: string[] }) {
-  const race = useApi<RaceDoc>(`/seasons/${season}/races/${round}`);
-  if (race.loading) return <span className="text-zinc-500">checking…</span>;
-  if (!race.data) return <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">AWAITING_RESULT</span>;
-  const actual = race.data.drivers.filter((d) => d.classified && d.finish !== null && d.finish <= 3).sort((a, b) => (a.finish as number) - (b.finish as number)).map((d) => d.driver_code);
+/** The real podium of each picked race that has a result; `undefined` while loading, `null` when there is none yet. */
+function usePodiums(ids: string[]) {
+  const [podiums, setPodiums] = useState<Record<string, string[] | null>>({});
+  const key = ids.join(",");
+  useEffect(() => {
+    let live = true;
+    for (const id of key ? key.split(",") : []) {
+      const [season, round] = id.split("-").map(Number);
+      apiGet<RaceDoc>(`/seasons/${season}/races/${round}`)
+        .then((race) => race.drivers.filter((d) => d.classified && d.finish !== null && d.finish <= 3).sort((a, b) => (a.finish as number) - (b.finish as number)).map((d) => d.driver_code))
+        .catch(() => null)
+        .then((podium) => live && setPodiums((all) => ({ ...all, [id]: podium })));
+    }
+    return () => {
+      live = false;
+    };
+  }, [key]);
+  return podiums;
+}
+
+function Result({ id, actual, picks, model }: { id: string; actual: string[] | null | undefined; picks: string[]; model: string[] }) {
+  if (actual === undefined) return <span className="text-zinc-500">checking…</span>;
+  if (actual === null) return <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">AWAITING_RESULT</span>;
   const you = scorePodium(picks, actual);
   const them = scorePodium(model, actual);
   return (
@@ -39,6 +58,13 @@ export default function Play() {
   const save = () => race && draft.length === 3 && setPicks({ ...picks, [key]: { codes: draft, model: modelTop, savedAt: new Date().toISOString(), event: race.event_name, date: race.date } });
   const color = (code: string) => readableOnDark(`#${(race?.drivers.find((d) => d.code === code)?.team_color ?? "888888").replace("#", "")}`);
   const history = Object.entries(picks).sort((a, b) => b[1].date.localeCompare(a[1].date));
+
+  const podiums = usePodiums(history.map(([id]) => id));
+  const score = tally(history.flatMap(([id, p]) => {
+    const actual = podiums[id];
+    return actual ? [{ you: scorePodium(p.codes, actual), model: scorePodium(p.model, actual) }] : [];
+  }));
+  const closed = race ? picksClosed(race.date) : false;
 
   return (
     <div className="min-h-screen pb-32 pt-10 md:pt-12 text-zinc-300">
@@ -66,8 +92,10 @@ export default function Play() {
                 );
               })}
             </div>
-            {saved ? (
-              <p className="text-sm text-zinc-300">Locked in for the {race.event_name}. The model chose {modelTop.join(", ")}. Come back after the race to see who scored more. <button type="button" onClick={() => { const { [key]: _gone, ...rest } = picks; void _gone; setPicks(rest); setDraft([]); }} className="ml-2 font-mono text-[10px] uppercase tracking-[0.25em] text-red-400 underline underline-offset-4">CHANGE_MY_PICK</button></p>
+            {!saved && closed ? (
+              <p className="text-sm text-zinc-300">Picks for the {race.event_name} have closed: they shut when race day begins. The next race opens with the next forecast.</p>
+            ) : saved ? (
+              <p className="text-sm text-zinc-300">Locked in for the {race.event_name}. The model chose {modelTop.join(", ")}. Come back after the race to see who scored more. {!closed && <button type="button" onClick={() => { const { [key]: _gone, ...rest } = picks; void _gone; setPicks(rest); setDraft([]); }} className="ml-2 font-mono text-[10px] uppercase tracking-[0.25em] text-red-400 underline underline-offset-4">CHANGE_MY_PICK</button>}</p>
             ) : (
               <>
                 <div role="group" aria-label="Pick three drivers in finishing order" className="flex flex-wrap gap-2">
@@ -89,13 +117,20 @@ export default function Play() {
         {history.length > 0 && (
           <section aria-labelledby="hist-h" className="space-y-4">
             <h2 id="hist-h" className="text-2xl font-black uppercase italic tracking-tighter text-white">YOUR_PICKS</h2>
+            {score.races > 0 && (
+              <p data-testid="scoreboard" className="glass px-5 py-4 text-zinc-200">
+                <b className="font-serif text-2xl text-white">You {score.you} – {score.model} Model</b>
+                <span className="block text-sm text-zinc-400">
+                  Over {score.races} finished {score.races === 1 ? "race" : "races"}: you won {score.won}, drew {score.drawn} and lost {score.lost}.
+                </span>
+              </p>
+            )}
             <ul className="divide-y divide-white/10 glass">
               {history.map(([id, p]) => {
-                const [season, round] = id.split("-").map(Number);
                 return (
                   <li key={id} className="grid gap-2 px-5 py-4 md:grid-cols-[1fr_auto]">
                     <span><span className="font-semibold text-white">{p.event.replace(" Grand Prix", "")}</span> <span className="font-mono text-xs text-zinc-500">{p.date}</span><span className="block text-sm text-zinc-400">You: {p.codes.join(" · ")} · Model: {p.model.join(" · ")}</span></span>
-                    <Result id={id} season={season} round={round} picks={p.codes} model={p.model} />
+                    <Result id={id} actual={podiums[id]} picks={p.codes} model={p.model} />
                   </li>
                 );
               })}

@@ -1,18 +1,18 @@
-import { DriverSilhouette } from "../components/ui/driversilhouette";
-import { useDriverImages } from "../lib/driverimages";
-import { hideBroken } from "../lib/images";
+import { Link } from "react-router-dom";
+import { NextRace } from "../components/home/nextrace";
+import { Reign } from "../components/home/reign";
+import { SpeedArt } from "../components/home/speedart";
 import { useState, useRef } from "react";
 import { useHomeScenes } from "../lib/homescenes";
 import { SceneDots } from "../components/home/scenedots";
 import { TechTimeline, TechTimelineMobile } from "../components/home/techtimeline";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import Hero from "../components/home/hero";
 import React from "react";
 
 
 
 export default function Home() {
-  const still = useReducedMotion();
   const containerRef = useRef(null);
 
   /* ================= 01. REGULATION DATA ARCHIVE ================= */
@@ -54,11 +54,11 @@ export default function Home() {
 
   /* ================= 03. DRIVER MATRIX DATA ================= */
   const driversData = [
-     {name: "Ayrton Senna", era: "1988–1991", titles: "3× World Champion", img: "https://static.nationalgeographicbrasil.com/files/styles/image_3200/public/senna_divulgacao-gov-bra--1-.jpeg.webp?w=1600&h=1067&p=top", impact: "The ultimate qualifying specialist. His raw speed and spiritual approach to racing transformed the sport into an art form." },
-    { name: "Michael Schumacher", era: "2000–2004", titles: "7× World Champion", img: "https://www.merkur.de/assets/images/40/852/40852597-michael-schumacher-laesst-die-korken-knallen-2ta7xEQOSTBG.jpg", impact: "Redefined professionalism in F1. Ferrari’s dominance was built on relentless testing and operational discipline." },
-    { name: "Sebastian Vettel", era: "2010–2013", titles: "4× World Champion", img: "https://cdn.mos.cms.futurecdn.net/c6CmwiEQ2cHYUqYAK45ed8.jpg", impact: "Mastered peak-downforce aero. His success highlighted regulation exploitation and car-driver harmony." },
-    { name: "Lewis Hamilton", era: "2014–2020", titles: "7× World Champion", img: "https://a.espncdn.com/photo/2024/1120/r1417327_1296x729_16-9.jpg", impact: "The reference of the hybrid era: adaptable, intelligent, and elite across massive technical refinements." },
-    { name: "Max Verstappen", era: "2021–Present", titles: "4× World Champion", img: "https://4kwallpapers.com/images/wallpapers/max-verstappen-f1-1280x1280-13972.jpeg", impact: "Combines aggressive precision with strategic maturity, defining the ground-effect era through tyre control." },
+     {name: "Ayrton Senna", era: "1988–1991", titles: "3× World Champion", color: "#facc15", impact: "The ultimate qualifying specialist. His raw speed and spiritual approach to racing transformed the sport into an art form." },
+    { name: "Michael Schumacher", era: "2000–2004", titles: "7× World Champion", color: "#ef4444", impact: "Redefined professionalism in F1. Ferrari’s dominance was built on relentless testing and operational discipline." },
+    { name: "Sebastian Vettel", era: "2010–2013", titles: "4× World Champion", color: "#3b82f6", impact: "Mastered peak-downforce aero. His success highlighted regulation exploitation and car-driver harmony." },
+    { name: "Lewis Hamilton", era: "2014–2020", titles: "7× World Champion", color: "#14b8a6", impact: "The reference of the hybrid era: adaptable, intelligent, and elite across massive technical refinements." },
+    { name: "Max Verstappen", era: "2021–Present", titles: "4× World Champion", color: "#f97316", impact: "Combines aggressive precision with strategic maturity, defining the ground-effect era through tyre control." },
   ];
 
   /* ================= 04. REGULATION TIMELINE ================= */
@@ -80,6 +80,7 @@ export default function Home() {
           
        <SceneDots />
        <Hero />
+       <NextRace />
 
         {/* 09. TECHNICAL NARRATIVE - EDITORIAL HUD */}
 <section data-scene data-title="The 2026 cars" className="home-scene relative min-h-[100svh] w-full flex items-center bg-[#050505] py-8 md:py-14 px-6 lg:px-24 overflow-hidden">
@@ -283,76 +284,8 @@ export default function Home() {
   </div>
 </section>
 
-{/* 11. CHAMPIONSHIP DATA CORE - REFINED WITH TITLE BADGES */}
-<section data-scene data-title="The reign" className="home-scene relative h-[100svh] w-full bg-[#030303] flex flex-col justify-between overflow-hidden border-t border-white/5">
-  
-  <header className="pt-8 md:pt-12 px-8 md:px-16 z-30 shrink-0">
-    <div className="flex items-center gap-3 mb-2">
-      <div className="w-1.5 h-4 bg-red-600 shadow-[0_0_12px_#dc2626]" />
-      <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-[0.5em] font-bold">Registry // Hall_Of_Fame</span>
-    </div>
-    <h2 className="text-5xl md:text-8xl font-black uppercase italic tracking-tighter text-white leading-[0.85]">
-      THE <span className="text-red-500">REIGN</span>
-    </h2>
-  </header>
-
-  <div className="flex-grow flex items-end justify-center px-4 md:px-10 pb-10 relative">
-    <div className="absolute inset-0 flex items-center justify-center overflow-hidden opacity-[0.02] pointer-events-none">
-      <span className="text-[22vw] font-black italic text-white">DYNASTY</span>
-    </div>
-
-    {/* PODIUM GRID */}
-    <ReignBento />
-    <div className="hidden md:flex items-end justify-center gap-2 md:gap-4 w-full max-w-6xl h-full max-h-[450px] md:max-h-[550px] z-10">
-      {REIGN.map((driver, i) => (
-        <motion.div
-          key={driver.code}
-          className={`relative flex-1 ${driver.h} min-w-[100px] bg-zinc-900/40 border border-white/10 group overflow-hidden`}
-        >
-          {/* PORTRAIT LAYER */}
-          <div className="absolute inset-0 w-full h-full">
-            <ReignPortrait d={driver} i={i} />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-          </div>
-
-          {/* 7x / 4x BADGE */}
-          <div className="absolute top-3 left-3 md:top-5 md:left-5 z-30">
-            <div className="bg-black/40 border border-white/10 px-2 py-1 rounded-sm">
-              <span className="text-lg md:text-2xl font-black italic text-white group-hover:text-red-500 transition-colors">
-                {driver.titles}
-              </span>
-            </div>
-          </div>
-
-          {/* HOVER REVEAL: TITLE YEARS */}
-          <div className="absolute top-3 right-3 md:top-5 md:right-5 z-30 opacity-0 group-hover:opacity-100 transition-all duration-500 translate-x-4 group-hover:translate-x-0">
-            <p className="text-[10px] md:text-[9px] font-mono text-zinc-400 text-right uppercase leading-tight max-w-[80px]">
-              Championship_Years: <br/>
-              <span className="text-red-500 font-bold">{driver.years}</span>
-            </p>
-          </div>
-
-          {/* DATA OVERLAY */}
-          <div className="absolute bottom-4 left-4 right-4 z-20">
-            <span className="text-[8px] md:text-[10px] font-mono text-white/40 uppercase tracking-widest block mb-1">
-              Driver_Profile
-            </span>
-            <h3 className="text-[10px] md:text-3xl font-black uppercase italic text-white tracking-tighter leading-none group-hover:tracking-wider transition-all">
-              {driver.name}
-            </h3>
-          </div>
-        </motion.div>
-      ))}
-    </div>
-  </div>
-
-  <footer className="pb-8 px-8 md:px-16 z-30 shrink-0">
-    <div className="flex justify-between items-end border-t border-white/10 pt-6">
-      <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-widest">Archive_System_Verified</span>
-      <span className="text-[10px] font-mono text-red-500 animate-pulse">● DATA_LIVE</span>
-    </div>
-  </footer>
-</section>
+{/* 11. World champions on the grid, from the published data */}
+<Reign />
 
        {/* 10. REGULATION TIMELINE - STATIC TECHNICAL GRID */}
 <section data-scene data-title="Tech history" className="home-scene relative min-h-[100svh] bg-[#050505] flex flex-col justify-center py-10 lg:py-8 px-6 overflow-hidden border-t border-white/5">
@@ -418,18 +351,7 @@ export default function Home() {
         >
           {/* Background Image: Changed to 70% height on mobile to ensure face is visible */}
           <div className="absolute inset-0 h-[70%] md:h-full transition-transform duration-1000 group-hover:scale-[1.05]">
-            <motion.img 
-              initial={still ? false : GREY}
-              whileInView={COLOUR}
-              viewport={{ once: true, amount: 0.35 }}
-              transition={reveal(i)}
-              src={d.img}
-              alt={d.name}
-              referrerPolicy="no-referrer"
-              onError={hideBroken}
-              loading="lazy"
-              className="w-full h-full object-cover object-top" /* object-top keeps faces visible */
-            />
+            <SpeedArt color={d.color} seed={i + 1} className="h-full w-full" />
             <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-[#050505]/20 to-transparent" />
           </div>
 
@@ -447,7 +369,7 @@ export default function Home() {
               <span className="text-[8px] font-black text-red-500 uppercase tracking-[0.2em] opacity-0 group-hover:opacity-100 transition-opacity">
                 {d.titles}
               </span>
-              <h3 className="text-xl md:text-2xl font-black uppercase italic leading-none truncate">
+              <h3 className="text-xl font-black uppercase italic leading-none lg:text-2xl">
                 {d.name}
               </h3>
             </div>
@@ -527,13 +449,9 @@ export default function Home() {
       <span className="text-[8px] font-mono text-zinc-400 uppercase tracking-widest">
         Total Directives: {rules.length} // EOB_LINK
       </span>
-      <motion.button
-        whileHover={{ y: -2 }}
-        whileTap={{ scale: 0.98 }}
-        className="bg-black text-white px-5 py-2 sm:px-6 sm:py-3 text-[9px] font-black uppercase tracking-[0.3em] hover:bg-red-600 transition-all"
-      >
-        Download_Appendix_v4
-      </motion.button>
+      <Link to="/methodology" className="bg-black px-5 py-2 text-xs font-bold text-white transition-colors hover:bg-red-600 sm:px-6 sm:py-3">
+        How our numbers are made
+      </Link>
     </div>
   </div>
 </section>
@@ -545,79 +463,6 @@ export default function Home() {
 }
 
 /* ================= 15. SUB-COMPONENTS ================= */
-
-// The reign: the living world champions, most titles first. Antonelli's 2026 title is already decided (the forecast calls it clinched).
-// Hamilton and Verstappen keep their original photographs; the others use Formula 1's official portraits (credited in the footer, never copied).
-// If a photograph does not load, the official portrait (or a silhouette) takes its place.
-type ReignEntry = { code: string; name: string; titles: string; years: string; h: string; glow: string; photo?: string };
-const REIGN: ReignEntry[] = [
-  { code: "VER", name: "Verstappen", titles: "4x", years: "2021, 2022, 2023, 2024", h: "h-[80%]", glow: "#3b6cf5", photo: "https://i.pinimg.com/736x/2e/1f/a3/2e1fa3c0cc232ed9c7b5a3cab31b12e6.jpg" },
-  { code: "HAM", name: "Hamilton", titles: "7x", years: "2008, 2014, 2015, 2017, 2018, 2019, 2020", h: "h-full", glow: "#dc2626", photo: "https://i.pinimg.com/736x/96/8a/4a/968a4a1ae6eff274e6c7f28e8565af20.jpg" },
-  { code: "ALO", name: "Alonso", titles: "2x", years: "2005, 2006", h: "h-[68%]", glow: "#10b981" },
-  { code: "ANT", name: "Antonelli", titles: "1x", years: "2026", h: "h-[56%]", glow: "#14b8a6" },
-];
-
-// The colour reveal used for the photographs on this page: they start grey and dim, then flood with colour (slightly past natural, so it
-// "pops") as the scene scrolls into view, settling from a small zoom. Same filter functions in the same order on both ends so it can animate.
-const GREY = { filter: "grayscale(1) brightness(0.55) saturate(1)", scale: 1.12 };
-const COLOUR = { filter: "grayscale(0) brightness(1) saturate(1.25)", scale: 1 };
-const reveal = (i: number) => ({ duration: 1.5, delay: 0.15 + i * 0.16, ease: [0.22, 1, 0.36, 1] as const });
-
-/** A champion's portrait in a glow of their colour: Formula 1's official picture, else a licensed photo, else a silhouette. */
-function ReignPortrait({ d, i = 0 }: { d: ReignEntry; i?: number }) {
-  const still = useReducedMotion();
-  const img = useDriverImages()(d.code, 6);
-  const [photoFailed, setPhotoFailed] = useState(false);
-  const photo = d.photo && !photoFailed ? d.photo : null;
-  return (
-    <>
-      {!photo && <span aria-hidden="true" className="absolute inset-0" style={{ backgroundImage: `radial-gradient(ellipse 85% 75% at 50% 100%, ${d.glow}77, transparent 72%)` }} />}
-      {photo ? (
-        <>
-          <motion.img src={photo} alt={d.name} referrerPolicy="no-referrer" onError={() => setPhotoFailed(true)} loading="lazy" decoding="async" initial={still ? false : GREY} whileInView={COLOUR} viewport={{ once: true, amount: 0.4 }} transition={reveal(i)} className="absolute inset-0 h-full w-full object-cover object-[50%_15%]" />
-          <span aria-hidden="true" className="absolute inset-0" style={{ backgroundImage: `linear-gradient(to top, ${d.glow}55, transparent 55%)` }} />
-        </>
-      ) : img?.kind === "official" ? (
-        <motion.img src={img.url} alt={d.name} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={hideBroken} initial={still ? false : { ...GREY, scale: 1.3 }} whileInView={{ ...COLOUR, scale: 1.18 }} viewport={{ once: true, amount: 0.4 }} transition={reveal(i)} className="absolute inset-0 h-full w-full origin-top object-cover object-[50%_6%]" />
-      ) : img?.kind === "licensed" ? (
-        <img src={`/drivers/${img.photo.file}`} alt={d.name} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover object-top" />
-      ) : (
-        <DriverSilhouette color={d.glow} className="absolute bottom-0 left-1/2 h-[80%] w-[90%] -translate-x-1/2" />
-      )}
-    </>
-  );
-}
-
-
-/** Phones: the champions as a bento, the most decorated one large on top and the other two side by side beneath, with the years
- *  always shown (there is no hover on a phone). */
-function ReignBento() {
-  const order = [...REIGN].sort((x, y) => parseInt(y.titles) - parseInt(x.titles)); // most titles first
-  return (
-    <div className="z-10 grid h-full max-h-[560px] w-full grid-cols-3 grid-rows-[1.25fr_1fr] gap-2 md:hidden">
-      {order.map((d, i) => (
-        <motion.figure
-          key={d.code}
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: i * 0.08, duration: 0.5 }}
-          className={`relative m-0 overflow-hidden border border-white/10 bg-zinc-900 ${i === 0 ? "col-span-3" : ""}`}
-        >
-          <ReignPortrait d={d} i={i} />
-          <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent" />
-          <span aria-hidden="true" className={`absolute right-2 top-1 font-black italic leading-none text-transparent [-webkit-text-stroke:1.5px_rgba(255,255,255,0.75)] ${i === 0 ? "text-[5.5rem]" : "text-[2.6rem]"}`}>{d.titles}</span>
-          <span className="absolute left-2 top-2 border border-white/20 bg-black/60 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-widest text-white">P{i + 1}</span>
-          <figcaption className="absolute inset-x-2 bottom-2">
-            <p className="font-mono text-[8px] uppercase tracking-[0.2em] text-red-400 sm:text-[9px]">{d.titles === "1x" ? "1 title" : `${d.titles.replace("x", "")} titles`}</p>
-            <h3 className={`font-black uppercase italic leading-none tracking-tighter text-white ${i === 0 ? "text-3xl" : "text-[0.95rem]"}`}>{d.name}</h3>
-            <p className={`mt-1 font-mono leading-snug text-zinc-300 ${i === 0 ? "text-[9px]" : "text-[8px]"}`}>{d.years.split(", ").join(" · ")}</p>
-          </figcaption>
-        </motion.figure>
-      ))}
-    </div>
-  );
-}
 
 type Rule = { category: string; title: string; short: string; detail: string };
 

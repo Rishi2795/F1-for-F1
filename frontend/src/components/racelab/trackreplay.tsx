@@ -15,11 +15,11 @@ const SPEEDS = [1, 2, 5, 10, 30];
 const FLAG: Record<string, string> = { SC: "SAFETY_CAR", VSC: "VIRTUAL_SAFETY_CAR", R: "RED_FLAG", Y: "YELLOW_FLAGS" };
 const clock = (s: number) => `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
-type Props = { doc: LapDoc; drivers: DriverRace[]; outline: number[][]; telemetry?: TelemetryDoc | null; replay?: ReplayDoc | null; incidents?: IncidentDoc | null; events?: RaceEvent[]; t: number; setT: Dispatch<SetStateAction<number>> };
+type Props = { doc: LapDoc; drivers: DriverRace[]; outline: number[][]; telemetry?: TelemetryDoc | null; replay?: ReplayDoc | null; incidents?: IncidentDoc | null; events?: RaceEvent[]; t: number; setT: Dispatch<SetStateAction<number>>; onUse?: () => void; loadingReal?: boolean };
 
 /** The race played back on the circuit. Each car's place on the lap comes from its exact lap timing, so who is ahead and
  *  by how much is right; where it is within a lap assumes an even pace round that lap. */
-export function TrackReplay({ doc, drivers, outline, telemetry, replay, incidents, events, t, setT }: Props) {
+export function TrackReplay({ doc, drivers, outline, telemetry, replay, incidents, events, t, setT, onUse, loadingReal }: Props) {
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(2);
   const [paint, setPaint] = useState<"team" | "tyre">("team");
@@ -152,7 +152,7 @@ export function TrackReplay({ doc, drivers, outline, telemetry, replay, incident
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" aria-pressed={playing} onClick={() => { if (t >= length) setT(0); setPlaying((p) => !p); }} className={chip(playing)}>{playing ? "PAUSE" : t >= length ? "REPLAY" : "PLAY"}</button>
+        <button type="button" aria-pressed={playing} onClick={() => { onUse?.(); if (t >= length) setT(0); setPlaying((p) => !p); }} className={chip(playing)}>{playing ? "PAUSE" : t >= length ? "REPLAY" : "PLAY"}</button>
         <div role="group" aria-label="Replay speed" className="flex gap-1">
           {SPEEDS.map((s) => <button key={s} type="button" aria-pressed={speed === s} onClick={() => setSpeed(s)} className={`${chip(speed === s)} !px-2.5`}>{s}×</button>)}
         </div>
@@ -160,13 +160,13 @@ export function TrackReplay({ doc, drivers, outline, telemetry, replay, incident
           {(["team", "tyre"] as const).map((p) => <button key={p} type="button" aria-pressed={paint === p} onClick={() => setPaint(p)} className={`${chip(paint === p)} !px-2.5`}>{p.toUpperCase()}</button>)}
         </div>
         <button type="button" aria-pressed={follow === "pack"} onClick={() => { if (follow !== "pack") view.ensureZoom(3); setFollow((f) => (f === "pack" ? "off" : "pack")); }} className={chip(follow === "pack")}>{follow === "pack" ? "FOLLOWING PACK" : "AUTO-ZOOM PACK"}</button>
-        <span title={replay ? "Cars are placed from position data sampled once a second" : "Cars are placed from lap timing: order and gaps are exact, the spot within a lap is estimated"} className={`border px-3 py-1 font-mono text-[10px] uppercase tracking-[0.25em] ${replay ? "border-emerald-500/60 text-emerald-300" : "border-white/15 text-zinc-500"}`}>{replay ? "REAL POSITIONS" : "ESTIMATED POSITIONS"}</span>
+        <span title={replay ? "Cars are placed from position data sampled once a second" : "Cars are placed from lap timing: order and gaps are exact, the spot within a lap is estimated"} className={`border px-3 py-1 font-mono text-[10px] uppercase tracking-[0.25em] ${replay ? "border-emerald-500/60 text-emerald-300" : "border-white/15 text-zinc-500"}`}>{replay ? "REAL POSITIONS" : loadingReal ? "LOADING REAL POSITIONS" : "ESTIMATED POSITIONS"}</span>
         <span className={`ml-auto border px-3 py-1 font-mono text-[10px] uppercase tracking-[0.25em] ${flag === "G" ? "border-white/15 text-zinc-500" : flag === "R" ? "border-red-500 text-red-400" : "border-white/60 text-white"}`}>{flag === "G" ? "GREEN" : (FLAG[flag] ?? flag)}</span>
       </div>
 
       <label className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <span className="shrink-0 whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">LAP_{lap}_OF_{doc.laps} · {clock(t)}</span>
-        <input type="range" min={0} max={Math.floor(length)} value={Math.floor(t)} onChange={(e) => { setPlaying(false); setT(Number(e.target.value)); }} aria-label="Race time" className="h-2 min-w-full flex-1 cursor-pointer accent-red-600 sm:min-w-[6rem]" />
+        <input type="range" min={0} max={Math.floor(length)} value={Math.floor(t)} onChange={(e) => { onUse?.(); setPlaying(false); setT(Number(e.target.value)); }} aria-label="Race time" className="h-2 min-w-full flex-1 cursor-pointer accent-red-600 sm:min-w-[6rem]" />
       </label>
 
       <div className="grid gap-4 lg:h-[calc(100svh-15rem)] lg:min-h-[460px] lg:grid-cols-[minmax(0,1fr)_21rem]">
@@ -274,7 +274,7 @@ export function TrackReplay({ doc, drivers, outline, telemetry, replay, incident
           ))}
         </ol>
       </div>
-      {events && <EventFeed events={events} picked={picked} t={t} onJump={(time) => { setPlaying(false); setT(time); }} />}
+      {events && <EventFeed events={events} picked={picked} t={t} onJump={(time) => { onUse?.(); setPlaying(false); setT(time); }} />}
     </div>
   );
 }

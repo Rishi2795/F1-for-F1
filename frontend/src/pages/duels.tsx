@@ -3,10 +3,13 @@ import { Link } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { ErrorState, Skeleton } from "../components/ui/states";
+import { chip } from "../components/ui/chipstyle";
+import { ShareButton } from "../components/ui/sharebutton";
 import { PageHead } from "../components/ui/pagehead";
 import { SeasonChips } from "../components/ui/seasonchips";
 import { readableOnDark } from "../lib/color";
 import type { Duel, DuelsDoc } from "../types/api";
+import { resultSeasons, type SeasonList } from "../lib/seasons";
 
 /** "20 to 4" as a split bar, the side that is ahead in white and the other grey. */
 function Split({ label, a, b, aName, bName, color }: { label: string; a: number; b: number; aName: string; bName: string; color: string }) {
@@ -42,9 +45,10 @@ function verdict(d: Duel): string {
 
 export default function Duels() {
   useDocumentTitle("Teammate duels");
-  const seasons = useApi<{ seasons: number[] }>("/seasons").data?.seasons ?? [];
+  const seasons = resultSeasons(useApi<SeasonList>("/seasons").data);
   const [picked, setPicked] = useState<number | null>(null);
   const season = picked ?? (seasons.length ? Math.max(...seasons) : null);
+  const [open, setOpen] = useState<string | null>(null); // phones show one card in full at a time
   const duels = useApi<DuelsDoc>(season ? `/seasons/${season}/duels` : null);
 
   return (
@@ -63,6 +67,8 @@ export default function Duels() {
           {duels.data?.duels.map((d, i) => {
             const color = readableOnDark(`#${(d.team_color ?? "888888").replace("#", "")}`);
             const aName = d.a.code, bName = d.b.code;
+            const id = `${d.team}-${aName}-${bName}`;
+            const more = open === id ? "" : "hidden md:grid";
             return (
               <article key={`${d.team}-${d.a.code}-${d.b.code}`} className="f1-rise space-y-5 glass-cell p-6" style={{ "--d": `${Math.min(i, 8) * 50}ms`, boxShadow: `inset 3px 0 0 ${color}` } as React.CSSProperties}>
                 <header>
@@ -75,7 +81,8 @@ export default function Duels() {
                 </header>
                 <Split label="QUALIFYING" a={d.qualifying.a} b={d.qualifying.b} aName={aName} bName={bName} color={color} />
                 <Split label="RACE_RESULT" a={d.race.a} b={d.race.b} aName={aName} bName={bName} color={color} />
-                <dl className="grid grid-cols-2 gap-px border border-white/10 bg-white/10 text-sm">
+                <p className="text-sm text-zinc-300">{verdict(d)}</p>
+                <dl className={`grid grid-cols-2 gap-px border border-white/10 bg-white/10 text-sm ${more}`}>
                   <div className="glass-cell p-3">
                     <dt className="font-mono text-[10px] uppercase tracking-[0.25em] text-zinc-400">RACE_PACE</dt>
                     <dd className="mt-1 font-serif text-xl text-white">
@@ -89,10 +96,16 @@ export default function Duels() {
                     <dd className="text-xs text-zinc-500">{aName} – {bName}, sprints included</dd>
                   </div>
                 </dl>
-                <p className="text-sm text-zinc-300">{verdict(d)}</p>
                 {(d.only_a_finished > 0 || d.only_b_finished > 0) && (
-                  <p className="text-xs text-zinc-500">One driver finished while the other did not: {aName} {d.only_a_finished} times, {bName} {d.only_b_finished} times. Those races are left out of the race result score.</p>
+                  <p className={`text-xs text-zinc-500 ${open === id ? "" : "hidden md:block"}`}>One driver finished while the other did not: {aName} {d.only_a_finished} times, {bName} {d.only_b_finished} times. Those races are left out of the race result score.</p>
                 )}
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" aria-expanded={open === id} onClick={() => setOpen(open === id ? null : id)} className={`${chip(open === id)} md:hidden`}>{open === id ? "Less" : "Pace and points"}</button>
+                  <ShareButton
+                    label={`${d.a.name} against ${d.b.name}`}
+                    card={() => ({ kicker: `Teammate duel · ${d.team} ${season}`, title: `${d.a.name} v ${d.b.name}`, big: `${d.race.a} – ${d.race.b}`, color, file: `duel-${season}-${aName}-${bName}`.toLowerCase(), lines: ["Race results, head to head", `Qualifying: ${d.qualifying.a} – ${d.qualifying.b}`, verdict(d)] })}
+                  />
+                </div>
               </article>
             );
           })}
