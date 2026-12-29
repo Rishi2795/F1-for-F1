@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { champions } from "./champions";
 import { shortDate } from "./dates";
 import { placeLabels, spread } from "./labels";
-import { comingRace } from "./nextrace";
+import { comingRace, raceOfTheSeason } from "./nextrace";
 import { chanceAhead } from "./ratings";
 import { wrap } from "./sharecard";
 import type { DriverListEntry, RaceIndexEntry } from "../types/api";
@@ -19,9 +19,17 @@ describe("the next race", () => {
   });
 });
 
+describe("race of the season", () => {
+  it("is the highest score among races that have one", () => {
+    const scored = (round: number, excitement: number | null) => ({ round, excitement }) as RaceIndexEntry;
+    expect(raceOfTheSeason([scored(1, 5), scored(2, 9.3), scored(3, null)])?.round).toBe(2);
+    expect(raceOfTheSeason([scored(3, null)])).toBeNull();
+  });
+});
+
 describe("the reign", () => {
-  it("lists only champions still racing, most titles first", () => {
-    expect(champions([driver("AAA", 1), driver("BBB", 7), driver("CCC", 4, 2022), driver("DDD", 0)]).map((d) => d.code)).toEqual(["BBB", "AAA"]);
+  it("lists only drivers with two titles or more who are still racing, most titles first", () => {
+    expect(champions([driver("AAA", 2), driver("BBB", 7), driver("CCC", 4, 2022), driver("DDD", 1)]).map((d) => d.code)).toEqual(["BBB", "AAA"]);
   });
 });
 
