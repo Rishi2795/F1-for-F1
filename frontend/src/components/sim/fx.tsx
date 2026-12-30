@@ -41,7 +41,7 @@ export function RaceProgress({ done, total }: { done: number; total: number }) {
             <span key={i} className="h-4 w-4 rounded-full border border-red-900 transition-colors duration-150" style={{ backgroundColor: !away && i < lit ? "#ef4444" : "#1c0a0a", boxShadow: !away && i < lit ? "0 0 12px #ef4444" : "none" }} />
           ))}
         </div>
-        <p className="font-mono text-xs uppercase tracking-[0.3em] text-zinc-300">{away ? `Race ${Math.min(done, total)} of ${total}` : "Lights…"}</p>
+        <p className="font-mono text-xs uppercase tracking-[0.1em] text-zinc-300">{away ? `Race ${Math.min(done, total)} of ${total}` : "Lights…"}</p>
       </div>
       <div aria-hidden="true" className="relative mt-5 h-8">
         <div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-white/15" />

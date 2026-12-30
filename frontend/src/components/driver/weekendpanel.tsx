@@ -18,25 +18,25 @@ export function WeekendPanel({ code }: { code: string }) {
   const mate = duel && (mine === 0 ? duel.b.name : duel.a.name);
   return (
     <section aria-labelledby="weekend-h" className="glass p-6">
-      <h3 id="weekend-h" className="mb-5 flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.4em] text-zinc-400"><span aria-hidden="true" className="h-2 w-2 bg-red-600" />THIS_WEEKEND_AND_SEASON</h3>
+      <h3 id="weekend-h" className="mb-5 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400"><span aria-hidden="true" className="h-2 w-2 bg-red-600" />THIS WEEKEND AND SEASON</h3>
       <div className="grid gap-px border border-white/10 bg-white/10 sm:grid-cols-3">
         {f && race && (
           <div className="glass-cell p-4">
-            <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">{race.event_name.replace(" Grand Prix", "").toUpperCase()}_WIN</p>
+            <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">{race.event_name.replace(" Grand Prix", "").toUpperCase()} WIN</p>
             <p className="mt-2 font-serif text-3xl text-white">{pct(f.win)}</p>
             <p className="text-xs text-zinc-500">podium {pct(f.podium)} · points {pct(f.top10)}</p>
           </div>
         )}
         {t && title && (
           <div className="glass-cell p-4">
-            <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">{title.season}_TITLE</p>
+            <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">{title.season} TITLE</p>
             <p className="mt-2 font-serif text-3xl text-white">{t.champion >= 0.005 ? pct(t.champion) : "out"}</p>
             <p className="text-xs text-zinc-500">{t.points} points</p>
           </div>
         )}
         {duel && mate && (
           <div className="glass-cell p-4">
-            <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">VS_TEAMMATE</p>
+            <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">VS TEAMMATE</p>
             <p className="mt-2 font-serif text-3xl text-white">{pair(duel.qualifying)}</p>
             <p className="text-xs text-zinc-500">qualifying against {mate.split(" ").at(-1)} · race {pair(duel.race)}</p>
           </div>

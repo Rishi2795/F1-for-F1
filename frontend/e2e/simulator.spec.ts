@@ -50,7 +50,7 @@ test.describe("strategy simulator", () => {
     await page.getByRole("button", { name: "Play" }).click();
     await expect(page.getByText("Chequered flag")).toBeVisible({ timeout: 60_000 });
     await page.getByRole("button", { name: "Back to setup" }).click();
-    await expect(page.getByText("Your strategy")).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Your strategy/ })).toBeVisible();
   });
 
   test("the model card says what is measured and what is assumed", async ({ page }) => {
@@ -63,7 +63,7 @@ test.describe("strategy simulator", () => {
   test("works on a phone with no sideways scrolling", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/simulation");
-    await expect(page.getByText("Your strategy")).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Your strategy/ })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.getByRole("button", { name: "Race it live" }).click();
     await expect(page.getByRole("table", { name: "Running order" })).toBeVisible();

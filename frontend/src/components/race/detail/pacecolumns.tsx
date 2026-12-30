@@ -45,7 +45,7 @@ export function PaceColumns({ drivers }: { drivers: DriverRace[] }) {
       </div>
       <div aria-hidden="true" className="mt-2 grid gap-1 border-t border-white/10 pt-2 sm:gap-1.5" style={{ gridTemplateColumns: `repeat(${rows.length}, minmax(0, 1fr))` }}>
         {rows.map((d, i) => (
-          <span key={d.driver_code} className={`text-center font-mono text-[9px] transition-colors duration-200 sm:text-[11px] ${i === active ? "font-bold text-white" : "text-zinc-500"}`}>
+          <span key={d.driver_code} className={`text-center font-mono text-[11px] transition-colors duration-200 sm:text-[11px] ${i === active ? "font-bold text-white" : "text-zinc-500"}`}>
             {d.driver_code}
           </span>
         ))}

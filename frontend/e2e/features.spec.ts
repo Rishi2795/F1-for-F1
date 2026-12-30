@@ -171,8 +171,8 @@ test.describe("driver and car ratings", () => {
 
   test("profile says where the driver and the car rank, in words", async ({ page }) => {
     await page.goto("/driver/VER");
-    const panel = page.getByRole("region", { name: /driver_and_car_rating/i });
-    await expect(panel.getByText("AS_A_DRIVER", { exact: true })).toBeVisible();
+    const panel = page.getByRole("region", { name: /driver and car rating/i });
+    await expect(panel.getByText("AS A DRIVER", { exact: true })).toBeVisible();
     await expect(panel.getByText(/of \d+ rated drivers/)).toBeVisible();
     await expect(panel.getByText(/best of \d+ cars/)).toBeVisible();
     await expect(panel.getByText(/Driver rating leads|In step with the car|Car rating leads/)).toBeVisible();
@@ -192,7 +192,7 @@ test.describe("race detail", () => {
   test("a modern race shows highlights, classification, lap chart, pace and pit stops", async ({ page }) => {
     await page.goto("/race/2024/8");
     const detail = page.locator("main");
-    await expect(detail.getByText("FASTEST_LAP").first()).toBeVisible();
+    await expect(detail.getByText("FASTEST LAP").first()).toBeVisible();
     await expect(detail.getByRole("table", { name: "Race classification" })).toBeVisible();
     await expect(detail.getByRole("img", { name: /Lap chart: position after each of \d+ laps/ })).toBeVisible();
     const pace = detail.getByRole("group", { name: "Race pace by driver, quickest first" });
@@ -242,15 +242,15 @@ test.describe("forecast", () => {
     const race = page.getByRole("region", { name: /Chances for the .* Grand Prix/ });
     await expect(race.getByRole("row")).toHaveCount(11); // header + the top ten
     await expect(page.getByText(/is the favourite at \d+%/)).toBeVisible();
-    await page.getByRole("button", { name: /SHOW_ALL_/ }).first().click();
+    await page.getByRole("button", { name: /SHOW ALL / }).first().click();
     expect(await race.getByRole("row").count()).toBeGreaterThan(15);
     await page.getByRole("group", { name: "Choose a race" }).getByRole("button").nth(1).click();
-    await expect(page.getByText(/ABU_DHABI_GRAND_PRIX/)).toBeVisible();
+    await expect(page.getByText(/ABU DHABI GRAND PRIX/)).toBeVisible();
   });
 
   test("says plainly when a title is already decided, and switches to constructors", async ({ page }) => {
     await page.goto("/forecast");
-    await expect(page.getByText("TITLE_DECIDED").first()).toBeVisible();
+    await expect(page.getByText("TITLE DECIDED").first()).toBeVisible();
     await expect(page.getByText(/is the 2026 champion/)).toBeVisible();
     await page.getByRole("group", { name: "Which championship" }).getByRole("button", { name: "constructors" }).click();
     await expect(page.getByText(/constructors' champions/)).toBeVisible();
@@ -258,9 +258,9 @@ test.describe("forecast", () => {
 
   test("shows its misses and how accurate it has been", async ({ page }) => {
     await page.goto("/forecast#accuracy");
-    await expect(page.getByText(/MISSED_RANKED_\d/).first()).toBeVisible();
-    await expect(page.getByText("BEFORE_QUALIFYING")).toBeVisible();
-    await expect(page.getByText("WHAT_IT_CANNOT_DO")).toBeVisible();
+    await expect(page.getByText(/MISSED RANKED \d/).first()).toBeVisible();
+    await expect(page.getByText("BEFORE QUALIFYING", { exact: true })).toBeVisible();
+    await expect(page.getByText("WHAT IT CANNOT DO")).toBeVisible();
     await expect(page.getByText(/Random guess/).first()).toBeVisible();
   });
 });
@@ -280,9 +280,9 @@ test.describe("pit wall tools", () => {
     const list = page.getByRole("list", { name: /most exciting first/ });
     await expect(list.getByRole("listitem").first()).toBeVisible();
     expect(await list.getByRole("listitem").count()).toBeGreaterThan(10);
-    await expect(page.getByText(/WON_BY_/)).toHaveCount(0);
-    await page.getByRole("button", { name: "SHOW_WINNERS" }).click();
-    await expect(page.getByText(/WON_BY_/).first()).toBeVisible();
+    await expect(page.getByText(/WON BY /)).toHaveCount(0);
+    await page.getByRole("button", { name: "SHOW WINNERS" }).click();
+    await expect(page.getByText(/WON BY /).first()).toBeVisible();
     await page.getByRole("button", { name: "CALENDAR" }).click();
     await expect(page.getByRole("list", { name: /in calendar order/ })).toBeVisible();
     await page.getByRole("group", { name: "Season" }).getByRole("button", { name: "2024" }).click();
@@ -294,17 +294,17 @@ test.describe("pit wall tools", () => {
     await page.getByRole("group", { name: "Season" }).getByRole("button", { name: "2024" }).click();
     const norris = page.getByRole("article").filter({ hasText: "Lando Norris" });
     await expect(norris.getByRole("img", { name: /QUALIFYING: NOR 20, PIA 4/ })).toBeVisible();
-    await expect(norris.getByText("RACE_PACE")).toBeVisible();
+    await expect(norris.getByText("RACE PACE")).toBeVisible();
     await expect(norris.getByText(/had the edge|quicker over one lap/)).toBeVisible();
   });
 
   test("circuits: search, then a profile with what to expect", async ({ page }) => {
     await page.goto("/circuits");
-    await page.getByLabel("FIND_A_CIRCUIT").fill("monaco");
+    await page.getByLabel("FIND A CIRCUIT").fill("monaco");
     await page.getByRole("link", { name: /Monte Carlo/ }).click();
     await expect(page).toHaveURL(/\/circuit\/monte-carlo$/);
     await expect(page.getByRole("tab", { name: "Track", selected: true })).toBeVisible();
-    await expect(page.getByText("POLE_TO_WIN").first()).toBeVisible();
+    await expect(page.getByText("POLE TO WIN").first()).toBeVisible();
     await page.getByRole("tab", { name: "Records" }).click(); // past races live on the Records tab
     await expect(page).toHaveURL(/tab=records/);
     await expect(page.getByRole("region", { name: /Past races at Monte Carlo/ })).toBeVisible();
@@ -312,21 +312,21 @@ test.describe("pit wall tools", () => {
 
   test("a race links to its circuit and shows how eventful it was", async ({ page }) => {
     await page.goto("/race/2024/8");
-    await expect(page.getByText("WORTH_WATCHING")).toBeVisible();
-    await page.getByRole("link", { name: /TRACK_HISTORY/ }).click();
+    await expect(page.getByText("WORTH WATCHING")).toBeVisible();
+    await page.getByRole("link", { name: /TRACK HISTORY/ }).click();
     await expect(page).toHaveURL(/\/circuit\/monte-carlo$/);
   });
 
   test("qualifying ladder and sprint results are on the race page", async ({ page }) => {
     await page.goto("/race/2024/5"); // a sprint weekend
     await expect(page.getByRole("list", { name: "Qualifying order and gap to pole" })).toBeVisible();
-    await expect(page.getByText("SPRINT_RESULT // TOP_8")).toBeVisible();
+    await expect(page.getByText("SPRINT RESULT // TOP 8")).toBeVisible();
   });
 
   test("the tyre model prices alternative strategies for each driver", async ({ page }) => {
     await page.goto("/race/2024/10");
-    await expect(page.getByText("WHAT_THE_TYRES_DID")).toBeVisible();
-    await expect(page.getByText("FUEL_BURN")).toBeVisible();
+    await expect(page.getByText("WHAT THE TYRES DID")).toBeVisible();
+    await expect(page.getByText("FUEL BURN")).toBeVisible();
     const pick = page.getByRole("group", { name: "Choose a driver" }).first();
     await pick.getByRole("button").nth(2).click();
     await expect(page.getByText(/ran .*\./).first()).toBeVisible();
@@ -337,7 +337,7 @@ test.describe("pit wall tools", () => {
 test.describe("forecast tools", () => {
   test("title maths explains what a driver needs", async ({ page }) => {
     await page.goto("/forecast");
-    const tool = page.locator("div", { has: page.getByText("WHAT_DOES_THIS_DRIVER_NEED?") }).last();
+    const tool = page.locator("div", { has: page.getByText("WHAT DOES THIS DRIVER NEED?") }).last();
     await tool.getByRole("button", { name: "VER" }).click();
     await expect(tool.getByText(/out of title contention|points behind/)).toBeVisible();
     await tool.getByRole("button", { name: "ANT" }).click();
@@ -349,13 +349,13 @@ test.describe("forecast tools", () => {
     await page.goto("/play");
     const pick = page.getByRole("group", { name: "Pick three drivers in finishing order" });
     for (const code of ["VER", "ANT", "NOR"]) await pick.getByRole("button", { name: new RegExp(code) }).click();
-    await page.getByRole("button", { name: "LOCK_IN_PODIUM" }).click();
+    await page.getByRole("button", { name: "LOCK IN PODIUM" }).click();
     await expect(page.getByText(/Locked in for the/)).toBeVisible();
     await page.reload();
     await expect(page.getByText(/Locked in for the/)).toBeVisible();
-    await expect(page.getByText("AWAITING_RESULT")).toBeVisible();
-    await page.getByRole("button", { name: "CHANGE_MY_PICK" }).click();
-    await expect(page.getByRole("button", { name: "LOCK_IN_PODIUM" })).toBeDisabled();
+    await expect(page.getByText("AWAITING RESULT")).toBeVisible();
+    await page.getByRole("button", { name: "CHANGE MY PICK" }).click();
+    await expect(page.getByRole("button", { name: "LOCK IN PODIUM" })).toBeDisabled();
   });
 
   test("my driver: the choice survives a reload and shows chances", async ({ page }) => {
@@ -364,7 +364,7 @@ test.describe("forecast tools", () => {
     await expect(page.getByRole("region", { name: "Briefing for Max Verstappen" })).toBeVisible();
     await page.reload();
     const brief = page.getByRole("region", { name: "Briefing for Max Verstappen" });
-    await expect(brief.getByText("AS_A_DRIVER")).toBeVisible();
+    await expect(brief.getByText("AS A DRIVER", { exact: true })).toBeVisible();
     await expect(brief.getByText(/in qualifying and/)).toBeVisible();
   });
 });
@@ -398,19 +398,19 @@ test.describe("everywhere", () => {
     const champs = await page.locator('a[href^="/driver/"]').count();
     expect(champs).toBeGreaterThan(0);
     expect(champs).toBeLessThan(all);
-    await page.getByRole("button", { name: "ON_THE_GRID" }).click();
+    await page.getByRole("button", { name: "ON THE GRID" }).click();
     expect(await page.locator('a[href^="/driver/"]').count()).toBeLessThan(all);
   });
 
   test("the race list shows how watchable each race was", async ({ page }) => {
     await page.goto("/explore");
-    await expect(page.getByText(/WATCH \d\.\d/).first()).toBeVisible();
+    await expect(page.getByText(/Excitement \d\.\d/).first()).toBeVisible();
   });
 
   test("a driver on this season's grid sees their weekend and teammate numbers", async ({ page }) => {
     await page.goto("/driver/VER");
-    await expect(page.getByText("THIS_WEEKEND_AND_SEASON")).toBeVisible();
-    await expect(page.getByText("VS_TEAMMATE")).toBeVisible();
+    await expect(page.getByText("THIS WEEKEND AND SEASON")).toBeVisible();
+    await expect(page.getByText("VS TEAMMATE")).toBeVisible();
   });
 });
 
@@ -427,7 +427,7 @@ test.describe("new pages on a phone", () => {
 test.describe("race lab and team pace", () => {
   test("the race lab replays the order, charts the gaps and compares two drivers", async ({ page }) => {
     await page.goto("/race/2024/8");
-    await page.getByRole("link", { name: /OPEN_RACE_LAB/ }).click();
+    await page.getByRole("link", { name: /OPEN RACE LAB/ }).click();
     await expect(page).toHaveURL(/\/race\/2024\/8\/lab$/);
     await expect(page.getByRole("img", { name: /Track map replay at lap \d+/ })).toBeVisible();
     const order = page.getByRole("list", { name: /Running order at lap \d+/ });
@@ -439,8 +439,8 @@ test.describe("race lab and team pace", () => {
     await expect(page.getByRole("img", { name: /Median lap time of the field/ })).toBeVisible();
     await page.getByRole("group", { name: "Pick two drivers" }).getByRole("button", { name: "VER" }).click();
     await expect(page.getByText(/comparable laps/)).toBeVisible();
-    await expect(page.getByText("NEUTRALISED_LAPS")).toBeVisible();
-    await expect(page.getByText("UNDERCUT_TRACKER")).toBeVisible();
+    await expect(page.getByText("NEUTRALISED LAPS")).toBeVisible();
+    await expect(page.getByText("UNDERCUT TRACKER")).toBeVisible();
   });
 
   test("the replay can be played and paused", async ({ page }) => {
@@ -448,7 +448,7 @@ test.describe("race lab and team pace", () => {
     await page.getByRole("group", { name: "Replay speed" }).getByRole("button", { name: "30×" }).click(); // the default is a calm 2×
     await page.getByRole("button", { name: "PLAY" }).click();
     await expect(page.getByRole("button", { name: "PAUSE" })).toBeVisible();
-    await expect(page.getByText(/LAP_([2-9]|\d\d)_OF_78/)).toBeVisible();
+    await expect(page.getByText(/LAP ([2-9]|\d\d) OF 78/)).toBeVisible();
     await page.getByRole("button", { name: "PAUSE" }).click();
     await expect(page.getByRole("button", { name: "PLAY" })).toBeVisible();
   });
@@ -474,10 +474,10 @@ test.describe("map replay and analysis", () => {
     await page.goto("/race/2024/8/lab");
     await page.getByRole("group", { name: "Choose a driver to analyse" }).getByRole("button", { name: "VER" }).click();
     await expect(page.getByText(/Max Verstappen started P\d+ and finished P\d+/)).toBeVisible();
-    await expect(page.getByText("WHAT_TO_LOOK_AT")).toBeVisible();
+    await expect(page.getByText("WHAT TO LOOK AT")).toBeVisible();
     const slider = page.getByLabel("Race time");
     const before = await slider.inputValue();
-    await page.getByRole("button", { name: /WATCH_ON_MAP/ }).first().click();
+    await page.getByRole("button", { name: /WATCH ON MAP/ }).first().click();
     await expect.poll(async () => await slider.inputValue()).not.toBe(before);
   });
 
@@ -517,7 +517,7 @@ test.describe("insights", () => {
         json: {
           version: "test", as_of_season: 2026, as_of_round: 21,
           races: [{
-            season: 2026, round: 22, event_name: "Qatar Grand Prix", date: "2026-11-29", mode: "pre_qualifying", practice: true, previous_stage: "form",
+            season: 2026, round: 22, event_name: "Qatar Grand Prix", date: "2026-11-29", mode: "pre_qualifying", practice: true, previous_stage: "form", rain: { chance: 0.45, mm: 1.2, updated: "2026-11-27T06:30+00:00" },
             drivers: [driver("NOR", "Lando Norris", 0.3, 0.2, 0.7), driver("VER", "Max Verstappen", 0.2, 0.28, 0.4)],
           }],
         },
@@ -527,6 +527,7 @@ test.describe("insights", () => {
     const why = page.getByRole("region", { name: "Why Lando Norris is at 30%" });
     await expect(why.getByText("×2.0")).toBeVisible();
     await expect(why.getByText("NOR was at 20% before practice and is now at 30%.")).toBeVisible();
+    await expect(page.getByText("Rain could decide this one: 45% chance of needing wet tyres.")).toBeVisible();
     await why.getByRole("button", { name: "VER" }).click();
     await expect(page.getByRole("region", { name: "Why Max Verstappen is at 20%" })).toBeVisible();
   });

@@ -5,6 +5,7 @@ import { HEAD, ROW, TD, TH } from "../ui/tablestyle";
 import { pct, why } from "../../lib/forecast";
 import { ProbBar } from "./probbar";
 import { Explain } from "./explain";
+import { Rain } from "./rain";
 import { ShareButton } from "../ui/sharebutton";
 import type { NextForecasts } from "../../types/api";
 
@@ -39,9 +40,9 @@ export function RacePanel({ data }: { data: NextForecasts }) {
 
       <div className="grid gap-4 xl:grid-cols-[22rem_1fr] xl:items-start">
       <div className="glass p-5 md:p-6 xl:sticky xl:top-6">
-        <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">
-          {race.event_name.toUpperCase().replace(/\s+/g, "_")} // {longDate(race.date).toUpperCase().replace(/\s+/g, "_")}
-          {post && <span className="ml-3 border border-red-500/60 px-2 py-0.5 text-red-400">GRID_SET</span>}
+        <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">
+          {race.event_name.toUpperCase().replace(/\s+/g, " ")} // {longDate(race.date).toUpperCase().replace(/\s+/g, " ")}
+          {post && <span className="ml-3 border border-red-500/60 px-2 py-0.5 text-red-400">GRID SET</span>}
         </p>
         <p className="mt-3 font-serif text-2xl italic leading-snug text-white md:text-3xl">
           “{first.name} is the favourite at {pct(first.win)}.”
@@ -54,6 +55,7 @@ export function RacePanel({ data }: { data: NextForecasts }) {
           )}
           {post ? "Qualifying is done, so the grid is in the model: this is sharper than the forecast before qualifying." : race.practice ? "Practice pace is in the model; it sharpens again once the grid is set." : "This is the forecast before practice and qualifying; it sharpens as the weekend goes on."} No driver is above {pct(first.win)}: even the favourite usually does not win.
         </p>
+        <Rain rain={race.rain} className="mt-4" />
         <div className="mt-5">
           <ShareButton
             label={`the ${race.event_name} forecast`}
@@ -70,8 +72,8 @@ export function RacePanel({ data }: { data: NextForecasts }) {
             {post && <th scope="col" className={`${TH} hidden text-right sm:table-cell`}>GRID</th>}
             <th scope="col" className={`${TH} w-[30%]`}>WIN</th>
             <th scope="col" className={`${TH} hidden text-right sm:table-cell`}>PODIUM</th>
-            {ranged && <th scope="col" className={`${TH} hidden text-right sm:table-cell`}>LIKELY_FINISH</th>}
-            <th scope="col" className={`${TH} hidden text-right md:table-cell`}>POINTS_FINISH</th>
+            {ranged && <th scope="col" className={`${TH} hidden text-right sm:table-cell`}>LIKELY FINISH</th>}
+            <th scope="col" className={`${TH} hidden text-right md:table-cell`}>POINTS FINISH</th>
             <th scope="col" className={`${TH} hidden text-right md:table-cell`}>RETIRES</th>
             <th scope="col" className="hidden px-4 py-4 lg:table-cell">WHY</th>
           </tr>
@@ -96,11 +98,11 @@ export function RacePanel({ data }: { data: NextForecasts }) {
       <Explain key={race.round} race={race} />
       {race.drivers.length > 10 && (
         <button type="button" aria-pressed={all} onClick={() => setAll((v) => !v)} className={chip(all)}>
-          {all ? "SHOW_TOP_10" : `SHOW_ALL_${race.drivers.length}`}
+          {all ? "SHOW TOP 10" : `SHOW ALL ${race.drivers.length}`}
         </button>
       )}
       <p className="text-xs text-zinc-500">
-        WIN is the chance of finishing first. PODIUM is a top-three finish. POINTS_FINISH is a top-ten finish. RETIRES is the chance of not finishing.{ranged && " LIKELY_FINISH covers eight finishes in ten: a wide range means an open race."}
+        WIN is the chance of finishing first. PODIUM is a top-three finish. POINTS FINISH is a top-ten finish. RETIRES is the chance of not finishing.{ranged && " LIKELY FINISH covers eight finishes in ten: a wide range means an open race."}
       </p>
     </div>
   );

@@ -37,16 +37,17 @@ export function TitlePanel({ data }: { data: TitleForecast }) {
       <div className="glass p-5 md:p-6 xl:sticky xl:top-6">
         {decided ? (
           <>
-            <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-red-500">TITLE_DECIDED</p>
+            <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-red-500">TITLE DECIDED</p>
             <p className="mt-3 font-serif text-2xl italic leading-snug text-white md:text-3xl">“{leaderName} {tab === "drivers" ? "is" : "are"} the {data.season} {tab === "drivers" ? "champion" : "constructors' champions"}.”</p>
             <p className="mt-3 max-w-2xl text-zinc-300">
-              They lead by {lead} points with {left} {left === 1 ? "race" : "races"} left. Even if a rival won every Grand Prix and every sprint left, they could not catch up.
-              Nothing below is in doubt except the places behind them.
+              {left === 0
+                ? `Every race has been run. The winning margin was ${lead} points.`
+                : `They lead by ${lead} points with ${left} ${left === 1 ? "race" : "races"} left. Even if a rival won every Grand Prix and every sprint left, they could not catch up. Nothing below is in doubt except the places behind them.`}
             </p>
           </>
         ) : (
           <>
-            <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">{left}_{left === 1 ? "RACE" : "RACES"}_LEFT</p>
+            <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">{left} {left === 1 ? "RACE" : "RACES"} LEFT</p>
             <p className="mt-3 font-serif text-2xl italic leading-snug text-white md:text-3xl">
               “{favourite.name} is the most likely champion at {pct(favourite.champion)}.”
             </p>
@@ -63,8 +64,8 @@ export function TitlePanel({ data }: { data: TitleForecast }) {
             <th scope="col" className="px-4 py-3">RANK</th>
             <th scope="col" className={TH}>{tab === "drivers" ? "DRIVER" : "TEAM"}</th>
             <th scope="col" className={`${TH} text-right`}>POINTS</th>
-            <th scope="col" className={`${TH} w-[30%]`}>TITLE_CHANCE</th>
-            <th scope="col" className="hidden px-4 py-4 text-right sm:table-cell">EXPECTED_FINAL</th>
+            <th scope="col" className={`${TH} w-[30%]`}>TITLE CHANCE</th>
+            <th scope="col" className="hidden px-4 py-4 text-right sm:table-cell">EXPECTED FINAL</th>
           </tr>
         </thead>
         <tbody>
@@ -81,7 +82,7 @@ export function TitlePanel({ data }: { data: TitleForecast }) {
       </DataTable>
       </div>
       {rows.length > 6 && (
-        <button type="button" aria-pressed={all} onClick={() => setAll((v) => !v)} className={chip(all)}>{all ? "SHOW_TOP_6" : `SHOW_ALL_${rows.length}`}</button>
+        <button type="button" aria-pressed={all} onClick={() => setAll((v) => !v)} className={chip(all)}>{all ? "SHOW TOP 6" : `SHOW ALL ${rows.length}`}</button>
       )}
       {tab === "drivers" && <WhatDoesHeNeed data={data} />}
       <p className="text-xs text-zinc-500">
@@ -102,7 +103,7 @@ function WhatDoesHeNeed({ data }: { data: TitleForecast }) {
   const last = me.name.split(" ").at(-1);
   return (
     <div className="glass p-6">
-      <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">WHAT_DOES_THIS_DRIVER_NEED?</p>
+      <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">WHAT DOES THIS DRIVER NEED?</p>
       <div role="group" aria-label="Choose a driver" className="mt-4 flex flex-wrap gap-2">
         {byPoints.slice(0, 8).map((d) => <button key={d.code} type="button" aria-pressed={d.code === me.code} onClick={() => setPick(d.code)} className={chip(d.code === me.code)}>{d.code}</button>)}
       </div>

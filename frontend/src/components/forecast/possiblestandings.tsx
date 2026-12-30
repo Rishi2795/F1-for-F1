@@ -27,7 +27,7 @@ export function PossibleStandings({ data }: { data: TitleForecast }) {
         <table className="w-full min-w-[34rem] border-collapse text-left">
           <caption className="sr-only">Possible final drivers' standings</caption>
           <thead>
-            <tr className="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-400">
+            <tr className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">
               <th scope="col" className="py-2 pr-3 font-normal">Likely</th>
               <th scope="col" className="py-2 pr-3 font-normal">Driver</th>
               <th scope="col" className="py-2 pr-3 font-normal">Chance by place (1st to {ordinal(shown)})</th>

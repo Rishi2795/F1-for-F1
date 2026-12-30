@@ -17,7 +17,7 @@ export function EventsPanel({
   return (
     <section aria-labelledby="sim-events" className="glass space-y-5 p-5 md:p-7">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 id="sim-events" className="font-mono text-[11px] uppercase tracking-[0.35em] text-red-400">4 · Race control</h2>
+        <h2 id="sim-events" className="font-mono text-[11px] uppercase tracking-[0.1em] text-red-400">4 · Race control</h2>
         <div role="group" aria-label="Safety cars and red flags" className="flex gap-2">
           <button type="button" aria-pressed={mode === "random"} onClick={() => onMode("random")} className={chip(mode === "random")}>Random, from history</button>
           <button type="button" aria-pressed={mode === "mine"} onClick={() => onMode("mine")} className={chip(mode === "mine")}>My events</button>
@@ -37,16 +37,16 @@ export function EventsPanel({
             <ul aria-label="Scheduled events" className="space-y-2">
               {events.map((e) => (
                 <li key={e.id} className="grid grid-cols-[1fr_auto_auto_auto] items-end gap-3 border border-white/10 bg-black/30 p-3 sm:grid-cols-[10rem_7rem_7rem_auto]">
-                  <label className="block"><span className="mb-1 block font-mono text-[9px] uppercase tracking-[0.25em] text-zinc-400">Event</span>
+                  <label className="block"><span className="mb-1 block font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">Event</span>
                     <select className={control} value={e.kind} onChange={(ev) => patch(e.id, { kind: ev.target.value as UserEvent["kind"] })}>
                       {(Object.keys(KIND_LABEL) as UserEvent["kind"][]).map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}
                     </select>
                   </label>
-                  <label className="block"><span className="mb-1 block font-mono text-[9px] uppercase tracking-[0.25em] text-zinc-400">{e.kind === "red" ? "After lap" : "From lap"}</span>
+                  <label className="block"><span className="mb-1 block font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">{e.kind === "red" ? "After lap" : "From lap"}</span>
                     <input type="number" min={2} max={circuit.laps - 2} className={`${control} font-mono`} value={e.lap} onChange={(ev) => patch(e.id, { lap: Math.max(2, Math.min(circuit.laps - 2, Number(ev.target.value) || 2)) })} />
                   </label>
                   {e.kind !== "red" ? (
-                    <label className="block"><span className="mb-1 block font-mono text-[9px] uppercase tracking-[0.25em] text-zinc-400">Laps</span>
+                    <label className="block"><span className="mb-1 block font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">Laps</span>
                       <input type="number" min={1} max={12} className={`${control} font-mono`} value={e.laps} onChange={(ev) => patch(e.id, { laps: Math.max(1, Math.min(12, Number(ev.target.value) || 1)) })} />
                     </label>
                   ) : <span aria-hidden="true" />}
@@ -73,7 +73,7 @@ export function RulesPanel({
 }: { rules: PlayerRules; alloc: Allocation; onRules: (r: PlayerRules) => void; onAlloc: (a: Allocation) => void }) {
   return (
     <details className="border border-white/10 bg-black/20 p-4">
-      <summary className="cursor-pointer font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-600">Team rules and tyre sets</summary>
+      <summary className="cursor-pointer font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-600">Team rules and tyre sets</summary>
       <div className="mt-5 grid gap-6 md:grid-cols-2">
         <div className="space-y-4">
           <label className="flex items-start gap-3 text-sm text-zinc-200">
@@ -88,7 +88,7 @@ export function RulesPanel({
           {rules.rainReact && <Slider label="Wait after the rain arrives" value={rules.rainDelay} min={0} max={4} step={1} onChange={(v) => onRules({ ...rules, rainDelay: v })} format={(v) => (v === 0 ? "box at once" : `${v} ${v === 1 ? "lap" : "laps"}`)} />}
         </div>
         <fieldset>
-          <legend className="mb-2 font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">Sets of tyres for the weekend</legend>
+          <legend className="mb-2 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">Sets of tyres for the weekend</legend>
           <div className="grid grid-cols-3 gap-3">
             {(["SOFT", "MEDIUM", "HARD"] as const).map((c) => (
               <label key={c} className="block"><span className="mb-1 block text-xs text-zinc-300">{c[0] + c.slice(1).toLowerCase()}</span>

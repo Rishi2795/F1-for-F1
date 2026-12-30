@@ -41,8 +41,8 @@ with it. Updating data = run the pipeline, commit, merge.
 Set `VITE_API_URL` to your API URL, e.g. `https://f1-for-f1.onrender.com` (with or without `/api`;
 the API answers both), then redeploy. `frontend/vercel.json` adds security headers and an
 **enforced** content security policy. It names the API's address: change `connect-src` there if the API moves. The browser
-tests run under the same policy, so a page that breaks it fails before it is deployed. (Formula 1's portraits are not in
-the policy; to use `VITE_DRIVER_HEADSHOTS=on`, add their two hosts to `img-src`.)
+tests run under the same policy, so a page that breaks it fails before it is deployed. Photographs may only come from the hosts
+listed in `img-src`: add a host there when you add a picture from a new site.
 
 **Order matters:** deploy and verify the API *first*, then the frontend. The new frontend needs the
 new API's data format; the old API makes race pages show "This page hit an error".

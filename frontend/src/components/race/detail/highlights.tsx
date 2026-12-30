@@ -20,7 +20,7 @@ export function Highlights({ race }: { race: RaceDoc }) {
     <dl className="grid grid-cols-1 gap-px overflow-hidden rounded-sm border border-white/10 bg-white/10 sm:grid-cols-3">
       {shown.map((t) => (
         <div key={t.label} className="bg-[#0a0a0b] px-5 py-4">
-          <dt className="font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">{tag(t.label)}</dt>
+          <dt className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">{tag(t.label)}</dt>
           <dd className="mt-2 font-serif text-3xl text-white">{t.value}</dd>
           <dd className="text-xs text-zinc-400">{t.sub}</dd>
         </div>

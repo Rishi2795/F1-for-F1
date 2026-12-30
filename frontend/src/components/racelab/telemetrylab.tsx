@@ -118,14 +118,14 @@ export function TelemetryLab({ doc, drivers, outline }: Props) {
         <div role="group" aria-label="Channel" className="flex gap-1">
           {CHANNELS.map((c) => <button key={c.id} type="button" aria-pressed={channel === c.id} onClick={() => setChannel(c.id)} className={`${chip(channel === c.id)} !px-2.5`}>{c.label}</button>)}
         </div>
-        <label className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.25em] text-zinc-400">
+        <label className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">
           Compare with
           <select value={rival} onChange={(e) => setRival(e.target.value)} className="rounded-sm border border-white/15 bg-zinc-950 px-2 py-1.5 text-xs text-zinc-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-600">
             <option value="">No one</option>
             {ranked.filter((x) => x.code !== d.code).map((x) => <option key={x.code} value={x.code}>{x.code}</option>)}
           </select>
         </label>
-        <span className="ml-auto font-mono text-[10px] uppercase tracking-[0.25em] text-zinc-500">{d.code} fastest lap · lap {d.lap} · {lapClock(d.time_s * 1000)}</span>
+        <span className="ml-auto font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-500">{d.code} fastest lap · lap {d.lap} · {lapClock(d.time_s * 1000)}</span>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
@@ -155,7 +155,7 @@ export function TelemetryLab({ doc, drivers, outline }: Props) {
             <ZoomControls zoom={view.zoom} onIn={view.zoomIn} onOut={view.zoomOut} onReset={() => { setFollow(false); view.reset(); }} />
             <div className="absolute bottom-3 left-3 flex flex-wrap items-center gap-1.5">
               {sectors && [0, 1, 2].map((s) => (
-                <button key={s} type="button" onClick={() => goToSector(s)} className="border px-2.5 py-1 font-mono text-[10px] font-bold tracking-widest backdrop-blur focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-600" style={{ borderColor: `${SECTOR_COLOURS[s]}${sector === s ? "ff" : "55"}`, color: SECTOR_COLOURS[s], backgroundColor: sector === s ? `${SECTOR_COLOURS[s]}26` : "#00000099" }}><span aria-hidden="true">S{s + 1}</span><span className="sr-only">Zoom to sector {s + 1}</span></button>
+                <button key={s} type="button" onClick={() => goToSector(s)} className="border px-2.5 py-1 font-mono text-[11px] font-bold tracking-widest backdrop-blur focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-600" style={{ borderColor: `${SECTOR_COLOURS[s]}${sector === s ? "ff" : "55"}`, color: SECTOR_COLOURS[s], backgroundColor: sector === s ? `${SECTOR_COLOURS[s]}26` : "#00000099" }}><span aria-hidden="true">S{s + 1}</span><span className="sr-only">Zoom to sector {s + 1}</span></button>
               ))}
               <button type="button" aria-pressed={follow} onClick={() => { if (!follow) view.ensureZoom(3.5); setFollow((f) => !f); }} className={`${chip(follow)} !px-2.5 !py-1`}>FOLLOW CAR</button>
             </div>
@@ -163,7 +163,7 @@ export function TelemetryLab({ doc, drivers, outline }: Props) {
           <p className="px-1 text-[11px] leading-snug text-zinc-500">Readings are from each driver’s fastest lap of the race, not a live feed. Scroll, pinch or use + / − to zoom; drag to move; point at the track or the trace to read the car at that spot.</p>
 
           <div className="glass p-3">
-            <div className="mb-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.25em] text-zinc-400">
+            <div className="mb-2 flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">
               <span>{d.code} {cur.name} trace{other ? ` vs ${other.code}` : ""}</span>
               <span className="flex items-center gap-3 normal-case tracking-normal text-zinc-500">{rivalValues && <><i aria-hidden="true" className="inline-block h-0.5 w-4" style={{ backgroundColor: colour(d.code) }} />{d.code}<i aria-hidden="true" className="inline-block h-0.5 w-4" style={{ backgroundColor: colour(other!.code) }} />{other!.code}</>}</span>
             </div>
@@ -204,7 +204,7 @@ export function TelemetryLab({ doc, drivers, outline }: Props) {
 
           <div className="glass space-y-4 p-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">Telemetry · {d.code}</h3>
+              <h3 className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">Telemetry · {d.code}</h3>
               <div className="flex gap-1">
                 <button type="button" aria-pressed={playing} onClick={() => setPlaying((p) => !p)} className={`${chip(playing)} !px-2.5 !py-1`}>{playing ? "PAUSE" : "RUN LAP"}</button>
                 {RATES.map((r) => <button key={r} type="button" aria-pressed={rate === r} onClick={() => setRate(r)} className={`${chip(rate === r)} !px-2 !py-1`}><span aria-hidden="true">{r}×</span><span className="sr-only">{r} times speed</span></button>)}
@@ -213,18 +213,18 @@ export function TelemetryLab({ doc, drivers, outline }: Props) {
             <div className="grid grid-cols-[1fr_auto] items-center gap-4">
               <Gauge speed={now.speed} />
               <dl className="space-y-3 text-right font-mono">
-                <div><dt className="text-[9px] uppercase tracking-[0.25em] text-zinc-500">Lap timer</dt><dd className="text-2xl font-bold text-white tabular-nums">{lapClock(now.ms)}</dd></div>
+                <div><dt className="text-[11px] uppercase tracking-[0.1em] text-zinc-500">Lap timer</dt><dd className="text-2xl font-bold text-white tabular-nums">{lapClock(now.ms)}</dd></div>
                 {[0, 1, 2].map((s) => (
-                  <div key={s}><dt className="text-[9px] uppercase tracking-[0.25em]" style={{ color: SECTOR_COLOURS[s] }}>Sector {s + 1}</dt><dd className="text-sm tabular-nums text-zinc-200">{splits[s] !== null && (s < sector || (s === 2 && frac >= 0.999)) ? splits[s]!.toFixed(3) : "– –"}</dd></div>
+                  <div key={s}><dt className="text-[11px] uppercase tracking-[0.1em]" style={{ color: SECTOR_COLOURS[s] }}>Sector {s + 1}</dt><dd className="text-sm tabular-nums text-zinc-200">{splits[s] !== null && (s < sector || (s === 2 && frac >= 0.999)) ? splits[s]!.toFixed(3) : "– –"}</dd></div>
                 ))}
               </dl>
             </div>
             <div className="grid grid-cols-3 gap-2 text-center font-mono">
-              <div className="border border-white/10 py-2"><div className="text-[9px] uppercase tracking-[0.25em] text-zinc-500">Gear</div><div className="text-2xl font-bold text-white">{now.gear || "N"}</div></div>
-              <div className="border border-white/10 py-2"><div className="text-[9px] uppercase tracking-[0.25em] text-zinc-500">RPM</div><div className="text-2xl font-bold tabular-nums text-white">{Math.round(now.rpm / 100) * 100}</div></div>
-              <div className={`border py-2 ${now.drs ? "border-emerald-400 text-emerald-300" : "border-white/10 text-zinc-500"}`}><div className="text-[9px] uppercase tracking-[0.25em]">DRS</div><div className="text-2xl font-bold">{now.drs ? "OPEN" : "—"}</div></div>
+              <div className="border border-white/10 py-2"><div className="text-[11px] uppercase tracking-[0.1em] text-zinc-500">Gear</div><div className="text-2xl font-bold text-white">{now.gear || "N"}</div></div>
+              <div className="border border-white/10 py-2"><div className="text-[11px] uppercase tracking-[0.1em] text-zinc-500">RPM</div><div className="text-2xl font-bold tabular-nums text-white">{Math.round(now.rpm / 100) * 100}</div></div>
+              <div className={`border py-2 ${now.drs ? "border-emerald-400 text-emerald-300" : "border-white/10 text-zinc-500"}`}><div className="text-[11px] uppercase tracking-[0.1em]">DRS</div><div className="text-2xl font-bold">{now.drs ? "OPEN" : "—"}</div></div>
             </div>
-            <div className="space-y-2 font-mono text-[10px] uppercase tracking-[0.25em] text-zinc-400">
+            <div className="space-y-2 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">
               <Bar label="Throttle" value={now.throttle} colour="#22c55e" />
               <Bar label="Brake" value={now.brake ? 100 : 0} colour="#ef4444" />
             </div>

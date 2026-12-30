@@ -83,20 +83,12 @@ export function MenuSheet({ onClose, onSearch }: { onClose: () => void; onSearch
           <h2 className="text-3xl font-black uppercase italic tracking-tighter text-white">Menu</h2>
           <div className="flex items-center gap-2">
             <button type="button" onClick={() => { onClose(); onSearch(); }} className="rounded-sm border border-white/20 px-3 py-2 text-sm font-semibold text-zinc-200 hover:border-white hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-600">
-              Search <span className="ml-1 hidden font-mono text-[10px] text-zinc-400 sm:inline">⌘K</span>
+              Search <span className="ml-1 hidden font-mono text-[11px] text-zinc-400 sm:inline">⌘K</span>
             </button>
             <button ref={first} type="button" onClick={onClose} aria-label="Close menu" className="grid h-10 w-10 place-items-center rounded-sm border border-white/20 text-zinc-200 hover:border-white hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-600">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg>
             </button>
           </div>
-        </div>
-
-        <div className="mb-6 flex items-center justify-between gap-4 rounded-sm border border-white/10 bg-white/[0.03] px-4 py-3">
-          <span>
-            <span className="block text-sm font-bold text-white">Typeface</span>
-            <span className="block text-xs text-zinc-400">Dot-matrix headlines or the classic look. Kept on this device.</span>
-          </span>
-          <ThemeToggle />
         </div>
 
         {/* The whole site as a numbered index: big type, a nudge and an arrow on hover, a red edge where you are. */}
@@ -105,7 +97,7 @@ export function MenuSheet({ onClose, onSearch }: { onClose: () => void; onSearch
             const before = GROUPS.slice(0, gi).reduce((n, x) => n + x.entries.length, 0);
             return (
               <section key={g.name} aria-label={g.name} className="mb-8 break-inside-avoid">
-                <h3 className="mb-1 flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.35em] text-red-500">
+                <h3 className="mb-1 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.1em] text-red-500">
                   {g.name}
                   <span aria-hidden="true" className="h-px flex-1 bg-gradient-to-r from-red-600/60 to-transparent" />
                 </h3>
@@ -122,7 +114,7 @@ export function MenuSheet({ onClose, onSearch }: { onClose: () => void; onSearch
                           className="group relative flex items-baseline gap-4 border-b border-white/10 py-3.5 pl-3 pr-2 transition-colors hover:bg-white/[0.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-600"
                         >
                           {active && <span aria-hidden="true" className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-red-500" />}
-                          <span aria-hidden="true" className={`w-6 shrink-0 font-mono text-[10px] tabular-nums transition-colors ${active ? "text-red-500" : "text-zinc-600 group-hover:text-red-500"}`}>{n}</span>
+                          <span aria-hidden="true" className={`w-6 shrink-0 font-mono text-[11px] tabular-nums transition-colors ${active ? "text-red-500" : "text-zinc-600 group-hover:text-red-500"}`}>{n}</span>
                           <span className="min-w-0 flex-1">
                             <span className={`block text-[1.65rem] font-black uppercase italic leading-none tracking-tighter transition-transform duration-300 group-hover:translate-x-1.5 sm:text-3xl ${active ? "text-red-500" : "text-white"}`}>{e.title}</span>
                             <span className="mt-1.5 block text-[13px] leading-snug text-zinc-500 transition-colors group-hover:text-zinc-300">{e.note}</span>
@@ -136,6 +128,14 @@ export function MenuSheet({ onClose, onSearch }: { onClose: () => void; onSearch
               </section>
             );
           })}
+        </div>
+
+        <div className="mb-6 flex items-center justify-between gap-4 rounded-sm border border-white/10 bg-white/[0.03] px-4 py-3">
+          <span>
+            <span className="block text-sm font-bold text-white">Typeface</span>
+            <span className="block text-xs text-zinc-400">Dot-matrix headlines or the classic look. Kept on this device.</span>
+          </span>
+          <ThemeToggle />
         </div>
       </div>
     </div>

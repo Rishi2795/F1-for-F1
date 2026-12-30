@@ -43,7 +43,7 @@ export function Explain({ race }: { race: RaceForecast }) {
       </ul>
       <p className="text-xs text-zinc-500">
         Each line compares {d.code} with the average driver in this race: × raises the chance of finishing ahead, ÷ lowers it.
-        {d.practice_gap !== null && d.practice_gap !== undefined && ` Best practice lap: ${d.practice_gap === 0 ? "the quickest of all" : `${d.practice_gap.toFixed(2)}% off the quickest`}.`}
+        {d.practice_gap !== null && d.practice_gap !== undefined && ` One-lap pace this weekend: ${d.practice_gap === 0 ? "the quickest of all" : `${d.practice_gap.toFixed(2)}% off the quickest`}.`}
         {" "}Retirement risk, {pct(d.dnf)}, is counted separately.
       </p>
       {change !== null && (
@@ -53,7 +53,7 @@ export function Explain({ race }: { race: RaceForecast }) {
       )}
       {moved.length > 0 && (
         <div className="border-t border-white/10 pt-3">
-          <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">Biggest moves since the forecast {stageName(race.previous_stage)}</p>
+          <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">Biggest moves since the forecast {stageName(race.previous_stage)}</p>
           <ul className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-sm text-zinc-300">
             {moved.map((x) => (
               <li key={x.code}>

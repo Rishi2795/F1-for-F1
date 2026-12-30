@@ -9,6 +9,7 @@ const SOURCES = [
   { name: "Jolpica-F1", href: "https://github.com/jolpica/jolpica-f1", what: "results, standings, pit stops" },
   { name: "TracingInsights", href: "https://github.com/TracingInsights", what: "lap times, tyres, weather" },
   { name: "OpenF1", href: "https://openf1.org", what: "tyre cross-checks" },
+  { name: "Open-Meteo", href: "https://open-meteo.com", what: "rain forecasts (CC BY 4.0)" },
 ];
 
 // Internal links, grouped like the menu so the footer and the menu agree on where things live.
@@ -60,7 +61,7 @@ const link =
 // On phones the link lists become compact chips so the whole footer fits one screen; on laptops they are plain lists.
 const chip = "max-lg:rounded-full max-lg:border max-lg:border-white/10 max-lg:bg-white/[0.04] max-lg:px-3 max-lg:py-1.5 max-lg:text-xs";
 const list = "mt-3 flex flex-wrap gap-2 lg:mt-4 lg:block lg:space-y-2.5";
-const heading = "text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-500";
+const heading = "text-[11px] font-bold uppercase tracking-[0.1em] text-zinc-500";
 
 /** One footer for every page: who made this, where the data comes from, a map of the site, and when the data was last built. */
 export function Footer() {

@@ -14,13 +14,13 @@ function OptionRow({ o, best, onDo, suspended }: { o: Option; best: boolean; onD
       <span className="flex items-center gap-2 text-sm">
         {pit ? <Tyre compound={pit} size={18} /> : <span aria-hidden="true" className="inline-block h-[18px] w-[18px] rounded-full border-2 border-zinc-500" />}
         {o.action.label}
-        {best && <span className="font-mono text-[9px] uppercase tracking-widest text-emerald-300">advised</span>}
+        {best && <span className="font-mono text-[11px] uppercase tracking-widest text-emerald-300">advised</span>}
       </span>
       <span className="text-right font-mono text-xs tabular-nums">
         {P(o.meanPosition)} <span className="text-zinc-400">(P{o.p10}–P{o.p90})</span>
         {o.action.id !== "stay" && <span className={`ml-2 ${o.gain > 0.05 ? "text-emerald-400" : o.gain < -0.05 ? "text-red-400" : "text-zinc-400"}`}>{o.gain >= 0 ? "+" : ""}{o.gain.toFixed(1)}</span>}
       </span>
-      {(pit || suspended) && <button type="button" onClick={() => onDo(pit)} className="font-mono text-[10px] uppercase tracking-widest text-zinc-300 underline-offset-4 hover:text-white hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-600">{suspended ? "Choose" : "Box"}<span className="sr-only"> {o.action.label}</span></button>}
+      {(pit || suspended) && <button type="button" onClick={() => onDo(pit)} className="font-mono text-[11px] uppercase tracking-widest text-zinc-300 underline-offset-4 hover:text-white hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-600">{suspended ? "Choose" : "Box"}<span className="sr-only"> {o.action.label}</span></button>}
     </li>
   );
 }
@@ -32,7 +32,7 @@ export function AdvisorCard({
   return (
     <section aria-label="Pit wall advice" className="glass space-y-3 p-5">
       <div className="flex items-center justify-between gap-3">
-        <h3 className="font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">Pit wall</h3>
+        <h3 className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">Pit wall</h3>
         <button type="button" onClick={onAsk} disabled={thinking} className={`${chip(false)} !px-3 !py-1.5 disabled:opacity-50`}>{thinking ? "Thinking…" : "Ask now"}</button>
       </div>
       {advice ? (
@@ -61,7 +61,7 @@ export function ControlCard({
 }: { disabled: boolean; scLaps: number; onScLaps: (n: number) => void; onSc: () => void; onVsc: () => void; onRed: () => void }) {
   return (
     <section aria-label="Race control" className="glass space-y-3 p-5">
-      <h3 className="font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">Race control</h3>
+      <h3 className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">Race control</h3>
       <p className="text-xs text-zinc-400">Test how your race copes. These take effect from the next lap.</p>
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" disabled={disabled} onClick={onSc} className={`${chip(false)} disabled:opacity-40`}>Safety car</button>
@@ -70,7 +70,7 @@ export function ControlCard({
           {[2, 3, 4, 5, 6, 8].map((n) => <option key={n} value={n}>{n} laps</option>)}
         </select>
         <button type="button" disabled={disabled} onClick={onVsc} className={`${chip(false)} disabled:opacity-40`}>VSC</button>
-        <button type="button" disabled={disabled} onClick={onRed} className="inline-flex items-center gap-2 rounded-sm border border-red-500/70 bg-red-500/10 px-3.5 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-red-300 transition-colors hover:bg-red-500/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:opacity-40">Red flag</button>
+        <button type="button" disabled={disabled} onClick={onRed} className="inline-flex items-center gap-2 rounded-sm border border-red-500/70 bg-red-500/10 px-3.5 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-red-300 transition-colors hover:bg-red-500/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:opacity-40">Red flag</button>
       </div>
     </section>
   );
@@ -80,7 +80,7 @@ export function ControlCard({
 export function RestartPanel({ choice, onChoice, onRestart, current }: { choice: Compound | null; onChoice: (c: Compound | null) => void; onRestart: () => void; current: Compound }) {
   return (
     <section aria-label="Red flag" className="space-y-4 border border-red-500/60 bg-red-500/10 p-5">
-      <p className="font-mono text-[10px] uppercase tracking-[0.35em] text-red-300">Red flag · the race is stopped</p>
+      <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-red-300">Red flag · the race is stopped</p>
       <p className="text-sm text-zinc-200">The cars are lined up in running order, gaps wiped out. Tyres change for free. The restart is a standing start.</p>
       <div role="group" aria-label="Tyres for the restart" className="flex flex-wrap items-center gap-2">
         <button type="button" aria-pressed={choice === null} onClick={() => onChoice(null)} className={`${chip(choice === null)} !px-3`}>Keep {NAMES[current].toLowerCase()}s</button>
@@ -90,7 +90,7 @@ export function RestartPanel({ choice, onChoice, onRestart, current }: { choice:
           </button>
         ))}
       </div>
-      <button type="button" onClick={onRestart} className="bg-red-500 px-6 py-3 font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-black hover:bg-red-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Restart the race</button>
+      <button type="button" onClick={onRestart} className="bg-red-500 px-6 py-3 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-black hover:bg-red-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Restart the race</button>
     </section>
   );
 }

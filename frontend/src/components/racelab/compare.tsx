@@ -26,10 +26,10 @@ export function Compare({ doc, drivers }: { doc: LapDoc; drivers: DriverRace[] }
   const ra = doc.drivers.find((d) => d.code === a);
   const rb = doc.drivers.find((d) => d.code === b);
   const rows: [string, number | null | undefined, number | null | undefined, boolean][] = a && b ? [
-    ["SECTOR_1", ra?.best_sectors[0], rb?.best_sectors[0], true],
-    ["SECTOR_2", ra?.best_sectors[1], rb?.best_sectors[1], true],
-    ["SECTOR_3", ra?.best_sectors[2], rb?.best_sectors[2], true],
-    ["TOP_SPEED", ra?.top_speed_kph, rb?.top_speed_kph, false],
+    ["SECTOR 1", ra?.best_sectors[0], rb?.best_sectors[0], true],
+    ["SECTOR 2", ra?.best_sectors[1], rb?.best_sectors[1], true],
+    ["SECTOR 3", ra?.best_sectors[2], rb?.best_sectors[2], true],
+    ["TOP SPEED", ra?.top_speed_kph, rb?.top_speed_kph, false],
   ] : [];
 
   return (
@@ -65,9 +65,9 @@ export function Compare({ doc, drivers }: { doc: LapDoc; drivers: DriverRace[] }
               const show = (v: number | null | undefined) => (v == null ? "—" : lowerWins ? v.toFixed(3) : `${Math.round(v)}`);
               return (
                 <div key={label} className="glass-cell p-4">
-                  <dt className="font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">{label}</dt>
+                  <dt className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">{label}</dt>
                   <dd className="mt-2 flex justify-between font-mono text-lg"><span className={aWins ? "font-bold text-white" : "text-zinc-500"}>{show(va)}</span><span className={bWins ? "font-bold text-white" : "text-zinc-500"}>{show(vb)}</span></dd>
-                  <dd className="mt-1 flex justify-between font-mono text-[10px] uppercase tracking-widest text-zinc-500"><span>{a}</span><span>{b}</span></dd>
+                  <dd className="mt-1 flex justify-between font-mono text-[11px] uppercase tracking-widest text-zinc-500"><span>{a}</span><span>{b}</span></dd>
                 </div>
               );
             })}

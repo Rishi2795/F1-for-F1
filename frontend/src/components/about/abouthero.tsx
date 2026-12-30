@@ -79,7 +79,7 @@ export function AboutHero() {
 
       <div className="page grid items-center gap-14 lg:grid-cols-[1.05fr_0.95fr]">
         <div>
-          <motion.p initial="hidden" animate="show" variants={fade} custom={-6} className="mb-6 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.4em] text-zinc-400">
+          <motion.p initial="hidden" animate="show" variants={fade} custom={-6} className="mb-6 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">
             <span aria-hidden="true" className="h-2 w-2 animate-pulse bg-red-600" />F1 for F1 · the data desk
           </motion.p>
           <h1 className="text-[clamp(3.2rem,9vw,7.5rem)] font-black uppercase italic leading-[0.88] tracking-tighter">
@@ -90,10 +90,10 @@ export function AboutHero() {
             Every race since 2019, taken apart: who was really fast, which strategy worked, where a race was won or lost. Free, no login, and honest about what the data can and cannot say.
           </motion.p>
           <motion.div initial="hidden" animate="show" variants={fade} custom={1} className="mt-9 flex flex-wrap gap-3">
-            <Link to="/explore" className="group inline-flex items-center gap-3 bg-red-500 px-7 py-4 font-mono text-xs font-bold uppercase tracking-[0.25em] text-black transition hover:bg-red-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+            <Link to="/explore" className="group inline-flex items-center gap-3 bg-red-500 px-7 py-4 font-mono text-xs font-bold uppercase tracking-[0.1em] text-black transition hover:bg-red-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
               Explore the races <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span>
             </Link>
-            <Link to="/forecast" className="inline-flex items-center border border-white/20 px-7 py-4 font-mono text-xs font-bold uppercase tracking-[0.25em] text-white transition hover:border-white hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">
+            <Link to="/forecast" className="inline-flex items-center border border-white/20 px-7 py-4 font-mono text-xs font-bold uppercase tracking-[0.1em] text-white transition hover:border-white hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">
               Next race forecast
             </Link>
           </motion.div>
@@ -116,24 +116,24 @@ export function AboutHero() {
           {hud && telemetry && latest ? (
             <div className="mt-1 grid grid-cols-[1fr_auto] gap-4 border-t border-white/10 p-3">
               <div>
-                <p className="font-mono text-[9px] uppercase tracking-[0.3em] text-zinc-500">{latest.season} {circuit?.name} · fastest laps, replayed {RATE}× · readings from {racers[0].code}’s lap</p>
+                <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-500">{latest.season} {circuit?.name} · fastest laps, replayed {RATE}× · readings from {racers[0].code}’s lap</p>
                 <ol aria-label="Running order of the replayed laps" className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px]">
                   {hud.order.map((o, rank) => <li key={o.code} className="flex items-center gap-1.5 text-zinc-300"><span className="text-zinc-500">{rank + 1}</span><span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ backgroundColor: COLOURS[o.i] }} />{o.code}</li>)}
                 </ol>
               </div>
               <dl className="grid grid-cols-3 gap-3 text-right font-mono">
-                <div><dt className="text-[8px] uppercase tracking-[0.2em] text-zinc-500">km/h</dt><dd className="text-2xl font-bold tabular-nums text-white">{Math.round(hud.speed)}</dd></div>
-                <div><dt className="text-[8px] uppercase tracking-[0.2em] text-zinc-500">gear</dt><dd className="text-2xl font-bold tabular-nums text-white">{hud.gear || "N"}</dd></div>
-                <div><dt className="text-[8px] uppercase tracking-[0.2em] text-zinc-500">{hud.brake ? "brake" : "throttle"}</dt><dd className={`text-2xl font-bold tabular-nums ${hud.brake ? "text-red-400" : "text-emerald-300"}`}>{hud.brake ? "ON" : `${Math.round(hud.throttle)}%`}</dd></div>
+                <div><dt className="text-[11px] uppercase tracking-[0.1em] text-zinc-500">km/h</dt><dd className="text-2xl font-bold tabular-nums text-white">{Math.round(hud.speed)}</dd></div>
+                <div><dt className="text-[11px] uppercase tracking-[0.1em] text-zinc-500">gear</dt><dd className="text-2xl font-bold tabular-nums text-white">{hud.gear || "N"}</dd></div>
+                <div><dt className="text-[11px] uppercase tracking-[0.1em] text-zinc-500">{hud.brake ? "brake" : "throttle"}</dt><dd className={`text-2xl font-bold tabular-nums ${hud.brake ? "text-red-400" : "text-emerald-300"}`}>{hud.brake ? "ON" : `${Math.round(hud.throttle)}%`}</dd></div>
               </dl>
             </div>
           ) : (
-            <p className="flex items-center gap-3 p-3 font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-500"><Orbs /> Loading the circuit</p>
+            <p className="flex items-center gap-3 p-3 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-500"><Orbs /> Loading the circuit</p>
           )}
         </motion.div>
       </div>
 
-      <motion.a href="#what" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2 }} className="absolute bottom-5 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 font-mono text-[9px] uppercase tracking-[0.4em] text-zinc-500 hover:text-white md:flex">
+      <motion.a href="#what" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2 }} className="absolute bottom-5 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-500 hover:text-white md:flex">
         Scroll
         <motion.span aria-hidden="true" animate={still ? undefined : { y: [0, 6, 0] }} transition={{ duration: 1.6, repeat: Infinity }} className="block h-6 w-px bg-red-500" />
       </motion.a>

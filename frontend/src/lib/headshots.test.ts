@@ -1,7 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
-
-vi.stubEnv("VITE_DRIVER_HEADSHOTS", "on"); // read when the module loads, so it is set before the import
-const { portrait } = await import("./headshots");
+import { describe, expect, it } from "vitest";
+import { portrait } from "./headshots";
 
 const URL1 = "https://media.formula1.com/d_driver_fallback_image.png/content/dam/fom-website/drivers/L/LANNOR01_Lando_Norris/lannor01.png.transform/1col/image.png";
 
@@ -28,14 +26,5 @@ describe("portrait", () => {
     expect(portrait("https://media.formula1.com/x.svg", 4)).toBeNull();
     expect(portrait(null, 4)).toBeNull();
     expect(portrait("not a url", 4)).toBeNull();
-  });
-});
-
-describe("the default", () => {
-  it("shows no Formula 1 portraits unless the build asks for them", async () => {
-    vi.resetModules();
-    vi.stubEnv("VITE_DRIVER_HEADSHOTS", "");
-    const fresh = await import("./headshots");
-    expect(fresh.portrait(URL1, 4)).toBeNull();
   });
 });

@@ -42,7 +42,7 @@ export function Toc({ entries }: { entries: TocEntry[] }) {
 
   return (
     <nav aria-label="On this page" className="min-w-0 lg:sticky lg:top-8">
-      <p className="mb-3 hidden font-mono text-[10px] uppercase tracking-[0.35em] text-zinc-400 lg:block">On this page</p>
+      <p className="mb-3 hidden font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400 lg:block">On this page</p>
       <ol className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:mx-0 lg:block lg:space-y-1 lg:overflow-visible lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden">
         {entries.map((e, i) => {
           const on = e.id === active;
@@ -53,7 +53,7 @@ export function Toc({ entries }: { entries: TocEntry[] }) {
                 aria-current={on ? "location" : undefined}
                 className={`flex items-center gap-3 rounded-sm border px-3 py-1.5 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-600 lg:border-0 lg:border-l-2 lg:rounded-none lg:py-1.5 ${on ? "border-white bg-white text-black lg:bg-transparent lg:text-white lg:border-l-red-500" : "border-white/15 text-zinc-300 hover:text-white lg:border-l-white/10 lg:text-zinc-400"}`}
               >
-                <span aria-hidden="true" className={`font-mono text-[10px] ${on ? "text-red-600 lg:text-red-400" : "text-zinc-500"}`}>{String(i + 1).padStart(2, "0")}</span>
+                <span aria-hidden="true" className={`font-mono text-[11px] ${on ? "text-red-600 lg:text-red-400" : "text-zinc-500"}`}>{String(i + 1).padStart(2, "0")}</span>
                 {e.label}
               </a>
             </li>

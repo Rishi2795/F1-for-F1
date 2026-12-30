@@ -22,6 +22,7 @@ USER_AGENT = "f1-data-pipeline/0.1"
 
 JOLPICA_BASE = "https://api.jolpi.ca/ergast/f1"
 OPENF1_BASE = "https://api.openf1.org/v1"
+OPEN_METEO_BASE = "https://api.open-meteo.com/v1"
 TRACINGINSIGHTS_BASE = "https://github.com/TracingInsights"
 
 # How long cached responses for a still-running season stay fresh (seconds).

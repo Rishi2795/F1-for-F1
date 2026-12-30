@@ -22,12 +22,13 @@ from ..models import (
 from ..practice import load as load_practice
 from ..ratings.model import Params
 from ..ratings.report import params_from_card_or_default
+from ..weather import load as load_rain
 from . import championship as ch
 from . import evaluate as ev
 from . import plackett
 from .state import PStarter, load_timeline
 
-VERSION = "forecast-v1"
+VERSION = "forecast-v2"
 FORECAST_TRIALS = 20000
 SPRINT_ALLOWANCE = ch.SPRINT_ALLOWANCE
 
@@ -55,7 +56,7 @@ def _grid_for(publisher: Publisher, season: int, rnd: int, lineup: tuple[PStarte
         PStarter(
             s.code, s.name, s.team, s.key, s.color,
             grid[s.code]["position"] if s.code in grid else slots,
-            None, False, None, grid[s.code]["gap_pct"] if s.code in grid else None, s.practice_gap,
+            None, False, None, grid[s.code]["gap_pct"] if s.code in grid else None, s.practice_gap, s.last_gap,
         )
         for s in lineup
     )
@@ -63,9 +64,10 @@ def _grid_for(publisher: Publisher, season: int, rnd: int, lineup: tuple[PStarte
 
 # Plain names for the model's inputs, in the order of `Feat.vector`.
 FACTOR_NAMES = {
-    False: ["Driver and car rating", "Recent car pace", "Recent results", "Practice", "Practice"],
+    False: ["Driver and car rating", "Recent car pace", "Recent results", "Pace this weekend", "Pace this weekend",
+            "Championship points", "Recent qualifying"],
     True: ["Driver and car rating", "Grid position", "Qualifying gap", "Recent car pace", "Recent results",
-           "Practice", "Practice"],
+           "Pace this weekend", "Pace this weekend", "Championship points", "Recent qualifying"],
 }
 
 
@@ -116,8 +118,11 @@ def next_races(
     as_of = f"{last.season}:{last.round}"
     races: list[RaceForecast] = []
     for race in upcoming:
-        gaps = load_practice(publisher, season, race.round)
-        lineup = tuple(replace(s, practice_gap=gaps.get(s.code), quali_gap=None) for s in last.starters)
+        weekend = load_practice(publisher, season, race.round)
+        lineup = tuple(
+            replace(s, practice_gap=weekend.one_lap.get(s.code), last_gap=weekend.last.get(s.code), quali_gap=None)
+            for s in last.starters
+        )
         gridded = _grid_for(publisher, season, race.round, lineup)
         starters = gridded or lineup
         practice = gridded is None and ev.PRE_PRACTICE in weights and any(s.practice_gap is not None for s in starters)
@@ -152,6 +157,7 @@ def next_races(
                 avg_finish=None if f.avg_finish is None else round(f.avg_finish, 1),
                 grid=s.grid if gridded else None,
                 pos_lo=o["pos_lo"], pos_hi=o["pos_hi"],
+                quali_gap=s.quali_gap if gridded else None,
                 practice_gap=s.practice_gap,
                 factors=why,
                 win_before=win_before.get(s.code),
@@ -163,6 +169,7 @@ def next_races(
             RaceForecast(
                 season=season, round=race.round, event_name=race.event_name, date=race.date,
                 mode=mode, drivers=drivers, practice=practice, previous_stage=previous_stage,
+                rain=load_rain(publisher, season, race.round),
             )
         )
     return NextForecasts(version=VERSION, as_of_season=last.season, as_of_round=last.round, races=races)
@@ -260,7 +267,7 @@ LIMITATIONS = [
     "Weather, safety cars, strategy and penalties are not modelled; they are part of the uncertainty, not the forecast.",
     "Sprints still to come are simulated with the same strengths as the Grand Prix, at a third of its retirement risk.",
     "Driver and car strengths come from finishing orders alone; see the ratings model's limits.",
-    "Practice pace is a single fast lap per driver: fuel loads and engine settings in practice are not known.",
+    "Practice pace is one-lap pace: fuel loads and engine settings in practice are not known.",
     "Before the first race of a season the line-up is last season's final one: moves and newcomers are not yet known.",
     "Test seasons are few (2024 to 2026), so small differences between variants are within noise.",
 ]
@@ -322,7 +329,7 @@ def build(publisher: Publisher, trials_backtest: int = 800) -> dict[str, Any]:
             "weights": [round(x, 3) for x in evaluation.final_weights[name]],
             **metrics,
         }
-    baselines = evaluation.metrics["ratings_pace_form"]["_baselines"]
+    baselines = evaluation.metrics[ev.PRE]["_baselines"]
     practice_comparison = None
     if ev.PRE_PRACTICE in evaluation.metrics:
         # the same races, with and without practice: the only fair way to say what the input is worth
@@ -340,7 +347,8 @@ def build(publisher: Publisher, trials_backtest: int = 800) -> dict[str, Any]:
         "version": VERSION,
         "as_of": {"season": last.season, "round": last.round},
         "method": [
-            "Each driver gets a strength: their rating (driver skill plus car strength), the team's recent race pace, and their recent form.",
+            "Each driver gets a strength from their rating (driver skill plus car strength), championship points, recent qualifying, results and race pace.",
+            "Once the cars have run, the weekend's own pace takes over from recent form: sprint qualifying, or each driver's best three practice sectors.",
             "Strengths turn into odds with a Plackett-Luce model fitted on past finishing orders; a temperature step fixes the front of the field.",
             "A retirement chance per driver (from the driver's and the team's recent record) is mixed in, then the race is simulated 20,000 times.",
             "Championship odds simulate the remaining races, with a shared shift per team and driver so the cars can change between rounds.",

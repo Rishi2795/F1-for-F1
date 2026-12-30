@@ -2,17 +2,20 @@ import { Link } from "react-router-dom";
 import { NextRace } from "../components/home/nextrace";
 import { Reign } from "../components/home/reign";
 import { SpeedArt } from "../components/home/speedart";
+import { COLOUR, GREY, reveal } from "../lib/colourreveal";
+import { hideBroken } from "../lib/images";
 import { useState, useRef } from "react";
 import { useHomeScenes } from "../lib/homescenes";
 import { SceneDots } from "../components/home/scenedots";
 import { TechTimeline, TechTimelineMobile } from "../components/home/techtimeline";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import Hero from "../components/home/hero";
 import React from "react";
 
 
 
 export default function Home() {
+  const still = useReducedMotion();
   const containerRef = useRef(null);
 
   /* ================= 01. REGULATION DATA ARCHIVE ================= */
@@ -46,7 +49,7 @@ export default function Home() {
   { 
     title: "Chassis Diminution", 
     short: "Smaller, lighter 2026 footprint", 
-    detail: "Wheelbase reduced to 3400mm and width to 1900mm. Weight floor dropped by 30kg to improve agility and reduce energy demand.", 
+    detail: "Wheelbase reduced to 3400mm and width to 1900mm. Minimum weight cut to 768 kg to improve agility and reduce energy demand.", 
     category: "TECHNICAL" 
   }
   ];
@@ -54,11 +57,11 @@ export default function Home() {
 
   /* ================= 03. DRIVER MATRIX DATA ================= */
   const driversData = [
-     {name: "Ayrton Senna", era: "1988–1991", titles: "3× World Champion", color: "#facc15", impact: "The ultimate qualifying specialist. His raw speed and spiritual approach to racing transformed the sport into an art form." },
-    { name: "Michael Schumacher", era: "2000–2004", titles: "7× World Champion", color: "#ef4444", impact: "Redefined professionalism in F1. Ferrari’s dominance was built on relentless testing and operational discipline." },
-    { name: "Sebastian Vettel", era: "2010–2013", titles: "4× World Champion", color: "#3b82f6", impact: "Mastered peak-downforce aero. His success highlighted regulation exploitation and car-driver harmony." },
-    { name: "Lewis Hamilton", era: "2014–2020", titles: "7× World Champion", color: "#14b8a6", impact: "The reference of the hybrid era: adaptable, intelligent, and elite across massive technical refinements." },
-    { name: "Max Verstappen", era: "2021–Present", titles: "4× World Champion", color: "#f97316", impact: "Combines aggressive precision with strategic maturity, defining the ground-effect era through tyre control." },
+     {name: "Ayrton Senna", era: "1988–1991", titles: "3× World Champion", img: "https://static.nationalgeographicbrasil.com/files/styles/image_3200/public/senna_divulgacao-gov-bra--1-.jpeg.webp?w=1600&h=1067&p=top", color: "#facc15", impact: "The ultimate qualifying specialist. His raw speed and spiritual approach to racing transformed the sport into an art form." },
+    { name: "Michael Schumacher", era: "2000–2004", titles: "7× World Champion", img: "https://www.merkur.de/assets/images/40/852/40852597-michael-schumacher-laesst-die-korken-knallen-2ta7xEQOSTBG.jpg", color: "#ef4444", impact: "Redefined professionalism in F1. Ferrari’s dominance was built on relentless testing and operational discipline." },
+    { name: "Sebastian Vettel", era: "2010–2013", titles: "4× World Champion", img: "https://cdn.mos.cms.futurecdn.net/c6CmwiEQ2cHYUqYAK45ed8.jpg", color: "#3b82f6", impact: "Mastered peak-downforce aero. His success highlighted regulation exploitation and car-driver harmony." },
+    { name: "Lewis Hamilton", era: "2014–2020", titles: "7× World Champion", img: "https://a.espncdn.com/photo/2024/1120/r1417327_1296x729_16-9.jpg", color: "#14b8a6", impact: "The reference of the hybrid era: adaptable, intelligent, and elite across massive technical refinements." },
+    { name: "Max Verstappen", era: "2021–Present", titles: "4× World Champion", img: "https://4kwallpapers.com/images/wallpapers/max-verstappen-f1-1280x1280-13972.jpeg", color: "#f97316", impact: "Combines aggressive precision with strategic maturity, defining the ground-effect era through tyre control." },
   ];
 
   /* ================= 04. REGULATION TIMELINE ================= */
@@ -103,7 +106,7 @@ export default function Home() {
       >
         <div className="space-y-4 md:space-y-6">
           <div className="flex items-center gap-4">
-            <span className="text-[9px] md:text-[10px] font-mono tracking-[0.4em] md:tracking-[0.6em] text-zinc-400 uppercase">Ref_Archive_2026</span>
+            <span className="text-[11px] md:text-[11px] font-mono tracking-[0.1em] md:tracking-[0.1em] text-zinc-400 uppercase">New rules for 2026</span>
             <div className="h-[1px] w-12 md:w-16 bg-zinc-900" />
           </div>
 
@@ -122,12 +125,12 @@ export default function Home() {
           
           <div className="flex flex-wrap gap-10 md:gap-16 border-t border-white/5 pt-4 md:pt-10">
             <div className="space-y-2">
-              <p className="text-[9px] font-mono text-zinc-400 uppercase tracking-widest">Protocol</p>
-              <p className="text-[11px] md:text-xs text-white font-mono uppercase tracking-tighter">Z-Active // 2026</p>
+              <p className="text-[11px] font-mono text-zinc-400 uppercase tracking-widest">Wings</p>
+              <p className="text-[11px] md:text-xs text-white font-mono uppercase tracking-tighter">Two modes</p>
             </div>
             <div className="space-y-2">
-              <p className="text-[9px] font-mono text-zinc-400 uppercase tracking-widest">Efficiency</p>
-              <p className="text-[11px] md:text-xs text-white font-mono uppercase tracking-tighter">Peak Stable</p>
+              <p className="text-[11px] font-mono text-zinc-400 uppercase tracking-widest">Fuel</p>
+              <p className="text-[11px] md:text-xs text-white font-mono uppercase tracking-tighter">100% sustainable</p>
             </div>
           </div>
         </div>
@@ -146,20 +149,20 @@ export default function Home() {
           
           <div className="space-y-5 md:space-y-10">
             {[
-              { label: "Minimum Weight", val: "798", unit: "kg" },
+              { label: "Minimum Weight", val: "768", unit: "kg" },
               { label: "Turbo RPM Limit", val: "125", unit: "k" },
               { label: "Peak G-Loading", val: "6.5", unit: "g" }
             ].map((item, i) => (
               <div key={i} className="group">
                 <div className="flex justify-between items-end mb-2 md:mb-4">
-                  <span className="text-[9px] md:text-[10px] font-mono text-zinc-400 uppercase tracking-widest">
+                  <span className="text-[11px] md:text-[11px] font-mono text-zinc-400 uppercase tracking-widest">
                     {item.label}
                   </span>
                   <div className="flex items-baseline gap-1">
                     <span className="text-3xl md:text-6xl font-serif text-white uppercase tracking-tighter group-hover:text-red-500 transition-colors duration-300">
                       {item.val}
                     </span>
-                    <span className="text-[9px] md:text-[10px] font-mono text-red-900 font-bold uppercase">
+                    <span className="text-[11px] md:text-[11px] font-mono text-red-900 font-bold uppercase">
                       {item.unit}
                     </span>
                   </div>
@@ -175,7 +178,6 @@ export default function Home() {
                 <div key={i} className="w-1 h-1 bg-red-900/40" />
               ))}
             </div>
-            <span className="text-[8px] md:text-[9px] font-mono text-zinc-500 tracking-[0.3em] md:tracking-[0.5em] uppercase">Tech_Spec_V.09</span>
           </div>
         </div>
       </motion.div>
@@ -198,15 +200,12 @@ export default function Home() {
       <div className="space-y-2">
         <div className="flex items-center gap-3">
           <span className="w-1.5 h-1.5 bg-red-600" />
-          <span className="text-[8px] md:text-[10px] font-mono tracking-[0.4em] text-zinc-400 uppercase">Ref_09.5</span>
+          <span className="text-[11px] md:text-[11px] font-mono tracking-[0.1em] text-zinc-400 uppercase">The business of speed</span>
         </div>
         <h2 className="text-3xl md:text-5xl lg:text-6xl font-serif text-white uppercase leading-[0.85] tracking-tighter">
           Engineering <br />
           <span className="text-red-500">Marvel</span>
         </h2>
-      </div>
-      <div className="font-mono text-[8px] text-zinc-500 uppercase tracking-widest hidden sm:block border-l border-white/5 pl-6 mb-1">
-        Maranello_HQ // 44.82° N
       </div>
     </div>
 
@@ -221,16 +220,16 @@ export default function Home() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-end">
           <div className="space-y-4">
-            <p className="text-[10px] md:text-xs text-zinc-500 font-mono leading-relaxed uppercase tracking-tighter max-w-[280px]">
+            <p className="text-[11px] md:text-xs text-zinc-500 font-mono leading-relaxed uppercase tracking-tighter max-w-[280px]">
               Since 2021, focus shifted from "Who spends" to "Who optimizes." Every gram is a line item.
             </p>
             <div className="flex gap-4">
               <div className="flex-1 border-l border-zinc-800 pl-3 py-1">
-                <span className="block text-[7px] font-mono text-zinc-400 uppercase mb-1">R&D Cap</span>
+                <span className="block text-[11px] font-mono text-zinc-400 uppercase mb-1">R&D Cap</span>
                 <span className="text-xl font-serif text-white">$135M</span>
               </div>
               <div className="flex-1 border-l border-zinc-800 pl-3 py-1">
-                <span className="block text-[7px] font-mono text-zinc-400 uppercase mb-1">Data/Sec</span>
+                <span className="block text-[11px] font-mono text-zinc-400 uppercase mb-1">Data/Sec</span>
                 <span className="text-xl font-serif text-white">1.1M</span>
               </div>
             </div>
@@ -240,8 +239,8 @@ export default function Home() {
 
       {/* RIGHT: DATA VISUAL (5 Columns) */}
       <div className="lg:col-span-5 p-4 md:p-6 bg-black/20 flex flex-col justify-between gap-5">
-        <h3 className="font-mono text-[9px] uppercase tracking-[0.3em] text-zinc-400 flex items-center gap-3">
-          <span className="w-6 h-[1px] bg-red-900" /> Capital_Allocation
+        <h3 className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400 flex items-center gap-3">
+          <span className="w-6 h-[1px] bg-red-900" /> Where the money comes from
         </h3>
 
         <div className="space-y-5 md:space-y-6">
@@ -253,8 +252,7 @@ export default function Home() {
             <div key={i} className="group">
               <div className="flex justify-between items-end mb-2">
                 <div className="space-y-1">
-                  <span className="block text-[7px] font-mono text-zinc-500 uppercase tracking-widest">Index_0{i+1}</span>
-                  <span className="text-[10px] font-mono uppercase text-zinc-400 tracking-tighter group-hover:text-white transition-colors">{item.label}</span>
+                  <span className="text-[11px] font-mono uppercase text-zinc-400 tracking-tighter group-hover:text-white transition-colors">{item.label}</span>
                 </div>
                 <span className="text-2xl md:text-3xl font-serif text-white tracking-tighter">{item.val}%</span>
               </div>
@@ -272,7 +270,6 @@ export default function Home() {
         </div>
 
         <div className="flex justify-between items-center pt-2">
-          <p className="text-[7px] font-mono text-zinc-800 uppercase tracking-[0.4em]">Terminal_Confirmed_2026</p>
           <div className="flex gap-1">
              <div className="w-1 h-1 bg-red-600/20" />
              <div className="w-1 h-1 bg-red-600/40" />
@@ -294,7 +291,7 @@ export default function Home() {
   <div className="max-w-7xl mx-auto w-full mb-5 md:mb-8 lg:mb-8">
     <div className="flex items-center gap-4 mb-3">
       <div className="h-px w-12 bg-red-600" />
-      <span className="text-[10px] font-mono tracking-[0.4em] text-red-500 uppercase">Evolution_Registry.v2</span>
+      <span className="text-[11px] font-mono tracking-[0.1em] text-red-500 uppercase">1950 to today</span>
     </div>
     <h2 className="text-5xl md:text-7xl lg:text-7xl font-black italic tracking-tighter text-white uppercase leading-[0.8]">
       TECH_<span className="text-red-500">HISTORY</span>
@@ -317,7 +314,7 @@ export default function Home() {
     {/* Header */}
     <div className="mb-8 md:mb-8 flex items-end justify-between border-b border-white/5 pb-5">
       <div className="flex flex-col gap-1">
-        <span className="text-[10px] font-black text-red-500 uppercase tracking-[0.4em]">Archive_Access</span>
+        <span className="text-[11px] font-black text-red-500 uppercase tracking-[0.1em]">Five eras, five champions</span>
         <h2 className="text-3xl md:text-5xl font-black uppercase italic tracking-tighter">
           The <span className="text-red-500">Hall of Fame</span>
         </h2>
@@ -351,22 +348,32 @@ export default function Home() {
         >
           {/* Background Image: Changed to 70% height on mobile to ensure face is visible */}
           <div className="absolute inset-0 h-[70%] md:h-full transition-transform duration-1000 group-hover:scale-[1.05]">
-            <SpeedArt color={d.color} seed={i + 1} className="h-full w-full" />
+            <SpeedArt color={d.color} seed={i + 1} className="absolute inset-0 h-full w-full" />{/* seen only if the photo does not load */}
+            <motion.img 
+              initial={still ? false : GREY}
+              whileInView={COLOUR}
+              viewport={{ once: true, amount: 0.35 }}
+              transition={reveal(i)}
+              src={d.img}
+              alt={d.name}
+              referrerPolicy="no-referrer"
+              onError={hideBroken}
+              loading="lazy"
+              className="absolute inset-0 w-full h-full object-cover object-top" /* object-top keeps faces visible */
+            />
             <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-[#050505]/20 to-transparent" />
           </div>
 
           {/* Vertical ID Bar - Slimmer for better spacing */}
           <div className="absolute inset-y-0 left-0 w-10 md:w-14 flex flex-col items-center justify-between py-6 border-r border-white/5 z-20 bg-black/40 backdrop-blur-md">
-             <span className="text-[9px] font-mono text-zinc-500 rotate-180 [writing-mode:vertical-lr] tracking-widest">
-               REF_{i+1}
-             </span>
+             <span className="text-[11px] font-mono text-zinc-500 rotate-180 [writing-mode:vertical-lr] tracking-widest">{i + 1}</span>
              <div className="h-1 w-1 rounded-full bg-red-600 shadow-[0_0_10px_#dc2626]" />
           </div>
 
           {/* Content Overlay */}
           <div className="relative h-full flex flex-col justify-end pl-14 md:pl-20 p-6 z-10">
             <div className="mb-2">
-              <span className="text-[8px] font-black text-red-500 uppercase tracking-[0.2em] opacity-0 group-hover:opacity-100 transition-opacity">
+              <span className="text-[11px] font-black text-red-500 uppercase tracking-[0.1em] opacity-0 group-hover:opacity-100 transition-opacity">
                 {d.titles}
               </span>
               <h3 className="text-xl font-black uppercase italic leading-none lg:text-2xl">
@@ -382,18 +389,18 @@ export default function Home() {
               }}
               className="hidden md:block overflow-hidden"
             >
-              <p className="text-[10px] text-zinc-400 font-serif italic leading-relaxed line-clamp-3">
+              <p className="text-[11px] text-zinc-400 font-serif italic leading-relaxed line-clamp-3">
                 {d.impact}
               </p>
               <div className="mt-4 flex items-center justify-between">
-                <span className="text-[9px] font-bold text-zinc-400 uppercase tracking-tighter">{d.era}</span>
+                <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-tighter">{d.era}</span>
                 <div className="h-[1px] flex-grow mx-4 bg-white/10" />
               </div>
             </motion.div>
             
             {/* Mobile-only visible text (since there's no hover) */}
             <div className="md:hidden mt-2">
-               <p className="text-[10px] text-zinc-400 italic line-clamp-2">{d.impact}</p>
+               <p className="text-[11px] text-zinc-400 italic line-clamp-2">{d.impact}</p>
             </div>
           </div>
         </motion.div>
@@ -402,7 +409,7 @@ export default function Home() {
 
     {/* Footer spacing */}
     <div className="mt-12 flex justify-between items-center md:hidden px-4">
-       <span className="text-[8px] font-bold text-zinc-500 uppercase tracking-[0.3em]">Swipe to Decrypt</span>
+       <span className="text-[11px] font-bold text-zinc-500 uppercase tracking-[0.1em]">Swipe</span>
        <div className="flex gap-1">
           {[1,2,3,4,5].map(dot => <div key={dot} className="w-1 h-1 bg-zinc-800 rounded-full" />)}
        </div>
@@ -422,14 +429,6 @@ export default function Home() {
         <h2 className="text-3xl md:text-5xl font-serif italic tracking-tighter">
           The <span className="font-sans not-italic font-black text-2xl md:text-3xl uppercase opacity-20">Rules</span>
         </h2>
-        <span className="text-[10px] font-black uppercase tracking-[0.3em] text-red-500 hidden md:block">
-          Technical_Directive_v4.0.1
-        </span>
-      </div>
-      
-      <div className="flex gap-6 text-[8px] font-mono uppercase text-zinc-400">
-        <span className="border-l border-zinc-200 pl-3">Ref: 2026_REG</span>
-        <span className="border-l border-zinc-200 pl-3">Status: Verified</span>
       </div>
     </div>
 
@@ -438,7 +437,7 @@ export default function Home() {
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-zinc-200 border border-zinc-200">
       {rules.map((rule, idx) => (
         <div key={idx} className="bg-white p-2 sm:p-6 hover:bg-zinc-50 transition-colors group relative h-full">
-           <span className="hidden sm:inline text-[8px] font-mono text-zinc-300 group-hover:text-red-500 transition-colors">0{idx + 1}</span>
+           <span className="hidden sm:inline text-[11px] font-mono text-zinc-300 group-hover:text-red-500 transition-colors">0{idx + 1}</span>
            <RuleCard rule={rule} index={idx} />
         </div>
       ))}
@@ -446,9 +445,6 @@ export default function Home() {
 
     {/* Footer Callout: Scaled Down */}
     <div className="mt-3 sm:mt-8 flex flex-col md:flex-row justify-between items-center gap-3 sm:gap-4">
-      <span className="text-[8px] font-mono text-zinc-400 uppercase tracking-widest">
-        Total Directives: {rules.length} // EOB_LINK
-      </span>
       <Link to="/methodology" className="bg-black px-5 py-2 text-xs font-bold text-white transition-colors hover:bg-red-600 sm:px-6 sm:py-3">
         How our numbers are made
       </Link>
@@ -479,11 +475,11 @@ function RuleCard({ rule, index }: { rule: Rule, index: number }) {
       className="group relative flex h-full w-full cursor-pointer flex-col overflow-hidden border-b border-zinc-100 bg-white p-1 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-600 sm:p-5 md:p-6"
     >
       <span className="mb-1.5 flex items-start justify-between sm:mb-3">
-        <span className="border border-zinc-200 px-1.5 py-0.5 text-[7px] font-black uppercase tracking-widest text-zinc-400 transition-colors group-hover:border-red-600/20 group-hover:text-red-500 md:text-[8px]">
+        <span className="border border-zinc-200 px-1.5 py-0.5 text-[11px] font-black uppercase tracking-widest text-zinc-400 transition-colors group-hover:border-red-600/20 group-hover:text-red-500 md:text-[11px]">
           {rule.category}
         </span>
         <span aria-hidden="true" className="font-mono text-sm leading-none text-red-500 sm:hidden">{isOpen ? "−" : "+"}</span>
-        <span className="hidden font-mono text-[10px] text-zinc-300 transition-colors group-hover:text-black sm:inline">
+        <span className="hidden font-mono text-[11px] text-zinc-300 transition-colors group-hover:text-black sm:inline">
           // {index + 1 < 10 ? `0${index + 1}` : index + 1}
           <span aria-hidden="true" className="ml-2 text-sm leading-none text-red-500">{isOpen ? "−" : "+"}</span>
         </span>
@@ -494,7 +490,7 @@ function RuleCard({ rule, index }: { rule: Rule, index: number }) {
       {isOpen && (
         <span className="f1-rise mt-3 block space-y-3 border-t border-zinc-100 pt-3">
           <span className="block border-l-2 border-red-600 pl-3 font-serif text-[11px] italic leading-relaxed text-zinc-500 md:text-xs">{rule.short}</span>
-          <span className="block text-[10px] font-bold uppercase leading-snug tracking-tight text-zinc-500">{rule.detail}</span>
+          <span className="block text-[11px] font-bold uppercase leading-snug tracking-tight text-zinc-500">{rule.detail}</span>
         </span>
       )}
     </button>

@@ -17,6 +17,8 @@ import { useApi } from "../hooks/useApi";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { monteCarloAsync, runOnce, type Scenario, type Summary } from "../lib/sim/montecarlo";
 import { optimise, optimiseCost, type Optimisation } from "../lib/sim/optimise";
+import { Rain } from "../components/forecast/rain";
+import { forWeekend } from "../lib/sim/weekend";
 import { planLabel, planProblem, suggestPlans, toRaceEvents } from "../lib/sim/plan";
 import type { CarResult, Race } from "../lib/sim/race";
 import { DEFAULT_ALLOCATION, DEFAULT_RULES, type PlanStint, type SimModel, type Weather } from "../lib/sim/types";
@@ -34,7 +36,7 @@ export default function StrategySim() {
   useDocumentTitle("Strategy simulator");
   const modelApi = useApi<SimModel>("/simulator/model");
   const next = useApi<NextForecasts>("/predictions/next");
-  const model = modelApi.data;
+  const season = modelApi.data;
 
   const [params] = useSearchParams(); // ?circuit=lusail&run=1, from the home page
   const [edit, setEdit] = useState<Partial<Setup>>({});
@@ -48,6 +50,7 @@ export default function StrategySim() {
   useEffect(() => () => { token.current += 1; }, []);
 
   const defaults = useMemo<Setup | null>(() => {
+    const model = season;
     if (!model) return null;
     const asked = params.get("circuit");
     const upcoming = next.data?.races[0]?.event_name;
@@ -57,9 +60,14 @@ export default function StrategySim() {
       weather: "dry", rainStart: Math.round(circuit.laps * 0.4), rainPeak: 0.6, rainLength: 14, trackTemp: Math.round(circuit.track_temp_c), scProb: circuit.sc_prob,
       eventMode: "random", events: [], rules: DEFAULT_RULES, alloc: DEFAULT_ALLOCATION,
     };
-  }, [model, next.data, params]);
+  }, [season, next.data, params]);
 
-  const circuit = model && defaults ? model.circuits.find((c) => c.slug === (edit.slug ?? defaults.slug)) ?? model.circuits[0] : null;
+  const circuit = season && defaults ? season.circuits.find((c) => c.slug === (edit.slug ?? defaults.slug)) ?? season.circuits[0] : null;
+  // once a real weekend has qualified, its circuit is simulated with the real grid and the pace qualifying showed
+  const weekend = season && circuit ? forWeekend(season, circuit, next.data?.races[0]) : null;
+  const model = weekend ?? season;
+  const upcoming = next.data?.races[0];
+  const rain = circuit && upcoming?.event_name === circuit.name ? upcoming.rain : null; // the real forecast, for the race it is about
   const setup: Setup | null = defaults && circuit ? { ...defaults, ...edit } : null;
   const suggestions = model && circuit && setup ? suggestPlans(model, circuit, circuit.laps, setup.trackTemp, 6) : []; // memoised inside
   const plan: PlanStint[] = planEdit && circuit && planEdit.slug === circuit.slug ? planEdit.plan : (suggestions[0]?.plan ?? []);
@@ -84,7 +92,7 @@ export default function StrategySim() {
     : "circuit";
   const scenario = (over: Partial<Scenario> = {}): Scenario => ({
     model, circuit, total: circuit.laps, trackTemp: setup.trackTemp,
-    player: { code: setup.code, trim: setup.trim, slot: setup.slot, plan }, weather, scProb: setup.scProb, rules: setup.rules,
+    player: { code: setup.code, trim: setup.trim, slot: setup.slot, plan }, weather, scProb: setup.scProb, rainProb: rain?.chance, rules: setup.rules,
     events: setup.eventMode === "mine" ? toRaceEvents(setup.events) : null, ...over,
   });
   const problem = planProblem(plan, circuit.laps, setup.alloc);
@@ -155,7 +163,7 @@ export default function StrategySim() {
     }
     const findings = insights(summary, circuit, { base: stopBase, tests }, { none: whatIf[0].summary, mid: whatIf[2].summary });
     const sample = runOnce(s, 77, plan).runToEnd().find((c) => c.player) ?? null;
-    setOutcome({ id: Date.now(), signature, mine: summary, reference, referenceLabel: reference ? "the fastest plan on pace alone" : null, whatIf, sample, findings });
+    setOutcome({ id: Date.now(), signature, mine: summary, reference, referenceLabel: reference ? "the plan teams usually run here" : null, whatIf, sample, findings });
     setProgress(null);
   };
 
@@ -187,6 +195,8 @@ export default function StrategySim() {
           </section>
         ) : (
           <>
+            {weekend && <p className="border-l-2 border-red-500 pl-3 text-sm text-zinc-200">Qualifying is done: this uses the real {circuit.name} grid and the pace each car showed.</p>}
+            {rain && <Rain rain={rain} />}
             <SetupPanel model={model} circuit={circuit} value={setup} onChange={onSetup} />
 
             <Reveal delay={0.12}>
@@ -196,19 +206,19 @@ export default function StrategySim() {
             <Reveal delay={0.2}>
             <section aria-labelledby="sim-plan" className="glass space-y-6 p-5 md:p-7">
               <div className="flex flex-wrap items-baseline justify-between gap-3">
-                <h2 id="sim-plan" className="font-mono text-[11px] uppercase tracking-[0.35em] text-red-400">5 · Your strategy</h2>
-                {!isBest && best && <button type="button" onClick={() => setPlanEdit(null)} className={chip(false)}>Reset to fastest plan</button>}
+                <h2 id="sim-plan" className="font-mono text-[11px] uppercase tracking-[0.1em] text-red-400">5 · Your strategy</h2>
+                {!isBest && best && <button type="button" onClick={() => setPlanEdit(null)} className={chip(false)}>Reset to the usual plan</button>}
               </div>
               <PlanBuilder model={model} circuit={circuit} plan={plan} onChange={(p) => setPlanEdit({ slug: circuit.slug, plan: p })} suggestions={suggestions} car={carOffset} trackTemp={setup.trackTemp} alloc={setup.alloc} events={setup.eventMode === "mine" ? setup.events : []} />
               <RulesPanel rules={setup.rules} alloc={setup.alloc} onRules={(r) => change({ rules: r })} onAlloc={(a) => change({ alloc: a })} />
               <div className="flex flex-wrap items-center gap-3 border-t border-white/10 pt-5">
-                <button type="button" onClick={run} disabled={!!problem || progress !== null} className="inline-flex items-center gap-2 bg-red-500 px-6 py-3.5 font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-black hover:bg-red-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-40">
+                <button type="button" onClick={run} disabled={!!problem || progress !== null} className="inline-flex items-center gap-2 bg-red-500 px-6 py-3.5 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-black hover:bg-red-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-40">
                   {progress !== null ? `Racing… ${Math.round(progress * 100)}%` : `Run ${RUNS} races`}
                 </button>
-                <button type="button" onClick={findBest} disabled={!!problem || optProgress !== null} className="inline-flex items-center gap-2 border border-red-500/60 px-6 py-3.5 font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-red-300 hover:bg-red-500/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:cursor-not-allowed disabled:opacity-40">
+                <button type="button" onClick={findBest} disabled={!!problem || optProgress !== null} className="inline-flex items-center gap-2 border border-red-500/60 px-6 py-3.5 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-red-300 hover:bg-red-500/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:cursor-not-allowed disabled:opacity-40">
                   {optProgress !== null ? `Searching… ${Math.round(optProgress * 100)}%` : "Find the best strategy"}
                 </button>
-                <button type="button" onClick={startLive} disabled={!!problem} className="inline-flex items-center gap-2 border border-white/25 px-6 py-3.5 font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white hover:border-white hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:cursor-not-allowed disabled:opacity-40">
+                <button type="button" onClick={startLive} disabled={!!problem} className="inline-flex items-center gap-2 border border-white/25 px-6 py-3.5 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-white hover:border-white hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:cursor-not-allowed disabled:opacity-40">
                   Race it live
                 </button>
                 <p className="max-w-md text-xs text-zinc-400">Running tests your plan against {RUNS} versions of the race with different luck. Finding the best strategy tries the quickest alternatives under the same luck, and shows when a safety car helps or hurts. Racing live puts every call in your hands, with a pit wall that plays out the rest of the race to advise.</p>
@@ -220,7 +230,7 @@ export default function StrategySim() {
             {optProgress !== null && <RaceProgress done={Math.round(optProgress * optimiseCost(7))} total={optimiseCost(7)} />}
             {foundNow && (
               <section key={optimised?.signature} aria-labelledby="sim-best" className="space-y-6">
-                <h2 id="sim-best" className="font-mono text-[11px] uppercase tracking-[0.35em] text-red-400">Best strategy and best case</h2>
+                <h2 id="sim-best" className="font-mono text-[11px] uppercase tracking-[0.1em] text-red-400">Best strategy and best case</h2>
                 <OptimiserPanel data={foundNow} total={circuit.laps} current={plan} onApply={(p) => setPlanEdit({ slug: circuit.slug, plan: p })} />
               </section>
             )}
@@ -229,7 +239,7 @@ export default function StrategySim() {
             )}
             {fresh && (
               <section key={fresh.id} aria-labelledby="sim-results" className="space-y-8">
-                <h2 id="sim-results" className="font-mono text-[11px] uppercase tracking-[0.35em] text-red-400">Results · {RUNS} races</h2>
+                <h2 id="sim-results" className="font-mono text-[11px] uppercase tracking-[0.1em] text-red-400">Results · {RUNS} races</h2>
                 <ResultsPanel mine={fresh.mine} reference={fresh.reference} referenceLabel={fresh.referenceLabel} whatIf={fresh.whatIf} runs={RUNS} findings={fresh.findings} />
                 <ShareButton
                   label="these simulator results"
@@ -243,7 +253,7 @@ export default function StrategySim() {
         </Swap>
 
         <details className="group glass p-5 md:p-7">
-          <summary className="cursor-pointer font-mono text-[11px] uppercase tracking-[0.35em] text-zinc-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-600">How this simulator works, and what is assumed</summary>
+          <summary className="cursor-pointer font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-600">How this simulator works, and what is assumed</summary>
           <div className="mt-6"><ModelCard model={model} /></div>
         </details>
       </div>
@@ -265,5 +275,5 @@ function AutoRun({ go, done }: { go: () => void; done: boolean }) {
 }
 
 function Head() {
-  return <PageHead kicker="STRATEGY SIMULATOR" title="Strategy" accent="lab" intro="Pick a circuit, a driver and the weather, plan the stops, then test the plan across hundreds of races or take the calls yourself. Built on tyre, fuel and heat behaviour fitted from real laps." />;
+  return <PageHead kicker="Play" title="Strategy" accent="lab" intro="Plan the pit stops, then test your strategy over hundreds of simulated races or make the calls live." />;
 }

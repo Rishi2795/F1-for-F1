@@ -20,6 +20,8 @@ from ..ratings.model import Params, RatingModel
 DNF_WINDOW = 40  # starts remembered per driver / team
 PRIOR_DNF = 0.10  # what a driver with no history is assumed to do
 NEUTRAL_FORM = 10.5
+QUALI_WINDOW = 5  # qualifying sessions remembered per driver
+MAX_QUALI_GAP = 4.0  # percent; a crash in Q1 should not define a driver
 MAX_PACE_GAP = 4.0  # seconds; a few slow outliers should not swamp the feature
 
 
@@ -44,7 +46,9 @@ class PStarter:
     classified: bool
     pace_gap: float | None  # seconds per lap behind the quickest driver, clean laps only
     quali_gap: float | None = None  # percent slower than the pole lap in qualifying
-    practice_gap: float | None = None  # percent off the quickest practice lap of the weekend
+    practice_gap: float | None = None  # percent off the quickest one-lap pace of the weekend (see practice.py)
+    last_gap: float | None = None  # the same in the latest practice session alone
+    points: float = 0.0  # scored in this race weekend, sprint included
 
 
 @dataclass(frozen=True)
@@ -69,13 +73,16 @@ class Feat:
     p_dnf: float
     team_pace_gap: float | None  # for display
     avg_finish: float | None  # for display
-    practice: float = 0.0  # -(percent off the quickest practice lap), relative to the field; 0 when unknown
-    team_practice: float = 0.0  # the same, averaged over the team's two cars
+    one_lap: float = 0.0  # -(percent off the weekend's quickest one-lap pace), relative to the field; 0 when unknown
+    last: float = 0.0  # the same, in the latest practice session
+    points: float = 0.0  # championship points as a share of the leader's, relative to the field
+    quali_form: float = 0.0  # -(average percent off pole lately), relative to the field
 
     def vector(self, with_grid: bool) -> list[float]:
         if with_grid:
-            return [self.rating, self.grid, self.quali, self.pace, self.form, self.practice, self.team_practice]
-        return [self.rating, self.pace, self.form, self.practice, self.team_practice]
+            return [self.rating, self.grid, self.quali, self.pace, self.form, self.one_lap, self.last,
+                    self.points, self.quali_form]
+        return [self.rating, self.pace, self.form, self.one_lap, self.last, self.points, self.quali_form]
 
 
 def load_timeline(publisher: Publisher, min_starters: int = 10) -> list[PRace]:
@@ -98,7 +105,9 @@ def load_timeline(publisher: Publisher, min_starters: int = 10) -> list[PRace]:
                     d.classified,
                     d.pace_gap_s,
                     d.quali_gap_pct,
-                    practice.get(d.driver_code),
+                    practice.one_lap.get(d.driver_code),
+                    practice.last.get(d.driver_code),
+                    (d.points or 0.0) + (d.sprint_points or 0.0),
                 )
                 for d in doc.drivers
             )
@@ -118,6 +127,13 @@ def _shrunk(history: list[int], weight: int) -> float:
     return (sum(history) + weight * PRIOR_DNF) / (len(history) + weight)
 
 
+def _behind(gaps: list[float | None]) -> list[float]:
+    """Each gap to the front as an advantage over the field's average (positive = quicker); 0 where it is unknown."""
+    known = [g for g in gaps if g is not None]
+    mean = sum(known) / len(known) if known else 0.0
+    return [0.0 if g is None else mean - g for g in gaps]
+
+
 class Tracker:
     def __init__(self, params: Params, config: Config | None = None) -> None:
         self.cfg = config or Config()
@@ -126,12 +142,17 @@ class Tracker:
         self.team_pace: dict[str, list[float]] = {}
         self.driver_dnf: dict[str, list[int]] = {}
         self.team_dnf: dict[str, list[int]] = {}
+        self.quali_gaps: dict[str, list[float]] = {}
+        self.points: dict[str, float] = {}  # this season's championship so far
+        self.season: int | None = None
 
     def clone(self) -> Tracker:
         return copy.deepcopy(self)
 
     def start_season(self, season: int) -> None:
         self.model.start_season(season)
+        if season != self.season:
+            self.season, self.points = season, {}
 
     # -- reading ------------------------------------------------------------------------------------------
     def features(self, starters: tuple[PStarter, ...], *, grid_known: bool) -> list[Feat]:
@@ -144,17 +165,14 @@ class Tracker:
         field_mean = sum(known) / len(known) if known else 0.0
         q_known = [s.quali_gap for s in starters if s.quali_gap is not None]
         q_mean = sum(q_known) / len(q_known) if q_known else 0.0
-        p_known = [s.practice_gap for s in starters if s.practice_gap is not None]
-        p_mean = sum(p_known) / len(p_known) if p_known else 0.0
-        team_practice: dict[str, list[float]] = {}
-        for s in starters:
-            if s.practice_gap is not None:
-                team_practice.setdefault(s.key, []).append(s.practice_gap)
+        one_lap = _behind([s.practice_gap for s in starters])
+        last = _behind([s.last_gap for s in starters])
+        leader = max(self.points.values(), default=0.0)
+        points = _behind([-self.points.get(s.code, 0.0) / leader if leader else None for s in starters])
+        recent = [self.quali_gaps.get(s.code) for s in starters]
+        quali_form = _behind([sum(h) / len(h) if h else None for h in recent])
         out: list[Feat] = []
-        for s in starters:
-            own = s.practice_gap if s.practice_gap is not None else p_mean
-            mates = team_practice.get(s.key)
-            team_own = sum(mates) / len(mates) if mates else p_mean
+        for i, s in enumerate(starters):
             gap = team_gap[s.key]
             finishes = self.finishes.get(s.code)
             avg = sum(finishes) / len(finishes) if finishes else None
@@ -174,8 +192,10 @@ class Tracker:
                     p_dnf,
                     gap,
                     avg,
-                    -(own - p_mean),
-                    -(team_own - p_mean),
+                    one_lap[i],
+                    last[i],
+                    points[i],
+                    quali_form[i],
                 )
             )
         return out
@@ -186,6 +206,10 @@ class Tracker:
         for s in race.starters:
             if s.classified and s.finish is not None:
                 self.finishes[s.code] = (self.finishes.get(s.code, []) + [s.finish])[-self.cfg.form_window :]
+            if s.quali_gap is not None:
+                recent = self.quali_gaps.get(s.code, []) + [min(s.quali_gap, MAX_QUALI_GAP)]
+                self.quali_gaps[s.code] = recent[-QUALI_WINDOW:]
+            self.points[s.code] = self.points.get(s.code, 0.0) + s.points
             out = 0 if s.classified else 1
             self.driver_dnf[s.code] = (self.driver_dnf.get(s.code, []) + [out])[-DNF_WINDOW:]
             self.team_dnf[s.key] = (self.team_dnf.get(s.key, []) + [out])[-DNF_WINDOW * 2 :]

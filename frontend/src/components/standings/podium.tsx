@@ -67,8 +67,8 @@ export function Podium({ entries, leaderPoints }: { entries: PodiumEntry[]; lead
             <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px]" style={{ backgroundColor: e.color }} />
             <div className="relative z-10 flex h-full flex-col p-2.5 sm:p-5">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                <span className="rounded-sm border border-white/20 px-1.5 py-0.5 text-[10px] font-semibold tracking-widest text-zinc-200 sm:px-2.5 sm:text-xs">P{e.position ?? i + 1}</span>
-                <span className="text-[10px] text-zinc-400 sm:text-xs">
+                <span className="rounded-sm border border-white/20 px-1.5 py-0.5 text-[11px] font-semibold tracking-widest text-zinc-200 sm:px-2.5 sm:text-xs">P{e.position ?? i + 1}</span>
+                <span className="text-[11px] text-zinc-400 sm:text-xs">
                   {e.wins}
                   <span className="hidden sm:inline"> {e.wins === 1 ? "win" : "wins"}</span>
                   <span className="sm:hidden">W</span>
@@ -104,17 +104,17 @@ export function Podium({ entries, leaderPoints }: { entries: PodiumEntry[]; lead
               <div className={`min-w-0 ${img || withPictures ? "pt-1" : "mt-auto pt-6 sm:pt-10"}`}>
                 <h3 className={`line-clamp-3 break-words font-extrabold leading-tight tracking-tight text-white sm:line-clamp-2 ${lead ? "text-sm sm:text-2xl lg:text-3xl" : "text-xs sm:text-xl"}`}>{e.label}</h3>
                 {e.sublabel && (
-                  <p className="mt-0.5 flex items-start gap-1.5 text-[10px] leading-tight text-zinc-400 sm:items-center sm:gap-2 sm:truncate sm:text-sm">
+                  <p className="mt-0.5 flex items-start gap-1.5 text-[11px] leading-tight text-zinc-400 sm:items-center sm:gap-2 sm:truncate sm:text-sm">
                     <span aria-hidden="true" className="mt-0.5 inline-block h-2 w-2 shrink-0 rounded-full sm:mt-0" style={{ backgroundColor: e.color }} />
                     {e.sublabel}
                   </p>
                 )}
                 <p className="mt-2 flex items-baseline gap-1 sm:mt-4 sm:gap-2">
                   <Points value={e.points} className={`font-serif leading-none text-white ${lead ? "text-3xl sm:text-6xl md:text-7xl" : "text-2xl sm:text-5xl"}`} />
-                  <span className="text-[10px] text-zinc-400 sm:text-sm">pts</span>
+                  <span className="text-[11px] text-zinc-400 sm:text-sm">pts</span>
                 </p>
                 {!lead && (
-                  <p className="mt-1 text-[10px] text-zinc-400 sm:mt-2 sm:text-sm">
+                  <p className="mt-1 text-[11px] text-zinc-400 sm:mt-2 sm:text-sm">
                     −{leaderPoints - e.points}<span className="hidden sm:inline"> behind the leader</span>
                   </p>
                 )}

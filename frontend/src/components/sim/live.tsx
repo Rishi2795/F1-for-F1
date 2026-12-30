@@ -143,7 +143,7 @@ export function LiveRace({ model, circuit, race, onExit, onAgain }: { model: Sim
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-2 z-30 flex justify-center">
         <AnimatePresence>
           {toast && (
-            <motion.p key={toast} initial={still ? false : { opacity: 0, y: -14, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={still ? undefined : { opacity: 0, y: -10 }} transition={{ duration: 0.25 }} className="rounded-sm border border-white/25 bg-black/85 px-4 py-2 font-mono text-xs uppercase tracking-[0.25em] text-white backdrop-blur">
+            <motion.p key={toast} initial={still ? false : { opacity: 0, y: -14, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={still ? undefined : { opacity: 0, y: -10 }} transition={{ duration: 0.25 }} className="rounded-sm border border-white/25 bg-black/85 px-4 py-2 font-mono text-xs uppercase tracking-[0.1em] text-white backdrop-blur">
               {toast}
             </motion.p>
           )}
@@ -153,13 +153,13 @@ export function LiveRace({ model, circuit, race, onExit, onAgain }: { model: Sim
         <p className="font-serif text-4xl leading-none text-white" aria-label={`Lap ${race.lap} of ${total}`}>
           {Math.min(race.lap + (race.finished ? 0 : 1), total)}<span className="text-xl text-zinc-400">/{total}</span>
         </p>
-        <span className={`rounded-sm border px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.25em] ${flag === "sc" ? "border-amber-400 bg-amber-400/15 text-amber-300" : flag === "vsc" ? "border-yellow-300/70 text-yellow-200" : "border-emerald-400/60 text-emerald-300"} ${race.suspended ? "!border-red-500 !bg-red-500/15 !text-red-300" : ""}`}>
+        <span className={`rounded-sm border px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.1em] ${flag === "sc" ? "border-amber-400 bg-amber-400/15 text-amber-300" : flag === "vsc" ? "border-yellow-300/70 text-yellow-200" : "border-emerald-400/60 text-emerald-300"} ${race.suspended ? "!border-red-500 !bg-red-500/15 !text-red-300" : ""}`}>
           {race.finished ? "Finished" : race.suspended ? "Red flag" : flag === "sc" ? "Safety car" : flag === "vsc" ? "Virtual SC" : "Green"}
         </span>
-        <span className="rounded-sm border border-white/15 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.25em] text-zinc-200">
+        <span className="rounded-sm border border-white/15 px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-200">
           {wet < 0.08 ? "Dry" : wet < 0.35 ? "Damp" : wet < 0.7 ? "Wet" : "Very wet"}
         </span>
-        {rainSoon && !race.finished && <span className="rounded-sm border border-blue-400/60 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.25em] text-blue-300">Rain on the radar</span>}
+        {rainSoon && !race.finished && <span className="rounded-sm border border-blue-400/60 px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.1em] text-blue-300">Rain on the radar</span>}
         <div className="ml-auto flex flex-wrap items-center gap-2">
           {!race.finished && (
             <>
@@ -190,7 +190,7 @@ export function LiveRace({ model, circuit, race, onExit, onAgain }: { model: Sim
             exit={still ? undefined : { opacity: 0, height: 0 }}
             className="overflow-hidden"
           >
-            <div className={`sim-pulse border px-4 py-3 font-mono text-xs uppercase tracking-[0.3em] ${flag === "sc" ? "border-amber-400 bg-amber-400/15 text-amber-200" : "border-yellow-300/60 bg-yellow-300/10 text-yellow-100"}`}>
+            <div className={`sim-pulse border px-4 py-3 font-mono text-xs uppercase tracking-[0.1em] ${flag === "sc" ? "border-amber-400 bg-amber-400/15 text-amber-200" : "border-yellow-300/60 bg-yellow-300/10 text-yellow-100"}`}>
               {flag === "sc" ? "Safety car · the field bunches up, a pit stop costs about half as much" : "Virtual safety car · hold your delta"}
             </div>
           </motion.div>
@@ -201,7 +201,7 @@ export function LiveRace({ model, circuit, race, onExit, onAgain }: { model: Sim
         <section aria-label="Result" className="glass relative space-y-4 overflow-hidden border-l-2 border-red-500 p-5">
           <ChequeredStrip />
           {podium && <Confetti />}
-          <p className="font-mono text-[10px] uppercase tracking-[0.35em] text-red-400">Chequered flag</p>
+          <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-red-400">Chequered flag</p>
           <motion.p initial={still ? false : { scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 260, damping: 16 }} className="origin-left font-serif text-3xl text-white sm:text-5xl">{myResult.dnf ? "Retired" : myResult.dsq ? "Disqualified" : `P${myResult.position}`}</motion.p>
           <p className="text-zinc-300">
             {myResult.dnf ? `Out on lap ${myResult.dnf}. It happens: retirements are random in this model.` : myResult.dsq ? "A dry race needs two different dry compounds." : `${myResult.gap === 0 ? "You won" : fmtGap(myResult.gap) + " behind the winner"} · ${myResult.stops} ${myResult.stops === 1 ? "stop" : "stops"} · ${fmtRace(myResult.total)}`}
@@ -219,7 +219,7 @@ export function LiveRace({ model, circuit, race, onExit, onAgain }: { model: Sim
         <div className="min-w-0 overflow-x-auto">
           <table className="w-full min-w-[26rem] border-collapse text-left text-sm">
             <caption className="sr-only">Running order</caption>
-            <thead><tr className="font-mono text-[10px] uppercase tracking-[0.25em] text-zinc-400">
+            <thead><tr className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">
               <th scope="col" className="py-2 pr-2 font-normal">Pos</th>
               <th scope="col" className="py-2 pr-2 font-normal">Driver</th>
               <th scope="col" className="py-2 pr-2 font-normal">Tyre</th>
@@ -230,8 +230,8 @@ export function LiveRace({ model, circuit, race, onExit, onAgain }: { model: Sim
             <tbody>
               {rows.map((r, i) => (
                 <motion.tr key={r.code} layout={!still} transition={{ type: "spring", stiffness: 420, damping: 40 }} className={`border-t border-white/10 ${r.player ? "bg-white/[0.08]" : ""} ${r.out ? "opacity-50" : ""}`} aria-current={r.player ? "true" : undefined}>
-                  <td className="py-1.5 pr-2 font-mono tabular-nums text-zinc-200">{i + 1}{!r.out && r.change !== 0 && <span className={`ml-1 text-[10px] ${r.change > 0 ? "text-emerald-400" : "text-red-400"}`} aria-label={`${r.change > 0 ? "up" : "down"} ${Math.abs(r.change)}`}>{r.change > 0 ? "▲" : "▼"}{Math.abs(r.change)}</span>}</td>
-                  <td className="py-1.5 pr-2 text-white"><span aria-hidden="true" className="mr-2 inline-block h-3.5 w-1 rounded-full align-middle" style={{ backgroundColor: r.color ?? "#888" }} />{r.code}{r.player && <span className="ml-2 font-mono text-[9px] uppercase tracking-widest text-red-400">you</span>}</td>
+                  <td className="py-1.5 pr-2 font-mono tabular-nums text-zinc-200">{i + 1}{!r.out && r.change !== 0 && <span className={`ml-1 text-[11px] ${r.change > 0 ? "text-emerald-400" : "text-red-400"}`} aria-label={`${r.change > 0 ? "up" : "down"} ${Math.abs(r.change)}`}>{r.change > 0 ? "▲" : "▼"}{Math.abs(r.change)}</span>}</td>
+                  <td className="py-1.5 pr-2 text-white"><span aria-hidden="true" className="mr-2 inline-block h-3.5 w-1 rounded-full align-middle" style={{ backgroundColor: r.color ?? "#888" }} />{r.code}{r.player && <span className="ml-2 font-mono text-[11px] uppercase tracking-widest text-red-400">you</span>}</td>
                   <td className="py-1.5 pr-2">
                     {r.out ? <span className="font-mono text-xs text-zinc-400">OUT</span> : <span className="inline-flex items-center gap-1.5"><Tyre compound={r.compound} size={18} /><span className="sr-only">{NAMES[r.compound]}, </span><span className="font-mono text-xs tabular-nums text-zinc-300">{r.age}</span></span>}
                   </td>
@@ -267,13 +267,13 @@ export function LiveRace({ model, circuit, race, onExit, onAgain }: { model: Sim
                 )}
               </div>
               <div>
-                <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">Engine mode</p>
+                <p className="mb-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">Engine mode</p>
                 <div role="group" aria-label="Engine mode" className="flex gap-2">
                   {(Object.keys(model.modes_assumed) as ModeKey[]).map((k) => <button key={k} type="button" aria-pressed={mode === k} onClick={() => setMode(k)} className={`${chip(mode === k)} !px-3`}>{model.modes_assumed[k].label}</button>)}
                 </div>
               </div>
               <div>
-                <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">Box at the end of this lap for</p>
+                <p className="mb-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">Box at the end of this lap for</p>
                 <div role="group" aria-label="Pit stop" className="flex flex-wrap gap-2">
                   {TYRES.map((c) => (
                     <button key={c} type="button" aria-pressed={pit === c} aria-label={`Box for ${NAMES[c]}`} title={NAMES[c]} onClick={() => setPit(pit === c ? null : c)} className={`grid h-11 w-11 place-items-center rounded-full border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 ${pit === c ? "border-white bg-white/15" : "border-white/15 hover:bg-white/10"}`}>
@@ -284,9 +284,9 @@ export function LiveRace({ model, circuit, race, onExit, onAgain }: { model: Sim
                 <p className="mt-2 text-xs text-zinc-400">{pit ? `Boxing for ${NAMES[pit].toLowerCase()}s. Tap again to cancel.` : flag !== "green" ? "A stop under the safety car costs about half as much." : "Pick a tyre to pit at the end of this lap."}</p>
               </div>
               <div>
-                <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">Or plan a stop</p>
+                <p className="mb-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">Or plan a stop</p>
                 {queue ? (
-                  <p className="flex items-center gap-3 text-sm text-zinc-200"><Tyre compound={queue.tyre} size={20} /> Box for {NAMES[queue.tyre].toLowerCase()}s at lap {queue.lap}<button type="button" onClick={() => setQueue(null)} className="font-mono text-[10px] uppercase tracking-widest text-zinc-300 underline-offset-4 hover:text-white hover:underline">Cancel</button></p>
+                  <p className="flex items-center gap-3 text-sm text-zinc-200"><Tyre compound={queue.tyre} size={20} /> Box for {NAMES[queue.tyre].toLowerCase()}s at lap {queue.lap}<button type="button" onClick={() => setQueue(null)} className="font-mono text-[11px] uppercase tracking-widest text-zinc-300 underline-offset-4 hover:text-white hover:underline">Cancel</button></p>
                 ) : (
                   <div className="flex flex-wrap items-center gap-2 text-sm text-zinc-300">
                     Box in
@@ -306,7 +306,7 @@ export function LiveRace({ model, circuit, race, onExit, onAgain }: { model: Sim
           )}
           {!race.finished && <ControlCard disabled={race.suspended || race.lap < 1} scLaps={scLaps} onScLaps={setScLaps} onSc={() => control(() => race.deploy("sc", scLaps))} onVsc={() => control(() => race.deploy("vsc", 2))} onRed={() => control(() => race.callRedFlag())} />}
           <section aria-label="Race log" className="glass p-5">
-            <h3 className="mb-2 font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">Race log</h3>
+            <h3 className="mb-2 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">Race log</h3>
             <ul className="max-h-48 space-y-1 overflow-y-auto text-sm text-zinc-200">
               {race.feed.length === 0 && <li className="text-zinc-400">Lights out when you press play.</li>}
               {[...race.feed].reverse().map((e, i) => <li key={i}><span className="font-mono text-xs text-zinc-400">L{e.lap}</span> {e.text}</li>)}

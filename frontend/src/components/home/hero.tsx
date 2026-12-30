@@ -1,7 +1,7 @@
 import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { useRef, type MouseEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { SpeedArt } from "./speedart";
+import { hideBroken } from "../../lib/images";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -10,7 +10,9 @@ const Hero = () => {
   const section = useRef<HTMLElement>(null);
   const still = useReducedMotion();
   const assets = {
+    desktopBg: "https://media.formula1.com/image/upload/c_lfill,w_3392/q_auto/v1740000000/fom-website/2026%20regulations/2026_Explainer_FIA_Front_3_4_1920x1080.webp",
     desktopCutout: "/f1_new-hd.webp",
+    mobileBg: "https://www.autohebdo.fr/wp-content/uploads/2025/12/G8X2yH-WAAAtXkx.jpg",
     mobileCutout: "/top_down-f1.webp",
   };
 
@@ -48,7 +50,8 @@ const Hero = () => {
         {/* The shifted background would leave a hard edge at the top: blend it into the page */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-[3] h-44 bg-gradient-to-b from-black via-black/80 to-transparent" />
 
-        {/* The backdrop and the car move as ONE block (entrance, scroll, pointer). */}
+        {/* Background photo and car cutout are the same shot, one baked into the other: they are drawn at exactly the same size and
+            position and move as ONE block (entrance, scroll, pointer). Moving them separately shows a ghost second car. */}
         <motion.div style={{ x: carX, y: carY, scale: carScale, opacity: carOpacity }} className="pointer-events-none absolute inset-x-0 -bottom-[100px] top-[100px] z-[1]">
           <motion.div
             style={{ y: carShift }}
@@ -57,7 +60,7 @@ const Hero = () => {
             transition={{ opacity: { duration: 1.1, delay: 0.25, ease: "easeOut" }, x: { duration: 1.5, delay: 0.25, ease: EASE } }}
             className="relative h-full w-full"
           >
-            <SpeedArt className="absolute inset-0 h-full w-full opacity-60" />
+            <img src={assets.desktopBg} referrerPolicy="no-referrer" onError={hideBroken} className="absolute inset-0 h-full w-full object-cover object-center brightness-[0.25]" alt="" />
             {/* a soft red rim light between the photo and the cutout, so it glows behind the car, not over it */}
             <motion.div aria-hidden="true" className="absolute bottom-[8%] left-[18%] z-10 h-[40%] w-[62%] bg-[radial-gradient(closest-side,rgba(185,28,28,0.34),transparent)]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 2.4, delay: 0.7, ease: "easeOut" }} />
             <img src={assets.desktopCutout} className="absolute inset-0 z-20 h-full w-full object-cover object-center drop-shadow-[0_30px_60px_rgba(0,0,0,1)]" alt="A 2026-era Formula 1 car" />
@@ -100,10 +103,10 @@ const Hero = () => {
           </h2>
         </motion.div>
 
-        {/* Same rule as desktop: backdrop and car move together */}
+        {/* Same rule as desktop: photo and cutout are one shot and move together */}
         <motion.div style={{ y: carY, scale: carScale, opacity: carOpacity }} className="pointer-events-none absolute inset-0 z-10">
           <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.3, delay: 0.25, ease: EASE }} className="relative h-full w-full">
-            <SpeedArt seed={2} className="absolute inset-0 h-full w-full opacity-60" />
+            <img src={assets.mobileBg} referrerPolicy="no-referrer" onError={hideBroken} className="absolute inset-0 h-full w-full object-cover brightness-[0.4]" alt="" />
             <img src={assets.mobileCutout} className="absolute inset-0 h-full w-full object-cover object-center" alt="A Formula 1 car seen from above" />
           </motion.div>
         </motion.div>
@@ -115,8 +118,8 @@ const Hero = () => {
       <div className="relative z-30 w-full min-h-[100dvh] flex flex-col p-8 pointer-events-none">
         <motion.div style={{ opacity: cueOpacity }} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 1.5, ease: EASE }} className="mt-auto pb-44 md:pb-12 flex justify-center md:justify-start">
           <button onClick={() => navigate("/explore")} className="group flex flex-col items-center md:items-start gap-2 pointer-events-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-red-600">
-            <span className="flex items-center gap-3 text-[10px] font-black italic text-red-500 tracking-[0.5em] uppercase">
-              Start_exploring
+            <span className="flex items-center gap-3 text-[11px] font-black italic text-red-500 tracking-[0.1em] uppercase">
+              Start exploring
               <motion.span aria-hidden="true" animate={still ? undefined : { x: [0, 6, 0] }} transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}>→</motion.span>
             </span>
             <div className="w-12 h-[1px] bg-red-600/40 group-hover:w-24 transition-all duration-500" />

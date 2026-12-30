@@ -14,11 +14,11 @@ const DATA = process.env.SIM_DATA ?? resolve(__dirname, "../../backend/data/publ
 const json = <T>(path: string) => JSON.parse(readFileSync(resolve(DATA, path), "utf-8")) as T;
 const TUNE = 2024;
 const TEST = [2025, 2026];
-const GRID = { formS: [0.3, 0.38, 0.5, 0.65], traffic: [1, 2, 3.5, 6], pass: [0, 1.8, 2.4, 3, 4, 5] };
+const GRID = { formS: [0.2, 0.35, 0.5], traffic: [1, 2, 3.5, 5], pass: [1.8, 2.4, 3, 4] };
 /** The values the simulator used before it was ever tested against a race. */
 const UNFITTED: Tuning = { formS: 0.38, traffic: 1, dnfP: 0.07, pass: 0 };
 
-function replays(model: SimModel): Map<number, Replay[]> {
+function replays(model: SimModel, useQualifying = true): Map<number, Replay[]> {
   const out = new Map<number, Replay[]>();
   const history: RaceDoc[] = [];
   for (const season of [TUNE - 1, TUNE, ...TEST]) {
@@ -26,7 +26,7 @@ function replays(model: SimModel): Map<number, Replay[]> {
       if (!existsSync(resolve(DATA, `seasons/${season}/race_${round}.json`))) continue;
       const race = json<RaceDoc>(`seasons/${season}/race_${round}.json`);
       const circuit = model.circuits.find((c) => c.slug === slugify(race.location));
-      const replay = circuit && season >= TUNE ? buildReplay(model, circuit, race, history) : null;
+      const replay = circuit && season >= TUNE ? buildReplay(model, circuit, race, history, useQualifying) : null;
       if (replay) out.set(season, [...(out.get(season) ?? []), replay]);
       history.push(race);
     }
@@ -58,24 +58,36 @@ describe.runIf(process.env.SIM_BACKTEST)("simulator against real races", () => {
     }
     const dnfP = Number((out / starts).toFixed(3));
 
+    // Passing and traffic are facts about racing, so one setting must hold both when qualifying has just shown the cars' pace and
+    // when only recent form is known. How sure we are of that pace differs, so the spread is fitted for each.
+    const early = replays(model, false);
+    const loss = (races: Replay[], tuning: Tuning) => {
+      const m = mean(races.map((r) => scoreReplay(model, r, 100, tuning)));
+      return m.places / 3 + m.winner_log_loss / 2; // both matter; each scaled to the size of its own differences
+    };
     let best: Tuning = { ...UNFITTED, dnfP };
+    let formEarly = best.formS;
     let bestLoss = Infinity;
-        for (const formS of GRID.formS) {
-      for (const traffic of GRID.traffic) for (const pass of GRID.pass) {
-        const tuning = { formS, traffic, dnfP, pass };
-        const m = mean(tune.map((r) => scoreReplay(model, r, 120, tuning)));
-        // places and winner odds both matter; each is scaled to the size of its own differences
-        const loss = m.places / 3 + m.winner_log_loss / 2;
-        if (loss < bestLoss) [best, bestLoss] = [tuning, loss];
+    for (const traffic of GRID.traffic) {
+      for (const pass of GRID.pass) {
+        const pick = (races: Replay[]) => GRID.formS.map((formS) => ({ formS, loss: loss(races, { formS, traffic, pass, dnfP }) })).reduce((a, b) => (b.loss < a.loss ? b : a));
+        const late = pick(tune);
+        const soon = pick(early.get(TUNE) as Replay[]);
+        if (late.loss + soon.loss < bestLoss) {
+          best = { formS: late.formS, traffic, pass, dnfP };
+          formEarly = soon.formS;
+          bestLoss = late.loss + soon.loss;
+        }
       }
     }
+    const beforeQualifying = mean(TEST.flatMap((s) => early.get(s) ?? []).map((r) => scoreReplay(model, r, 400, { ...best, formS: formEarly })));
     const before = mean(test.map((r) => scoreReplay(model, r, 400, UNFITTED)));
     const after = mean(test.map((r) => scoreReplay(model, r, 400, best)));
     // eslint-disable-next-line no-console
-    console.log(JSON.stringify({ best, tune_races: tune.length, before, after }));
+    console.log(JSON.stringify({ best, formEarly, beforeQualifying, tune_races: tune.length, before, after }));
     writeFileSync(
       resolve(__dirname, "../src/lib/sim/validation.json"),
-      JSON.stringify({ tune_season: TUNE, test_seasons: TEST, tune_races: tune.length, fitted: best, before, after }, null, 2) + "\n",
+      JSON.stringify({ tune_season: TUNE, test_seasons: TEST, tune_races: tune.length, fitted: { ...best, formEarly }, before, after, before_qualifying: beforeQualifying }, null, 2) + "\n",
     );
     expect(test.length).toBeGreaterThan(10);
   });

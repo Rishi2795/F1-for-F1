@@ -37,14 +37,13 @@ export default function Ratings() {
     <div className="min-h-screen pb-32 pt-10 md:pt-12 text-zinc-300">
       <div className="page space-y-10">
         <header className="f1-rise max-w-3xl">
-          <p className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.4em] text-zinc-400">
+          <p className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">
             <span aria-hidden="true" className="h-2 w-2 bg-red-600" />
-            REGISTRY // RATINGS
+            Analyse
           </p>
           <h1 className="mt-4 text-5xl font-black uppercase italic leading-[0.95] tracking-tighter text-white md:text-7xl">Driver or <span className="text-red-500">car?</span></h1>
           <p className="mt-4 text-lg text-zinc-300">
-            A race result is part driver, part car. Using every result since 2020, we separate the two, so you can see how much of
-            each driver's results comes from them and how much from the car. Strategy, reliability and luck matter too: this is a guide, not a verdict on anyone.
+            We split every result since 2020 into driver and car, so you can see who really makes the difference. A guide, not a verdict on anyone.
           </p>
           <p className="mt-2 text-sm text-zinc-500">
             {data && `Up to date after the ${data.season} season's round ${data.round}. `}
@@ -92,9 +91,9 @@ export default function Ratings() {
                     <th scope="col" className="px-4 py-4">RANK</th>
                     <th scope="col" className={TH}>DRIVER</th>
                     <th scope="col" className={`${TH} hidden md:table-cell`}>TEAM</th>
-                    <th scope="col" className={`${TH} hidden text-right sm:table-cell`}>AS_A_DRIVER</th>
+                    <th scope="col" className={`${TH} hidden text-right sm:table-cell`}>AS A DRIVER</th>
                     <th scope="col" className={`${TH} hidden text-right sm:table-cell`}>CAR</th>
-                    <th scope="col" className="px-4 py-4 text-right">VERDICT</th>
+                    <th scope="col" className="hidden px-4 py-4 text-right sm:table-cell">VERDICT</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -103,12 +102,13 @@ export default function Ratings() {
                       <td className="px-4 py-3"><Pos n={i + 1} /></td>
                       <td className={TD}>
                         <DriverCell name={v.entry.name} code={v.entry.code} color={v.entry.team_color ?? null} team={v.entry.team} />
-                        {v.entry.provisional && <span className="ml-4 font-mono text-[10px] uppercase tracking-widest text-red-400">STILL_LEARNING</span>}
+                        <span className="mt-1 block pl-4 text-xs text-zinc-400 sm:hidden">{VERDICT_TEXT[v.verdict].label}</span>
+                        {v.entry.provisional && <span className="ml-4 font-mono text-[11px] uppercase tracking-widest text-red-400">STILL LEARNING</span>}
                       </td>
                       <td className={`${TD} hidden text-zinc-400 md:table-cell`}>{v.entry.team}</td>
                       <td className={`${TD} hidden text-right text-zinc-300 sm:table-cell`}>{ordinal(v.driverRank)}</td>
                       <td className={`${TD} hidden text-right text-zinc-300 sm:table-cell`}>{ordinal(v.carRank)}</td>
-                      <td className="px-4 py-3 text-right">
+                      <td className="hidden px-4 py-3 text-right sm:table-cell">
                         <span title={VERDICT_TEXT[v.verdict].meaning} className={`inline-block whitespace-nowrap rounded-sm border px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider ${VERDICT_STYLE[v.verdict]}`}>
                           {VERDICT_TEXT[v.verdict].label}
                         </span>

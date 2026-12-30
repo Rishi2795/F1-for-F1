@@ -19,7 +19,7 @@ export function ToolCarousel({ tools }: { tools: CarouselTool[] }) {
   const [turn, setTurn] = useState(0); // whole turns of one card; may run past n so the ring can keep spinning one way
   const [drag, setDrag] = useState(0); // degrees, while a finger or mouse is down
   const [size, setSize] = useState({ w: 340, ring: 560 });
-  const pointer = useRef<{ x: number; id: number; moved: boolean } | null>(null);
+  const pointer = useRef<{ x: number; last: number; id: number; moved: boolean } | null>(null);
   const active = mod(turn, n);
 
   // card width follows the screen; the ring's radius is whatever lets n cards of that width sit side by side with a little air
@@ -81,12 +81,13 @@ export function ToolCarousel({ tools }: { tools: CarouselTool[] }) {
   };
 
   const down = (e: PointerEvent) => {
-    pointer.current = { x: e.clientX, id: e.pointerId, moved: false };
+    pointer.current = { x: e.clientX, last: e.clientX, id: e.pointerId, moved: false };
   };
   const move = (e: PointerEvent) => {
     const p = pointer.current;
     if (!p || p.id !== e.pointerId) return;
-    const dx = e.clientX - p.x;
+    p.last = e.clientX;
+    const dx = p.last - p.x;
     if (Math.abs(dx) > 6 && !p.moved) {
       p.moved = true;
       stage.current?.setPointerCapture(e.pointerId);
@@ -96,7 +97,9 @@ export function ToolCarousel({ tools }: { tools: CarouselTool[] }) {
   const up = (e: PointerEvent) => {
     const p = pointer.current;
     if (!p || p.id !== e.pointerId) return;
-    if (p.moved) setTurn((t) => t - Math.round(drag / step));
+    // from the pointer itself, not from `drag`: on a slow phone the last moves may not have been drawn yet when the finger lifts
+    const cards = Math.round(((p.last - p.x) * DRAG_DEG_PER_PX) / step);
+    if (p.moved) setTurn((t) => t - cards);
     setDrag(0);
     // a drag must not count as a click on the card under the finger
     window.setTimeout(() => (pointer.current = null), 0);
@@ -108,7 +111,7 @@ export function ToolCarousel({ tools }: { tools: CarouselTool[] }) {
   return (
     <section aria-roledescription="carousel" aria-label="Pit wall tools" className="space-y-4">
       <div className="flex items-center justify-between gap-4">
-        <p className="font-mono text-xs uppercase tracking-[0.3em] text-zinc-400" aria-live="polite">
+        <p className="font-mono text-xs uppercase tracking-[0.1em] text-zinc-400" aria-live="polite">
           <span className="text-white">{String(active + 1).padStart(2, "0")}</span> / {String(n).padStart(2, "0")} · {tools[active]?.title}
         </p>
         <div className="flex gap-2">
@@ -159,7 +162,7 @@ export function ToolCarousel({ tools }: { tools: CarouselTool[] }) {
               >
                 <Link
                   to={t.to}
-                  onFocus={() => goTo(i)}
+                  onFocus={() => { if (!pointer.current) goTo(i); }} // keyboard only: pressing a card to drag must not turn the ring to it
                   onClickCapture={(e) => { if (pointer.current?.moved) e.preventDefault(); }}
                   draggable={false}
                   style={{ "--accent": accent, backgroundImage: `radial-gradient(circle at 15% 0%, ${accent}30, transparent 55%), radial-gradient(circle at 100% 100%, ${accent}14, transparent 50%)` } as CSSProperties}
@@ -167,15 +170,15 @@ export function ToolCarousel({ tools }: { tools: CarouselTool[] }) {
                 >
                   <span aria-hidden="true" className="pointer-events-none absolute -bottom-6 -right-2 select-none font-serif text-[9rem] leading-none text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.12)]">{String(i + 1).padStart(2, "0")}</span>
                   <span className="relative flex items-center justify-between">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.4em] text-zinc-400">REF_{String(i + 1).padStart(2, "0")}</span>
+                    <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">{String(i + 1).padStart(2, "0")}</span>
                     <span className="grid h-11 w-11 place-items-center rounded-full border" style={{ borderColor: accent, color: accent, backgroundColor: `${accent}1a` }}><t.Icon aria-hidden="true" size={20} strokeWidth={1.8} /></span>
                   </span>
                   <span className="relative block">
                     <span className="block text-2xl font-black uppercase italic leading-none tracking-tighter text-white sm:text-3xl">{t.title}</span>
                     <span className="mt-3 block text-sm text-zinc-300 sm:text-base">{t.question}</span>
-                    {t.teaser && <span className="mt-4 inline-block rounded-sm border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.2em]" style={{ borderColor: `${accent}88`, color: accent }}>{t.teaser}</span>}
+                    {t.teaser && <span className="mt-4 inline-block rounded-sm border px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.1em]" style={{ borderColor: `${accent}88`, color: accent }}>{t.teaser}</span>}
                   </span>
-                  <span className="relative flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">
+                  <span className="relative flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">
                     <span className="h-px flex-1 bg-white/10" aria-hidden="true" />
                     <span className="ml-3 text-white transition-transform duration-300 group-hover:translate-x-1">OPEN →</span>
                   </span>
@@ -188,7 +191,7 @@ export function ToolCarousel({ tools }: { tools: CarouselTool[] }) {
 
       <div role="group" aria-label="Jump to a tool" className="flex flex-wrap justify-center gap-2">
         {tools.map((t, i) => (
-          <button key={t.to} type="button" aria-current={i === active ? "true" : undefined} onClick={() => goTo(i)} className={`rounded-full border px-3.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.2em] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 ${i === active ? "border-white bg-white text-black" : "border-white/15 text-zinc-300 hover:border-white/60 hover:text-white"}`}>
+          <button key={t.to} type="button" aria-current={i === active ? "true" : undefined} onClick={() => goTo(i)} className={`rounded-full border px-3.5 py-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.1em] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 ${i === active ? "border-white bg-white text-black" : "border-white/15 text-zinc-300 hover:border-white/60 hover:text-white"}`}>
             {t.title}
           </button>
         ))}

@@ -30,6 +30,22 @@ test.describe("schedule, news and possible standings", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
 
+  test("on a phone a finished season says so and opens on its last race", async ({ page }) => {
+    await page.route("**/api/seasons/2026/races", async (route) => {
+      const response = await route.fetch();
+      const body = await response.json();
+      for (const r of body.races) if (r.data_status === "scheduled") r.data_status = "ok";
+      await route.fulfill({ response, json: body });
+    });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/schedule");
+    await expect(page.getByText("The 2026 season is complete.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "UPCOMING" })).toHaveCount(0);
+    const deck = page.getByRole("list", { name: /Rounds, swipe sideways/ });
+    await deck.scrollIntoViewIfNeeded();
+    await expect(deck.locator("li").filter({ hasText: "Abu Dhabi" })).toBeInViewport();
+  });
+
   test("the full race list is one tap from the calendar, and back", async ({ page }) => {
     await page.goto("/schedule");
     const tabs = page.getByRole("navigation", { name: "Races" });
@@ -158,4 +174,24 @@ test.describe("schedule, news and possible standings", () => {
     expect(colours.length).toBeGreaterThan(1);
     for (const n of colours) expect(n).toBe(1); // one colour per publisher
   });
+});
+
+test("the pit wall ring follows a quick flick on a slow phone, even while it is still turning", async ({ page }) => {
+  await page.goto("/pitwall");
+  const region = page.getByRole("region", { name: "Pit wall tools" });
+  const ring = page.getByLabel("Turn the ring with the arrow keys, the scroll wheel, or drag it");
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 6 });
+  const box = (await ring.boundingBox())!;
+  const x = box.x + box.width / 2;
+  for (let i = 0; i < 4; i++) {
+    await ring.focus();
+    await page.keyboard.press(i % 2 ? "Home" : "End");
+    await expect(region.getByText(i % 2 ? /01 \/ 09/ : /09 \/ 09/)).toBeVisible();
+    await page.mouse.move(x, box.y + 60);
+    await page.mouse.down();
+    await page.mouse.move(x - 260, box.y + 60, { steps: 3 }); // two cards on
+    await page.mouse.up();
+    await expect(region.getByText(i % 2 ? /03 \/ 09/ : /02 \/ 09/)).toBeVisible();
+  }
 });

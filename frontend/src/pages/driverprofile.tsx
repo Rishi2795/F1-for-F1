@@ -80,9 +80,9 @@ export default function DriverPage() {
                 </>
               ) : null}
             </div>
-            {!photo && official && <p className="border-t border-white/10 px-4 py-2 text-[10px] leading-snug text-zinc-500">Portrait © Formula 1, shown from formula1.com.</p>}
+            {!photo && official && <p className="border-t border-white/10 px-4 py-2 text-[11px] leading-snug text-zinc-500">Portrait © Formula 1, shown from formula1.com.</p>}
             {photo && (
-              <p className="border-t border-white/10 px-4 py-2 text-[10px] leading-snug text-zinc-500">
+              <p className="border-t border-white/10 px-4 py-2 text-[11px] leading-snug text-zinc-500">
                 Photo: © {photo.credit},{" "}
                 {photo.licenceUrl ? <a href={photo.licenceUrl} rel="noopener noreferrer" className="underline">{photo.licence}</a> : photo.licence}
                 {photo.source && <> · <a href={photo.source} rel="noopener noreferrer" className="underline">Wikimedia Commons</a></>} · resized and cropped
@@ -98,12 +98,12 @@ export default function DriverPage() {
               <dl className="grid grid-cols-3 gap-2 pt-2">
                 {([["Wins", s.wins], ["Podiums", s.podiums], ["Races", s.races]] as const).map(([k, v]) => (
                   <div key={k} className="rounded-sm border border-white/10 bg-white/[0.03] px-3 py-2">
-                    <dt className="font-mono text-[9px] uppercase tracking-[0.2em] text-zinc-500">{k}</dt>
+                    <dt className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-500">{k}</dt>
                     <dd className="font-serif text-2xl text-white">{v}</dd>
                   </div>
                 ))}
               </dl>
-              <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-zinc-500">{driver.latest_season} season</p>
+              <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-500">{driver.latest_season} season</p>
             </div>
           </div>
         </div>
@@ -143,7 +143,7 @@ export default function DriverPage() {
                     <th scope="col" className="pr-4">RACES</th>
                     <th scope="col" className="pr-4">WINS</th>
                     <th scope="col" className="pr-4">PODIUMS</th>
-                    <th scope="col">RACE_PTS</th>
+                    <th scope="col">RACE PTS</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -225,7 +225,7 @@ function Mini({ label, value, signed }: { label: string; value: string | number;
   return (
     <div className="bg-white/5 border border-white/10 p-4 rounded">
 
-      <p className="text-[10px] uppercase text-zinc-500 mb-1">
+      <p className="text-[11px] uppercase text-zinc-500 mb-1">
         {label}
       </p>
 

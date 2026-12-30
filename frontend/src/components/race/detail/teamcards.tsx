@@ -30,7 +30,7 @@ export function TeamCards({ drivers }: { drivers: DriverRace[] }) {
           >
             <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px]" style={{ backgroundColor: color }} />
             <p className="relative text-sm font-bold text-white">{t.team}</p>
-            <p className="relative mt-4 font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">AVG_FINISH</p>
+            <p className="relative mt-4 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">AVG FINISH</p>
             <p className="relative font-serif text-5xl text-white">{t.avg === null ? DASH : t.avg.toFixed(1)}</p>
             <p className="relative mt-3 flex items-center justify-between text-xs text-zinc-400">
               <span>{t.points} {t.points === 1 ? "point" : "points"}</span>

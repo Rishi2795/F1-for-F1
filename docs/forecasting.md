@@ -42,18 +42,46 @@ race. The model card (`model.json`) holds the weights, the settings, the fingerp
 Retirements are close to unpredictable. Upgrades and damage are invisible until they show up in a race. Sprint points
 are not simulated. Weather, safety cars and strategy are part of the uncertainty. The test set is small (about 70 races).
 
-## Practice pace
+## What the forecast knows, and when
 
-Once a weekend has practised, the forecast before qualifying also uses each driver's (and team's) best practice lap, as a
-percentage off the quickest. `python -m f1data practice` writes one small file per race (`practice/{season}_{round}.json`)
-and `refresh` runs it for every season that is missing one. On the same 71 test races (2024 to 2026) it moved winner log
-loss from 1.89 to 1.81 and winners picked from 23% to 28%. After qualifying it added nothing measurable, so the
-post-qualifying forecast does not use it. The current figures are in `predictions/model.json` (`practice_comparison`).
+| Published | Uses |
+|---|---|
+| Before practice (`before_practice`) | ratings, recent race pace and results, championship points, recent qualifying |
+| After practice (`after_practice`) | ratings, **this weekend's one-lap pace**, the latest practice session, championship points, recent qualifying |
+| After qualifying (`everything_with_quali`) | ratings, grid, qualifying gap, recent race pace and results |
+
+One-lap pace is sprint qualifying when the weekend has one, otherwise each driver's best three practice sectors put
+together. `python -m f1data practice` writes it (`practice/{season}_{round}.json`). Inputs were chosen on 2021 to 2023 only.
+On 71 test races (2024 to 2026) the forecast after practice picks the winner 34% of the time (28% before this change, 30%
+for "the championship leader wins"). After qualifying, extra inputs, recency weighting and fitting on the podium alone were
+all tried and made no measurable difference: it picks the winner about as often as "pole wins" (59%), with better odds.
 
 ## The simulator against real races
 
-`cd frontend && npm run sim:backtest` replays real dry races with their real grids and strategies, fits the pace spread,
-traffic cost and overtaking threshold on 2024, scores 2025 to 2026, and writes `src/lib/sim/validation.json`. The fitted
-numbers are copied by hand into the constants at the top of `src/lib/sim/race.ts`. Circuit tyre figures still come from a
-fit that includes the replayed races, so the score flatters the simulator slightly. It beats "finish where you start" on
-average places (2.2 against 2.3) but is far behind "pole wins" at picking winners (49% against 72%).
+* **Car pace** (`f1data/simpace.py`, `frontend/src/lib/sim/pace.ts`): recent races weigh most, race pace and qualifying are
+  mixed, and once a weekend has qualified half of the pace comes from that.
+* **Strategies** (`simpace.usual_plans`): what teams ran, weighted towards the circuit, recent seasons and the podium. The
+  usual moment of a stop is learned from normal stops only: about a third of stops are taken under a safety car, which nobody
+  can plan. Normal stops then come within about 4 laps of it (it was 7 for all stops before).
+* **Check**: `cd frontend && npm run sim:backtest` replays real dry races, fits the pace spread, traffic cost and overtaking
+  threshold on 2024 (one setting for before and after qualifying), scores 2025 to 2026, and writes
+  `src/lib/sim/validation.json`. Copy the fitted numbers into the constants at the top of `src/lib/sim/race.ts`. Set
+  `SIM_DATA` to test another published bundle.
+* **Result** on 39 races: finishing order off by 2.0 places (2.3 for "finish where you start"), winner picked 67% of the time
+  (62% on recent form alone, 72% for pole). With 39 races these shares can move by about 8 points by chance. Circuit tyre
+  figures still come from a fit that includes the replayed races, which flatters it slightly.
+
+## The pit window
+
+`f1data/pitwall.py` learns, from the real gaps between cars, what a stop costs at each circuit and when an undercut works;
+`frontend/src/lib/pitwindow.ts` uses both in the race lab. Judged on 707 normal stops in 2025 and 2026 with what was known
+before each season, the place a car rejoins in is exact 72% of the time and within one place 91%. Under a safety car it was
+right one time in five, so those laps are left out. The figures are in `simulator/model.json` (`card.pit_check`).
+
+## Rain
+
+`f1data/weather.py` asks Open-Meteo for the rain over the hours of a race in its last week. The chance shown is the record of
+73 races from 2024 to 2026: wet tyres were needed after 5% of forecasts under 0.5 mm, and after most forecasts over 2 mm. It
+sets the simulator's chance of rain. It does **not** move the winner odds: flattening them for wet races was tried and made
+them slightly worse on unseen races. Open-Meteo is free for non-commercial use and must be credited (it is, in the footer).
+A site that earns money needs their paid plan or another source.

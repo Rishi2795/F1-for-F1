@@ -55,3 +55,20 @@ describe("the grid", () => {
     expect(b.car).toBeCloseTo(a.car - 0.5, 5);
   });
 });
+
+describe("what teams really run", () => {
+  const k = { ...K, slug: "proven", plans: [{ tyres: "MH", share: 0.6, stops: [0.4] }, { tyres: "SHH", share: 0.2, stops: [0.2, 0.6] }, { tyres: "MM", share: 0.1, stops: [0.5] }] };
+  it("comes first, as legal plans over the full distance", () => {
+    const sug = suggestPlans(MODEL, k, 50, 35, 6);
+    expect(sug[0].plan.map((s) => [s.compound, s.laps])).toEqual([["MEDIUM", 20], ["HARD", 30]]);
+    expect(sug[1].plan.map((s) => s.laps)).toEqual([10, 20, 20]);
+    expect(sug.filter((s) => s.share !== undefined)).toHaveLength(2); // one compound only is not a legal race
+    for (const s of sug) expect(planProblem(s.plan, 50)).toBeNull();
+  });
+
+  it("a known starting order is used as it is", () => {
+    const plan = [S("SOFT", 20), S("HARD", 30)];
+    const cars = buildField({ ...MODEL, grid: ["F", "A", "B", "C", "D", "E"] }, [plan], { code: "C", trim: 0, slot: null, plan }, 9);
+    expect(cars.find((c) => c.code === "F")!.grid).toBe(1);
+  });
+});

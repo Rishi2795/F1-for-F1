@@ -21,6 +21,11 @@ body {
   }
 }
 
+/* Jumping to a section leaves room for the row of section links above it. */
+h2[id$="-h"] {
+  scroll-margin-top: 7rem;
+}
+
 /* Standings chart: lines are revealed left to right once; skipped for people who prefer reduced motion. */
 @keyframes f1-reveal {
   from {

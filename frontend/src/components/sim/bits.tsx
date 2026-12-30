@@ -20,7 +20,7 @@ export function Field({ label, hint, children }: { label: string; hint?: ReactNo
   const id = useId();
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-400">{label}</label>
+      <label htmlFor={id} className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">{label}</label>
       {children(id)}
       {hint && <p className="mt-1.5 text-xs text-zinc-400">{hint}</p>}
     </div>

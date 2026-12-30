@@ -30,6 +30,8 @@ _SPARSE_PATTERNS = [
     "/*/Race/drivers.json",
     "/*/Practice */*/laptimes.json",
     "/*/Practice */session_info.json",
+    "/*/Sprint Qualifying/*/laptimes.json",
+    "/*/Sprint Shootout/*/laptimes.json",
 ]
 _GIT_TIMEOUT = 600
 
@@ -153,17 +155,29 @@ class TracingInsightsSource:
         return found
 
     def practice(self, season: int, event_folder: str) -> list[dict[str, list[Lap]]]:
-        """Each practice session of a weekend as driver code -> laps."""
-        sessions: list[dict[str, list[Lap]]] = []
-        for session_dir in sorted((self.year_dir(season) / event_folder).glob("Practice *")):
-            drivers: dict[str, list[Lap]] = {}
-            for file in sorted(session_dir.glob("*/laptimes.json")):
-                try:
-                    drivers[file.parent.name] = parse_laps(_load(file))
-                except SourceFormatError:
-                    continue  # a driver who never set a lap has an empty file
-            sessions.append(drivers)
-        return sessions
+        """Each practice session of a weekend as driver code -> laps, in running order."""
+        folders = sorted((self.year_dir(season) / event_folder).glob("Practice *"))
+        return [self._session(folder) for folder in folders]
+
+    def sprint_qualifying(self, season: int, event_folder: str) -> dict[str, list[Lap]]:
+        """The short qualifying that sets a sprint's grid (2023 on; before that the same folder name held a race)."""
+        if season < 2023:
+            return {}
+        for name in ("Sprint Qualifying", "Sprint Shootout"):
+            folder = self.year_dir(season) / event_folder / name
+            if folder.exists():
+                return self._session(folder)
+        return {}
+
+    @staticmethod
+    def _session(folder: Path) -> dict[str, list[Lap]]:
+        drivers: dict[str, list[Lap]] = {}
+        for file in sorted(folder.glob("*/laptimes.json")):
+            try:
+                drivers[file.parent.name] = parse_laps(_load(file))
+            except SourceFormatError:
+                continue  # a driver who never set a lap has an empty file
+        return drivers
 
     def race(self, season: int, event_folder: str) -> RaceLaps:
         race_dir = self.year_dir(season) / event_folder / "Race"

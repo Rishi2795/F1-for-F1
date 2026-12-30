@@ -339,9 +339,16 @@ class ForecastDriver(_Model):
     grid: int | None = None  # starting slot, once qualifying is done
     pos_lo: int | None = None  # eight finishes in ten fall between these two places
     pos_hi: int | None = None
-    practice_gap: float | None = None  # percent off the quickest practice lap this weekend
+    quali_gap: float | None = None  # percent off pole, once qualifying is done
+    practice_gap: float | None = None  # percent off the quickest one-lap pace this weekend
     factors: list[ForecastFactor] = Field(default_factory=list)  # why the model rates this driver as it does
     win_before: float | None = None  # the win chance at the previous update of this race
+
+
+class RainChance(_Model):
+    chance: float  # share of races that turned out wet after a forecast like this one
+    mm: float  # forecast rain over the hours of the race
+    updated: str
 
 
 class RaceForecast(_Model):
@@ -352,6 +359,7 @@ class RaceForecast(_Model):
     mode: str  # "pre_qualifying" (grid unknown) or "post_qualifying"
     drivers: list[ForecastDriver]
     practice: bool = False  # practice pace is in the model
+    rain: RainChance | None = None  # from a week before the race; it does not move the odds (see docs/forecasting.md)
     previous_stage: str | None = None  # what `win_before` was built from: form, practice or grid
 
 
