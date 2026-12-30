@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { buildReplay, paceFromHistory, realPlan, scoreReplay } from "./backtest";
+import { buildReplay, realPlan, scoreReplay } from "./backtest";
 import { K, MODEL } from "./fixture";
+import { historyPace, weekendPace } from "./pace";
 import type { RaceDoc } from "../../types/api";
 
 const stints = (laps: number) => [
@@ -19,9 +20,17 @@ const doc = (rainfall = false) =>
 
 describe("replaying real races", () => {
   it("takes pace only from the races before", () => {
-    expect(paceFromHistory(doc(), [doc(), doc()])).toBeNull();
-    const pace = paceFromHistory(doc(), [doc(), doc(), doc()]) as Map<string, number>;
+    expect(historyPace(doc(), [doc(), doc()], 90)).toBeNull();
+    const pace = historyPace(doc(), [doc(), doc(), doc()], 90) as Map<string, number>;
     expect(pace.get("D0")).toBeLessThan(pace.get("D11") as number);
+  });
+
+  it("lets this weekend's qualifying correct recent form", () => {
+    const base = new Map(Array.from({ length: 6 }, (_, i) => [`D${i}`, 0] as const));
+    const now = weekendPace(base, new Map([["D0", 0], ["D1", 0.2], ["D2", 0.4], ["D3", 0.6], ["D4", 3]]), 90);
+    expect(now.get("D0")).toBeLessThan(now.get("D3") as number);
+    expect(now.get("D5")).toBe(0); // no time set: nothing to correct with
+    expect(weekendPace(base, new Map([["D0", 0]]), 90)).toBe(base);
   });
 
   it("stretches the strategy of a car that retired to full distance", () => {

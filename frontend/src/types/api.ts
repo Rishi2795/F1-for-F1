@@ -303,6 +303,7 @@ export type ForecastDriver = ForecastDriverGrid & {
   avg_finish: number | null;
   /** Percent off the quickest practice lap. These four are absent from forecasts published before the practice input. */
   practice_gap?: number | null;
+  quali_gap?: number | null;
   factors?: ForecastFactor[];
   win_before?: number | null;
   /** Eight finishes in ten fall between these places. */

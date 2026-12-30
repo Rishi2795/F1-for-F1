@@ -17,6 +17,7 @@ import { useApi } from "../hooks/useApi";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { monteCarloAsync, runOnce, type Scenario, type Summary } from "../lib/sim/montecarlo";
 import { optimise, optimiseCost, type Optimisation } from "../lib/sim/optimise";
+import { forWeekend } from "../lib/sim/weekend";
 import { planLabel, planProblem, suggestPlans, toRaceEvents } from "../lib/sim/plan";
 import type { CarResult, Race } from "../lib/sim/race";
 import { DEFAULT_ALLOCATION, DEFAULT_RULES, type PlanStint, type SimModel, type Weather } from "../lib/sim/types";
@@ -34,7 +35,7 @@ export default function StrategySim() {
   useDocumentTitle("Strategy simulator");
   const modelApi = useApi<SimModel>("/simulator/model");
   const next = useApi<NextForecasts>("/predictions/next");
-  const model = modelApi.data;
+  const season = modelApi.data;
 
   const [params] = useSearchParams(); // ?circuit=lusail&run=1, from the home page
   const [edit, setEdit] = useState<Partial<Setup>>({});
@@ -48,6 +49,7 @@ export default function StrategySim() {
   useEffect(() => () => { token.current += 1; }, []);
 
   const defaults = useMemo<Setup | null>(() => {
+    const model = season;
     if (!model) return null;
     const asked = params.get("circuit");
     const upcoming = next.data?.races[0]?.event_name;
@@ -57,9 +59,12 @@ export default function StrategySim() {
       weather: "dry", rainStart: Math.round(circuit.laps * 0.4), rainPeak: 0.6, rainLength: 14, trackTemp: Math.round(circuit.track_temp_c), scProb: circuit.sc_prob,
       eventMode: "random", events: [], rules: DEFAULT_RULES, alloc: DEFAULT_ALLOCATION,
     };
-  }, [model, next.data, params]);
+  }, [season, next.data, params]);
 
-  const circuit = model && defaults ? model.circuits.find((c) => c.slug === (edit.slug ?? defaults.slug)) ?? model.circuits[0] : null;
+  const circuit = season && defaults ? season.circuits.find((c) => c.slug === (edit.slug ?? defaults.slug)) ?? season.circuits[0] : null;
+  // once a real weekend has qualified, its circuit is simulated with the real grid and the pace qualifying showed
+  const weekend = season && circuit ? forWeekend(season, circuit, next.data?.races[0]) : null;
+  const model = weekend ?? season;
   const setup: Setup | null = defaults && circuit ? { ...defaults, ...edit } : null;
   const suggestions = model && circuit && setup ? suggestPlans(model, circuit, circuit.laps, setup.trackTemp, 6) : []; // memoised inside
   const plan: PlanStint[] = planEdit && circuit && planEdit.slug === circuit.slug ? planEdit.plan : (suggestions[0]?.plan ?? []);
@@ -155,7 +160,7 @@ export default function StrategySim() {
     }
     const findings = insights(summary, circuit, { base: stopBase, tests }, { none: whatIf[0].summary, mid: whatIf[2].summary });
     const sample = runOnce(s, 77, plan).runToEnd().find((c) => c.player) ?? null;
-    setOutcome({ id: Date.now(), signature, mine: summary, reference, referenceLabel: reference ? "the fastest plan on pace alone" : null, whatIf, sample, findings });
+    setOutcome({ id: Date.now(), signature, mine: summary, reference, referenceLabel: reference ? "the plan teams usually run here" : null, whatIf, sample, findings });
     setProgress(null);
   };
 
@@ -187,6 +192,7 @@ export default function StrategySim() {
           </section>
         ) : (
           <>
+            {weekend && <p className="border-l-2 border-red-500 pl-3 text-sm text-zinc-200">Qualifying is done: this uses the real {circuit.name} grid and the pace each car showed.</p>}
             <SetupPanel model={model} circuit={circuit} value={setup} onChange={onSetup} />
 
             <Reveal delay={0.12}>
@@ -197,7 +203,7 @@ export default function StrategySim() {
             <section aria-labelledby="sim-plan" className="glass space-y-6 p-5 md:p-7">
               <div className="flex flex-wrap items-baseline justify-between gap-3">
                 <h2 id="sim-plan" className="font-mono text-[11px] uppercase tracking-[0.1em] text-red-400">5 · Your strategy</h2>
-                {!isBest && best && <button type="button" onClick={() => setPlanEdit(null)} className={chip(false)}>Reset to fastest plan</button>}
+                {!isBest && best && <button type="button" onClick={() => setPlanEdit(null)} className={chip(false)}>Reset to the usual plan</button>}
               </div>
               <PlanBuilder model={model} circuit={circuit} plan={plan} onChange={(p) => setPlanEdit({ slug: circuit.slug, plan: p })} suggestions={suggestions} car={carOffset} trackTemp={setup.trackTemp} alloc={setup.alloc} events={setup.eventMode === "mine" ? setup.events : []} />
               <RulesPanel rules={setup.rules} alloc={setup.alloc} onRules={(r) => change({ rules: r })} onAlloc={(a) => change({ alloc: a })} />

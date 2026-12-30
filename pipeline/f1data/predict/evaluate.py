@@ -20,26 +20,29 @@ TUNE_SEASONS = (2021, 2022, 2023)
 TEST_SEASONS = (2024, 2025, 2026)
 TRIALS = 2000
 
-# which entries of the feature vector each variant uses: pre-qualifying vector = [rating, pace, form],
-# post-qualifying vector = [rating, grid, quali, pace, form]
+# which entries of the feature vector each variant uses:
+# before qualifying = [rating, pace, form, one-lap pace, last session, points, qualifying form],
+# after qualifying = [rating, grid, quali, pace, form, one-lap pace, last session, points, qualifying form]
 VARIANTS: dict[str, tuple[bool, list[int]]] = {
     "grid_only": (True, [1]),
     "ratings_only": (False, [0]),
     "ratings_pace": (False, [0, 1]),
-    "ratings_pace_form": (False, [0, 1, 2]),  # before qualifying, when there has been no practice yet
-    "ratings_pace_form_practice": (False, [0, 1, 2, 3, 4]),  # before qualifying, after practice
+    "ratings_pace_form": (False, [0, 1, 2]),
+    "before_practice": (False, [0, 1, 2, 5, 6]),  # published before the cars have run
+    "after_practice": (False, [0, 3, 4, 5, 6]),  # published between practice and qualifying
     "ratings_grid": (True, [0, 1]),
     "everything_with_grid": (True, [0, 1, 3, 4]),
     "everything_with_quali": (True, [0, 1, 2, 3, 4]),  # the published post-qualifying forecast
 }
-PRE = "ratings_pace_form"
-PRE_PRACTICE = "ratings_pace_form_practice"
+PRE = "before_practice"
+PRE_PRACTICE = "after_practice"
 NEEDS_PRACTICE = {PRE_PRACTICE}  # fitted and scored only on weekends that have practice data
 POST = "everything_with_quali"
 FEATURE_NAMES = {
-    False: ["ratings", "recent car pace", "recent form", "practice pace", "team practice pace"],
-    True: ["ratings", "grid slot", "qualifying gap", "recent car pace", "recent form", "practice pace",
-           "team practice pace"],
+    False: ["ratings", "recent car pace", "recent form", "one-lap pace this weekend", "latest practice session",
+            "championship points", "recent qualifying"],
+    True: ["ratings", "grid slot", "qualifying gap", "recent car pace", "recent form",
+           "one-lap pace this weekend", "latest practice session", "championship points", "recent qualifying"],
 }
 CONFIGS = [Config(f, p, 20) for f in (3, 5, 8) for p in (2, 3, 5)]
 
@@ -315,7 +318,7 @@ def review(groups: list[tuple[list[Sample], list[float]]]) -> list[dict]:
     flat = [(s, w) for samples, w in groups for s in samples]
     out = []
     for s, w in flat[-12:]:
-        st, p_dnf = strengths(s, "ratings_pace_form", w)
+        st, p_dnf = strengths(s, PRE, w)
         odds = plackett.race_odds(st, p_dnf, TRIALS, s.race.season * 100 + s.race.round)
         winner = s.winner()
         if winner is None:

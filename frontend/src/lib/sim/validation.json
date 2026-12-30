@@ -6,25 +6,34 @@
   ],
   "tune_races": 20,
   "fitted": {
-    "formS": 0.5,
-    "traffic": 3.5,
+    "formS": 0.35,
+    "traffic": 5,
+    "pass": 3,
     "dnfP": 0.098,
-    "pass": 3
+    "formEarly": 0.35
   },
   "before": {
     "races": 39,
-    "places": 2.614,
+    "places": 2.18,
     "grid_places": 2.322,
-    "winner_picked": 0.231,
+    "winner_picked": 0.513,
     "pole_won": 0.718,
-    "winner_log_loss": 1.972
+    "winner_log_loss": 1.362
   },
   "after": {
     "races": 39,
-    "places": 2.218,
+    "places": 2.002,
     "grid_places": 2.322,
-    "winner_picked": 0.487,
+    "winner_picked": 0.667,
     "pole_won": 0.718,
-    "winner_log_loss": 1.461
+    "winner_log_loss": 1.218
+  },
+  "before_qualifying": {
+    "races": 39,
+    "places": 2.149,
+    "grid_places": 2.322,
+    "winner_picked": 0.615,
+    "pole_won": 0.718,
+    "winner_log_loss": 1.399
   }
 }

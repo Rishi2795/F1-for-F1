@@ -43,7 +43,7 @@ export function Explain({ race }: { race: RaceForecast }) {
       </ul>
       <p className="text-xs text-zinc-500">
         Each line compares {d.code} with the average driver in this race: × raises the chance of finishing ahead, ÷ lowers it.
-        {d.practice_gap !== null && d.practice_gap !== undefined && ` Best practice lap: ${d.practice_gap === 0 ? "the quickest of all" : `${d.practice_gap.toFixed(2)}% off the quickest`}.`}
+        {d.practice_gap !== null && d.practice_gap !== undefined && ` One-lap pace this weekend: ${d.practice_gap === 0 ? "the quickest of all" : `${d.practice_gap.toFixed(2)}% off the quickest`}.`}
         {" "}Retirement risk, {pct(d.dnf)}, is counted separately.
       </p>
       {change !== null && (

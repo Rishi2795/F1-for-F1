@@ -100,9 +100,9 @@ export type Standing = {
 
 export const POINTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
 // The four values below are fitted by replaying real races (`npm run sim:backtest`; see validation.json).
-export const FORM_S = 0.5; // race-to-race spread of a driver's pace (set-up, conditions, luck)
+export const FORM_S = 0.35; // race-to-race spread of a driver's pace (set-up, conditions, luck)
 export const DNF_P = 0.098; // chance a car does not finish (counted from the 2024 races)
-export const TRAFFIC = 3.5; // multiplier on the time lost following another car
+export const TRAFFIC = 5; // multiplier on the time lost following another car
 export const PASS_S = 3; // how much quicker a lap a car must be to get past, scaled by how hard the circuit is
 const HELD_GAP_S = 0.2; // where a car that could not pass stays
 const START_GAP_S = 0.3;

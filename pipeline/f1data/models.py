@@ -339,7 +339,8 @@ class ForecastDriver(_Model):
     grid: int | None = None  # starting slot, once qualifying is done
     pos_lo: int | None = None  # eight finishes in ten fall between these two places
     pos_hi: int | None = None
-    practice_gap: float | None = None  # percent off the quickest practice lap this weekend
+    quali_gap: float | None = None  # percent off pole, once qualifying is done
+    practice_gap: float | None = None  # percent off the quickest one-lap pace this weekend
     factors: list[ForecastFactor] = Field(default_factory=list)  # why the model rates this driver as it does
     win_before: float | None = None  # the win chance at the previous update of this race
 

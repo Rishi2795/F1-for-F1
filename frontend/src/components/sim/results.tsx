@@ -15,7 +15,7 @@ export function ResultsPanel({
 }: { mine: Summary; reference: Summary | null; referenceLabel: string | null; whatIf: WhatIf[]; runs: number; findings: string[] }) {
   const delta = reference ? reference.meanPosition - mine.meanPosition : 0;
   const verdict =
-    !reference ? null : Math.abs(delta) < 0.15 ? "About level with the fastest plan." : delta > 0 ? `Better than the fastest plan by ${delta.toFixed(1)} places on average.` : `The fastest plan finishes ${(-delta).toFixed(1)} places higher on average.`;
+    !reference ? null : Math.abs(delta) < 0.15 ? "About level with the usual plan." : delta > 0 ? `Better than the usual plan by ${delta.toFixed(1)} places on average.` : `The usual plan finishes ${(-delta).toFixed(1)} places higher on average.`;
   return (
     <div className="space-y-8">
       <StatBoard
@@ -94,7 +94,7 @@ function Histogram({ finish, reference }: { finish: number[]; reference: number[
       <div aria-hidden="true" className="mt-1 flex gap-1 font-mono text-[11px] text-zinc-400">
         {finish.map((_, i) => <span key={i} className="flex-1 text-center">{i + 1}</span>)}
       </div>
-      <p className="mt-2 text-xs text-zinc-400">Red is the podium, white the points. {reference && "Dashed marks show the fastest plan."}</p>
+      <p className="mt-2 text-xs text-zinc-400">Red is the podium, white the points. {reference && "Dashed marks show the usual plan."}</p>
     </figure>
   );
 }

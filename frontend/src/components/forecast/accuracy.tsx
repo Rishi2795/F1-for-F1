@@ -6,14 +6,16 @@ import type { ForecastModelCard } from "../../types/api";
 const ROWS: [string, string][] = [
   ["ratings_only", "Driver and car ratings only"],
   ["ratings_pace", "+ recent car race pace"],
-  ["ratings_pace_form", "+ recent form (the forecast above)"],
+  ["ratings_pace_form", "+ recent results"],
+  ["before_practice", "+ championship points and recent qualifying (before practice)"],
+  ["after_practice", "+ this weekend's pace (after practice)"],
   ["grid_only", "Starting grid only (after qualifying)"],
   ["everything_with_grid", "Everything + grid (after qualifying)"],
 ];
 
 /** How good the forecasts are on races the model never saw, in plain terms. */
 export function Accuracy({ card }: { card: ForecastModelCard }) {
-  const pre = card.variants[card.forecast_variant];
+  const pre = card.variants.after_practice ?? card.variants[card.forecast_variant];
   const post = card.variants.everything_with_grid;
   const random = typicalChance(card.uniform_winner_log_loss);
   const tb = card.title_backtest;
@@ -49,6 +51,7 @@ export function Accuracy({ card }: { card: ForecastModelCard }) {
           </tr>
           {ROWS.map(([key, label]) => {
             const v = card.variants[key];
+            if (!v) return null; // not in every published card
             return (
               <tr key={key} className={ROW}>
                 <td className={`px-4 py-3 ${key === card.forecast_variant ? "font-semibold text-white" : "text-zinc-300"}`}>{label}</td>

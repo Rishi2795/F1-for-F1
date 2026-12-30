@@ -36,20 +36,39 @@ export function planLabel(plan: PlanStint[]): string {
   return plan.map((s) => `${s.compound[0]}${s.laps}`).join(" · ");
 }
 
-export type Suggestion = { plan: PlanStint[]; time: number; stops: number };
+/** `share` is how often teams run it here; a plan without one is the fastest on paper but not something teams usually do. */
+export type Suggestion = { plan: PlanStint[]; time: number; stops: number; share?: number };
 
-/** The quickest dry, clear-air plans, best of each shape. It prices tyres and stops only (no traffic, no safety car): the
- *  Monte Carlo run is what tests a plan against everything else. */
+/** Plans to start from: what teams really run at this circuit, most used first, then the quickest others on tyre and stop time alone
+ *  (no traffic, no safety car; the Monte Carlo run is what tests a plan against everything else). */
 const memo = new Map<string, Suggestion[]>();
 
 export function suggestPlans(model: SimModel, k: SimCircuit, total: number, trackTemp: number, limit = 6): Suggestion[] {
   const key = `${model.version}|${k.slug}|${total}|${Math.round(trackTemp)}|${limit}`;
   const hit = memo.get(key);
   if (hit) return hit;
-  const found = search(model, k, total, trackTemp, limit);
+  const proven = usualPlans(model, k, total, trackTemp);
+  const shape = (p: PlanStint[]) => p.map((s) => s.compound[0]).join("");
+  const others = search(model, k, total, trackTemp, limit).filter((s) => !proven.some((p) => shape(p.plan) === shape(s.plan)));
+  const found = [...proven, ...others].slice(0, limit);
   if (memo.size > 200) memo.clear();
   memo.set(key, found);
   return found;
+}
+
+const BY_LETTER: Record<string, Dry> = { S: "SOFT", M: "MEDIUM", H: "HARD" };
+
+function usualPlans(model: SimModel, k: SimCircuit, total: number, trackTemp: number): Suggestion[] {
+  return (k.plans ?? []).flatMap(({ tyres, share, stops }) => {
+    const ends = [...stops.map((s) => Math.round(s * total)), total];
+    const plan = [...tyres].map((letter, i) => ({ compound: BY_LETTER[letter], laps: ends[i] - (i ? ends[i - 1] : 0), mode: "standard" as const }));
+    if (plan.some((s) => !s.compound || s.laps < MIN_STINT) || planProblem(plan, total)) return [];
+    const time = plan.reduce((sum, s) => {
+      const off = s.compound === "MEDIUM" ? 0 : k.offsets[s.compound];
+      return sum + Array.from({ length: s.laps }, (_, age) => off + degradation(model, k, s.compound, age, trackTemp)).reduce((a, b) => a + b, 0);
+    }, stops.length * k.pit_loss_s);
+    return [{ plan, time, stops: stops.length, share }];
+  });
 }
 
 function search(model: SimModel, k: SimCircuit, total: number, trackTemp: number, limit: number): Suggestion[] {
@@ -152,7 +171,9 @@ export function drawWeather(r: () => number, k: SimCircuit, total: number, rainP
 export function fieldPlans(model: SimModel, k: SimCircuit, total: number, trackTemp: number, seed: number): PlanStint[][] {
   const r = rng(seed);
   const options = suggestPlans(model, k, total, trackTemp, 3);
-  const weights = [0.55, 0.3, 0.15];
+  const shares = options.map((o) => o.share ?? 0);
+  const sum = shares.reduce((a, b) => a + b, 0);
+  const weights = sum > 0 ? shares.map((s) => s / sum) : [0.55, 0.3, 0.15];
   return Array.from({ length: 40 }, () => {
     let pick = r();
     let idx = 0;
@@ -178,6 +199,7 @@ export function buildField(model: SimModel, plans: PlanStint[][], player: Player
   const cars = regular.map((d) => ({ d, car: (teamOff.get(d.team) ?? 0) + d.offset_s + (d.code === player.code ? player.trim : 0) }));
   const noisy = cars.map((c) => ({ ...c, q: c.car + QUALI_S * gauss(r) }));
   let order = noisy.sort((a, b) => a.q - b.q).map((c) => c.d.code);
+  if (model.grid) order = [...model.grid.filter((c) => order.includes(c)), ...order.filter((c) => !model.grid?.includes(c))];
   if (player.slot) {
     order = order.filter((c) => c !== player.code);
     order.splice(Math.min(player.slot, order.length + 1) - 1, 0, player.code);

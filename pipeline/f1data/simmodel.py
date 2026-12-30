@@ -29,6 +29,7 @@ import numpy as np
 from .derive import slugify
 from .export import Publisher, dumps, write_if_changed
 from .logging_setup import get_logger
+from .simpace import all_races, check_plans, current_pace, usual_plans
 from .sources.tracinginsights import Lap, TracingInsightsSource
 
 log = get_logger("simmodel")
@@ -48,7 +49,7 @@ PRIOR_RACES = 4  # weight, in races, of the global rate when estimating a circui
 SCHEMA = 1
 MIN_SHARE_OF_PREVIOUS = 0.9
 EMPTY_STATS = {"races": 0, "sc": 0, "vsc": 0, "rain": 0, "red": 0, "laps": None}
-VERSION = "sim-v1"
+VERSION = "sim-v2"
 SIM_PATH = "simulator/model.json"
 
 # Not measurable from lap times: kept as explicit, labelled assumptions the page shows to the viewer.
@@ -441,6 +442,8 @@ def build_model(publisher: Publisher, tracing: TracingInsightsSource) -> dict | 
         runs = sorted(longest.get((slug, compound), {}).values())
         return max(8, runs[int(0.9 * (len(runs) - 1))]) if runs else 12
 
+    published = all_races(publisher)
+    today = published[-1].season + published[-1].round / 24 if published else 0.0
     dry_median: dict[str, float] = {}
     circuits = []
     for slug in slugs:
@@ -470,12 +473,24 @@ def build_model(publisher: Publisher, tracing: TracingInsightsSource) -> dict | 
             "sc_laps": round(statistics.fmean(s["sc_laps"] or sc_lengths or [4.0]), 1),
             "overtakes": doc.get("avg_overtakes"),
             "track_temp_c": round(statistics.median(temps), 1) if temps else 35.0,
+            "plans": usual_plans(published, slug, today),
             "races_seen": s["races"],
             "laps_fitted": lap_count[slug],
         })
 
     latest = max(races[i].season for i in race_mean)
     team_off, driver_off, driver_team = car_and_driver_pace(inter, races, latest)
+    # Where the published races allow, pace comes from recent form instead: replays of past races showed it predicts
+    # better than the season's average lap (see simpace.py).
+    now = current_pace(published, statistics.fmean(c["base_lap_s"] for c in circuits)) if circuits else {}
+    if len(now) >= 10 and published[-1].season == latest:
+        driver_team = {**driver_team, **{d.driver_code: d.team for d in published[-1].drivers}}
+        by_team: dict[str, list[float]] = defaultdict(list)
+        for d in published[-1].drivers:
+            by_team[d.team].append(now[d.driver_code])
+        team_off = {**team_off, **{t: statistics.fmean(v) for t, v in by_team.items()}}
+        for code, pace in now.items():
+            driver_off[code] = pace - team_off[driver_team[code]]
     driver_races: dict[str, int] = defaultdict(int)
     for (race, code) in inter:
         if races[race].season == latest:
@@ -506,6 +521,7 @@ def build_model(publisher: Publisher, tracing: TracingInsightsSource) -> dict | 
         "races": len({r.race for r in keep}),
         "laps": laps_fitted,
         "circuits": len(circuits),
+        "plans_check": check_plans(published),
         "method": "ridge regression on fuel-corrected green-flag laps, circuit terms shrunk toward global",
     })
     if card["rmse_circuit_s"] and card["rmse_global_s"]:

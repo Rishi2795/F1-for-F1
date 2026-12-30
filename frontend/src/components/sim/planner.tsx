@@ -4,7 +4,7 @@ import { chip } from "../ui/chipstyle";
 import { fitPlan, planProblem, previewLaps, type Suggestion } from "../../lib/sim/plan";
 import { COMPOUND_COLOR, type Allocation, type Compound, type PlanStint, type SimCircuit, type SimModel, type UserEvent } from "../../lib/sim/types";
 import { Tyre } from "./bits";
-import { NAMES, control, fmtRace } from "./format";
+import { NAMES, control, fmtRace, pct0 } from "./format";
 
 const ALL: Compound[] = ["SOFT", "MEDIUM", "HARD", "INTERMEDIATE", "WET"];
 
@@ -49,14 +49,14 @@ export function PlanBuilder({
     <div className="space-y-6">
       {suggestions.length > 0 && (
         <div>
-          <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">Fastest plans on pace alone</p>
+          <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">{suggestions[0].share ? "What teams run here" : "Fastest plans on pace alone"}</p>
           <ul className="flex flex-wrap gap-2">
             {suggestions.slice(0, 4).map((s, i) => (
               <li key={s.plan.map((p) => p.compound[0] + p.laps).join("")}>
                 <button type="button" onClick={() => onChange(s.plan.map((p) => ({ ...p })))} className={`${chip(false)} !tracking-[0.15em]`}>
                   <span className="flex items-center gap-1">{s.plan.map((p, j) => <Tyre key={j} compound={p.compound} size={16} />)}</span>
                   <span>{s.stops}-stop</span>
-                  <span className="text-zinc-400">{i === 0 ? "fastest" : `+${(s.time - best).toFixed(1)} s`}</span>
+                  <span className="text-zinc-400">{s.share ? pct0(s.share) : suggestions[0].share ? "rarely used" : i === 0 ? "fastest" : `+${(s.time - best).toFixed(1)} s`}</span>
                 </button>
               </li>
             ))}
