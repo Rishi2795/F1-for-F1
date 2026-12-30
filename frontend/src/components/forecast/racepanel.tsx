@@ -5,6 +5,7 @@ import { HEAD, ROW, TD, TH } from "../ui/tablestyle";
 import { pct, why } from "../../lib/forecast";
 import { ProbBar } from "./probbar";
 import { Explain } from "./explain";
+import { Rain } from "./rain";
 import { ShareButton } from "../ui/sharebutton";
 import type { NextForecasts } from "../../types/api";
 
@@ -54,6 +55,7 @@ export function RacePanel({ data }: { data: NextForecasts }) {
           )}
           {post ? "Qualifying is done, so the grid is in the model: this is sharper than the forecast before qualifying." : race.practice ? "Practice pace is in the model; it sharpens again once the grid is set." : "This is the forecast before practice and qualifying; it sharpens as the weekend goes on."} No driver is above {pct(first.win)}: even the favourite usually does not win.
         </p>
+        <Rain rain={race.rain} className="mt-4" />
         <div className="mt-5">
           <ShareButton
             label={`the ${race.event_name} forecast`}

@@ -237,6 +237,7 @@ def run_refresh(seasons: list[int], skip_sync: bool, refresh: bool) -> int:
     code = run_ingest(seasons, None, refresh, skip_sync, models=False)
     run_enrich(seasons, refresh)
     run_practice_step()
+    run_weather_step(max(seasons))
     run_news_step()
     run_simulator_step()
     run_telemetry_step(seasons, limit=REFRESH_TELEMETRY_LIMIT)
@@ -271,6 +272,22 @@ def run_practice_step(seasons: list[int] | None = None) -> int:
     publisher.publish_manifest({})
     AuditLog().record("practice.bundle", "published", "success", details={"files_written": written})
     return written
+
+
+def run_weather_step(season: int) -> int:
+    """The chance of rain for races in the coming week. An outage never fails the refresh."""
+    from .weather import refresh_weather
+
+    publisher = Publisher()
+    try:
+        changed = refresh_weather(publisher, season, JolpicaSource())
+    except F1DataError as exc:
+        log.warning("rain forecast skipped (%s)", exc)
+        return 0
+    if changed:
+        publisher.publish_manifest({})
+        AuditLog().record("weather.bundle", "published", "success", details={"files_written": changed})
+    return changed
 
 
 def run_simulator_step() -> int:
@@ -491,6 +508,7 @@ def main(argv: list[str] | None = None) -> int:
     rep.add_argument("--limit", type=int, default=REFRESH_REPLAY_LIMIT, help="how many of the newest races (default 2)")
     sub.add_parser("simmodel", help="fit and publish the strategy simulator's model from cached race laps")
     sub.add_parser("practice", help="practice-session pace for races that lack it (needs network)")
+    sub.add_parser("weather", help="chance of rain for races in the coming week (needs network)")
     sub.add_parser("news", help="collect motorsport headlines from the publishers' RSS feeds (needs network)")
     sub.add_parser("derive", help="excitement, teammate duels and circuit profiles from the published races")
     sub.add_parser("predict", help="rebuild race and championship forecasts from the published races")
@@ -525,6 +543,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "practice":
         run_practice_step()
+        return 0
+    if args.command == "weather":
+        run_weather_step(config.DEFAULT_LAST_SEASON)
         return 0
     if args.command == "news":
         run_news_step()

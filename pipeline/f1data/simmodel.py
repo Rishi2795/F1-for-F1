@@ -29,11 +29,13 @@ import numpy as np
 from .derive import slugify
 from .export import Publisher, dumps, write_if_changed
 from .logging_setup import get_logger
+from .pitwall import check, fit_undercut, load_laps, observe, stop_losses
 from .simpace import all_races, check_plans, current_pace, usual_plans
 from .sources.tracinginsights import Lap, TracingInsightsSource
 
 log = get_logger("simmodel")
 
+PIT_WALL_FROM = 2021  # the first season with gaps good enough to learn stops from
 FIRST_SEASON = 2022  # the ground-effect cars: earlier seasons behave differently
 DRY = ("SOFT", "MEDIUM", "HARD")
 GREEN = "1"
@@ -444,6 +446,18 @@ def build_model(publisher: Publisher, tracing: TracingInsightsSource) -> dict | 
 
     published = all_races(publisher)
     today = published[-1].season + published[-1].round / 24 if published else 0.0
+    slow: dict[tuple[int, int], set[int]] = {}
+    pit_stops, undercuts = [], []
+    for doc in published:
+        lap_doc = load_laps(publisher, doc)
+        if lap_doc is None:
+            continue
+        slow[doc.season, doc.round] = {n for n, flag in enumerate(lap_doc.status, start=1) if flag in ("SC", "VSC")}
+        if doc.season >= PIT_WALL_FROM:
+            seen, tried = observe(doc, lap_doc)
+            pit_stops += seen
+            undercuts += tried
+    losses = stop_losses(pit_stops)
     dry_median: dict[str, float] = {}
     circuits = []
     for slug in slugs:
@@ -473,7 +487,8 @@ def build_model(publisher: Publisher, tracing: TracingInsightsSource) -> dict | 
             "sc_laps": round(statistics.fmean(s["sc_laps"] or sc_lengths or [4.0]), 1),
             "overtakes": doc.get("avg_overtakes"),
             "track_temp_c": round(statistics.median(temps), 1) if temps else 35.0,
-            "plans": usual_plans(published, slug, today),
+            "plans": usual_plans(published, slug, today, slow),
+            "stop_loss_s": losses.get(slug),
             "races_seen": s["races"],
             "laps_fitted": lap_count[slug],
         })
@@ -521,7 +536,8 @@ def build_model(publisher: Publisher, tracing: TracingInsightsSource) -> dict | 
         "races": len({r.race for r in keep}),
         "laps": laps_fitted,
         "circuits": len(circuits),
-        "plans_check": check_plans(published),
+        "plans_check": check_plans(published, slow),
+        "pit_check": check(pit_stops, undercuts, pit_default),
         "method": "ridge regression on fuel-corrected green-flag laps, circuit terms shrunk toward global",
     })
     if card["rmse_circuit_s"] and card["rmse_global_s"]:
@@ -540,6 +556,7 @@ def build_model(publisher: Publisher, tracing: TracingInsightsSource) -> dict | 
             "rain_prob": round(prior_rain, 3),
         },
         "circuits": circuits,
+        "undercut_weights": fit_undercut(undercuts),
         "teams": teams,
         "drivers": drivers,
         "wet": _wet(races, wet_laps, dry_median),

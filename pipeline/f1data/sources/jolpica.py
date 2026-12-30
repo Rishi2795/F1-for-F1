@@ -24,6 +24,8 @@ class ScheduleEntry:
     location: str
     country: str | None
     date: str  # YYYY-MM-DD
+    latitude: float | None = None
+    longitude: float | None = None
 
 
 @dataclass(frozen=True)
@@ -146,6 +148,8 @@ class JolpicaSource:
                     event_name=to_str(race.get("raceName")) or f"Round {rnd}",
                     location=to_str(loc.get("locality")) or "Unknown",
                     country=to_str(loc.get("country")),
+                    latitude=to_float(loc.get("lat")),
+                    longitude=to_float(loc.get("long")),
                     date=date,
                 )
             )

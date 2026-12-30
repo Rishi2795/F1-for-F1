@@ -311,7 +311,9 @@ export type ForecastDriver = ForecastDriverGrid & {
   pos_hi?: number | null;
 };
 export type ForecastFactor = { name: string; value: number };
-export type RaceForecast = { season: number; round: number; event_name: string; date: string; mode: string; drivers: ForecastDriver[]; practice?: boolean; previous_stage?: string | null };
+export type RaceForecast = { season: number; round: number; event_name: string; date: string; mode: string; drivers: ForecastDriver[]; practice?: boolean; previous_stage?: string | null; rain?: RainChance | null };
+/** `chance`: how often races turned out wet after a forecast like this one. `mm`: rain forecast over the race. */
+export type RainChance = { chance: number; mm: number; updated: string };
 export type NextForecasts = { version: string; as_of_season: number; as_of_round: number; races: RaceForecast[] };
 
 export type TitleDriver = { code: string; name: string; team: string; team_color: string | null; points: number; champion: number; top3: number; exp_points: number; positions?: number[]; points_lo?: number | null; points_hi?: number | null };

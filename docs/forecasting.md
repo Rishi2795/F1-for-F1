@@ -61,7 +61,8 @@ all tried and made no measurable difference: it picks the winner about as often 
 * **Car pace** (`f1data/simpace.py`, `frontend/src/lib/sim/pace.ts`): recent races weigh most, race pace and qualifying are
   mixed, and once a weekend has qualified half of the pace comes from that.
 * **Strategies** (`simpace.usual_plans`): what teams ran, weighted towards the circuit, recent seasons and the podium. The
-  timing of a stop is the usual one; it is no more accurate than an even split (about 7 laps off), so it is a starting point.
+  usual moment of a stop is learned from normal stops only: about a third of stops are taken under a safety car, which nobody
+  can plan. Normal stops then come within about 4 laps of it (it was 7 for all stops before).
 * **Check**: `cd frontend && npm run sim:backtest` replays real dry races, fits the pace spread, traffic cost and overtaking
   threshold on 2024 (one setting for before and after qualifying), scores 2025 to 2026, and writes
   `src/lib/sim/validation.json`. Copy the fitted numbers into the constants at the top of `src/lib/sim/race.ts`. Set
@@ -69,3 +70,18 @@ all tried and made no measurable difference: it picks the winner about as often 
 * **Result** on 39 races: finishing order off by 2.0 places (2.3 for "finish where you start"), winner picked 67% of the time
   (62% on recent form alone, 72% for pole). With 39 races these shares can move by about 8 points by chance. Circuit tyre
   figures still come from a fit that includes the replayed races, which flatters it slightly.
+
+## The pit window
+
+`f1data/pitwall.py` learns, from the real gaps between cars, what a stop costs at each circuit and when an undercut works;
+`frontend/src/lib/pitwindow.ts` uses both in the race lab. Judged on 707 normal stops in 2025 and 2026 with what was known
+before each season, the place a car rejoins in is exact 72% of the time and within one place 91%. Under a safety car it was
+right one time in five, so those laps are left out. The figures are in `simulator/model.json` (`card.pit_check`).
+
+## Rain
+
+`f1data/weather.py` asks Open-Meteo for the rain over the hours of a race in its last week. The chance shown is the record of
+73 races from 2024 to 2026: wet tyres were needed after 5% of forecasts under 0.5 mm, and after most forecasts over 2 mm. It
+sets the simulator's chance of rain. It does **not** move the winner odds: flattening them for wet races was tried and made
+them slightly worse on unseen races. Open-Meteo is free for non-commercial use and must be credited (it is, in the footer).
+A site that earns money needs their paid plan or another source.

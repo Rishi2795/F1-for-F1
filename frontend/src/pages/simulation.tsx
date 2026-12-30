@@ -17,6 +17,7 @@ import { useApi } from "../hooks/useApi";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { monteCarloAsync, runOnce, type Scenario, type Summary } from "../lib/sim/montecarlo";
 import { optimise, optimiseCost, type Optimisation } from "../lib/sim/optimise";
+import { Rain } from "../components/forecast/rain";
 import { forWeekend } from "../lib/sim/weekend";
 import { planLabel, planProblem, suggestPlans, toRaceEvents } from "../lib/sim/plan";
 import type { CarResult, Race } from "../lib/sim/race";
@@ -65,6 +66,8 @@ export default function StrategySim() {
   // once a real weekend has qualified, its circuit is simulated with the real grid and the pace qualifying showed
   const weekend = season && circuit ? forWeekend(season, circuit, next.data?.races[0]) : null;
   const model = weekend ?? season;
+  const upcoming = next.data?.races[0];
+  const rain = circuit && upcoming?.event_name === circuit.name ? upcoming.rain : null; // the real forecast, for the race it is about
   const setup: Setup | null = defaults && circuit ? { ...defaults, ...edit } : null;
   const suggestions = model && circuit && setup ? suggestPlans(model, circuit, circuit.laps, setup.trackTemp, 6) : []; // memoised inside
   const plan: PlanStint[] = planEdit && circuit && planEdit.slug === circuit.slug ? planEdit.plan : (suggestions[0]?.plan ?? []);
@@ -89,7 +92,7 @@ export default function StrategySim() {
     : "circuit";
   const scenario = (over: Partial<Scenario> = {}): Scenario => ({
     model, circuit, total: circuit.laps, trackTemp: setup.trackTemp,
-    player: { code: setup.code, trim: setup.trim, slot: setup.slot, plan }, weather, scProb: setup.scProb, rules: setup.rules,
+    player: { code: setup.code, trim: setup.trim, slot: setup.slot, plan }, weather, scProb: setup.scProb, rainProb: rain?.chance, rules: setup.rules,
     events: setup.eventMode === "mine" ? toRaceEvents(setup.events) : null, ...over,
   });
   const problem = planProblem(plan, circuit.laps, setup.alloc);
@@ -193,6 +196,7 @@ export default function StrategySim() {
         ) : (
           <>
             {weekend && <p className="border-l-2 border-red-500 pl-3 text-sm text-zinc-200">Qualifying is done: this uses the real {circuit.name} grid and the pace each car showed.</p>}
+            {rain && <Rain rain={rain} />}
             <SetupPanel model={model} circuit={circuit} value={setup} onChange={onSetup} />
 
             <Reveal delay={0.12}>

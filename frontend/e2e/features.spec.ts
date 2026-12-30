@@ -517,7 +517,7 @@ test.describe("insights", () => {
         json: {
           version: "test", as_of_season: 2026, as_of_round: 21,
           races: [{
-            season: 2026, round: 22, event_name: "Qatar Grand Prix", date: "2026-11-29", mode: "pre_qualifying", practice: true, previous_stage: "form",
+            season: 2026, round: 22, event_name: "Qatar Grand Prix", date: "2026-11-29", mode: "pre_qualifying", practice: true, previous_stage: "form", rain: { chance: 0.45, mm: 1.2, updated: "2026-11-27T06:30+00:00" },
             drivers: [driver("NOR", "Lando Norris", 0.3, 0.2, 0.7), driver("VER", "Max Verstappen", 0.2, 0.28, 0.4)],
           }],
         },
@@ -527,6 +527,7 @@ test.describe("insights", () => {
     const why = page.getByRole("region", { name: "Why Lando Norris is at 30%" });
     await expect(why.getByText("×2.0")).toBeVisible();
     await expect(why.getByText("NOR was at 20% before practice and is now at 30%.")).toBeVisible();
+    await expect(page.getByText("Rain could decide this one: 45% chance of needing wet tyres.")).toBeVisible();
     await why.getByRole("button", { name: "VER" }).click();
     await expect(page.getByRole("region", { name: "Why Max Verstappen is at 20%" })).toBeVisible();
   });

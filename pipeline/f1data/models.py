@@ -345,6 +345,12 @@ class ForecastDriver(_Model):
     win_before: float | None = None  # the win chance at the previous update of this race
 
 
+class RainChance(_Model):
+    chance: float  # share of races that turned out wet after a forecast like this one
+    mm: float  # forecast rain over the hours of the race
+    updated: str
+
+
 class RaceForecast(_Model):
     season: int
     round: int
@@ -353,6 +359,7 @@ class RaceForecast(_Model):
     mode: str  # "pre_qualifying" (grid unknown) or "post_qualifying"
     drivers: list[ForecastDriver]
     practice: bool = False  # practice pace is in the model
+    rain: RainChance | None = None  # from a week before the race; it does not move the odds (see docs/forecasting.md)
     previous_stage: str | None = None  # what `win_before` was built from: form, practice or grid
 
 

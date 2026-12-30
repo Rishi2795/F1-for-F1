@@ -33,6 +33,8 @@ export type SimCircuit = {
   races_seen: number;
   /** The strategies teams really run here, most used first: tyres such as "MH", and each stop as a share of the distance. */
   plans?: { tyres: string; share: number; stops: number[] }[];
+  /** What a stop really costs here, learned from the gaps between cars. */
+  stop_loss_s?: number | null;
 };
 
 export type SimTeam = { name: string; offset_s: number; color: string | null };
@@ -55,6 +57,7 @@ export type SimModel = {
   drivers: SimDriver[];
   /** The real starting order (driver codes), when this model is for a weekend whose qualifying is done. */
   grid?: string[];
+  undercut_weights?: number[] | null;
   wet: {
     intermediate_penalty: number | null;
     full_wet_penalty: number | null;
@@ -75,7 +78,8 @@ export type SimModel = {
     rmse_circuit_s: number;
     rmse_without_tyre_effects_s: number;
     circuit_terms_gain_pct?: number;
-    plans_check?: { races: number; same_tyres: number; winner_in_top3: number } | null;
+    plans_check?: { races: number; same_tyres: number; winner_in_top3: number; stop_laps_off?: number | null } | null;
+    pit_check?: { stops: number; exact: number; within_one: number } | null;
     method: string;
   };
 };

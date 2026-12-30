@@ -9,6 +9,7 @@ const SOURCES = [
   { name: "Jolpica-F1", href: "https://github.com/jolpica/jolpica-f1", what: "results, standings, pit stops" },
   { name: "TracingInsights", href: "https://github.com/TracingInsights", what: "lap times, tyres, weather" },
   { name: "OpenF1", href: "https://openf1.org", what: "tyre cross-checks" },
+  { name: "Open-Meteo", href: "https://open-meteo.com", what: "rain forecasts (CC BY 4.0)" },
 ];
 
 // Internal links, grouped like the menu so the footer and the menu agree on where things live.

@@ -24,6 +24,9 @@ MAX_GAP = 4.0
 # Tyre strategies
 PLAN_HALF_LIFE = 2.0  # seasons
 SAME_CIRCUIT = 15.0  # a race here counts as much as this many elsewhere
+# When a stop comes varies less by circuit and changes slowly, so its timing is learned from more races.
+TIMING_HALF_LIFE = 5.0
+TIMING_SAME_CIRCUIT = 4.0
 PLANS_KEPT = 5
 DRY = {"SOFT": "S", "MEDIUM": "M", "HARD": "H"}
 
@@ -80,23 +83,35 @@ def dry_strategies(doc: RaceDoc) -> list[tuple[int, str, list[float]]]:
     return rows
 
 
-def usual_plans(races: list[RaceDoc], slug: str, season: float) -> list[dict]:
-    """The strategies most used at this circuit, best supported first, with the usual moment of each stop. Pure."""
+def usual_plans(races: list[RaceDoc], slug: str, season: float, slow: dict[tuple[int, int], set[int]]) -> list[dict]:
+    """The strategies most used at this circuit, best supported first, with the usual moment of each stop. Pure.
+
+    `slow` holds each race's laps under a safety car: a stop taken then says nothing about when teams plan to stop.
+    """
     votes: Counter[str] = Counter()
-    stops: dict[str, list[tuple[list[float], float]]] = defaultdict(list)
+    stops: dict[tuple[str, int], list[tuple[float, float]]] = defaultdict(list)
     for doc in races:
         age = season - (doc.season + doc.round / 24)
         weight = 0.5 ** (max(age, 0.0) / PLAN_HALF_LIFE) * (SAME_CIRCUIT if slugify(doc.location) == slug else 1.0)
+        here = slugify(doc.location) == slug
+        timing = 0.5 ** (max(age, 0.0) / TIMING_HALF_LIFE) * (TIMING_SAME_CIRCUIT if here else 1.0)
+        neutral = slow.get((doc.season, doc.round), set())
+        total_laps = doc.derived.total_laps or 1
         for finish, sequence, at in dry_strategies(doc):
             votes[sequence] += weight * (2.0 if finish <= 3 else 1.0 if finish <= 10 else 0.3)
             if finish <= 10:
-                stops[sequence].append((at, weight))
+                for i, share in enumerate(at):
+                    if not neutral & {round(share * total_laps) + n for n in (-1, 0, 1)}:
+                        stops[sequence, i].append((share, timing))
     total = sum(votes.values())
     plans = []
     for sequence, vote in votes.most_common():
-        if not stops[sequence]:
+        seen = [stops[sequence, i] for i in range(len(sequence) - 1)]
+        if not all(seen):
             continue
-        at = [_weighted_median([(s[i], w) for s, w in stops[sequence]]) for i in range(len(sequence) - 1)]
+        at = [_weighted_median(s) for s in seen]
+        if at != sorted(at):
+            continue  # too few races to say
         plans.append({"tyres": sequence, "share": round(vote / total, 3), "stops": [round(x, 3) for x in at]})
         if len(plans) == PLANS_KEPT:
             break
@@ -113,23 +128,32 @@ def _weighted_median(values: list[tuple[float, float]]) -> float:
     return ordered[-1][0]
 
 
-def check_plans(races: list[RaceDoc], seasons: int = 2) -> dict | None:
+def check_plans(races: list[RaceDoc], slow: dict[tuple[int, int], set[int]], seasons: int = 2) -> dict | None:
     """How the suggestions would have done: each race predicted from the races before it, over the last seasons."""
     if not races:
         return None
     first = races[-1].season - seasons + 1
     count = tyres = listed = 0
+    off: list[float] = []
     for i, doc in enumerate(races):
         rows = dry_strategies(doc) if doc.season >= first else []
         won = next((s for f, s, _ in rows if f == 1), None)
-        plans = usual_plans(races[:i], slugify(doc.location), doc.season + doc.round / 24) if won else []
+        plans = usual_plans(races[:i], slugify(doc.location), doc.season + doc.round / 24, slow) if won else []
         if won and plans:
             count += 1
             tyres += set(plans[0]["tyres"]) == set(won)
             listed += won in [p["tyres"] for p in plans[:3]]
+            timing = {p["tyres"]: p["stops"] for p in plans}
+            total = doc.derived.total_laps or 1
+            neutral = slow.get((doc.season, doc.round), set())
+            for finish, sequence, at in rows:
+                for real, said in zip(at, timing.get(sequence, []), strict=False):
+                    if finish <= 10 and not neutral & {round(real * total) + n for n in (-1, 0, 1)}:
+                        off.append(abs(real - said) * total)
     if not count:
         return None
-    return {"races": count, "same_tyres": round(tyres / count, 3), "winner_in_top3": round(listed / count, 3)}
+    return {"races": count, "same_tyres": round(tyres / count, 3), "winner_in_top3": round(listed / count, 3),
+            "stop_laps_off": round(fmean(off), 1) if off else None}
 
 
 def all_races(publisher: Publisher) -> list[RaceDoc]:

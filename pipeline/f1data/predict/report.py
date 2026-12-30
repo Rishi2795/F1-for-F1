@@ -22,6 +22,7 @@ from ..models import (
 from ..practice import load as load_practice
 from ..ratings.model import Params
 from ..ratings.report import params_from_card_or_default
+from ..weather import load as load_rain
 from . import championship as ch
 from . import evaluate as ev
 from . import plackett
@@ -168,6 +169,7 @@ def next_races(
             RaceForecast(
                 season=season, round=race.round, event_name=race.event_name, date=race.date,
                 mode=mode, drivers=drivers, practice=practice, previous_stage=previous_stage,
+                rain=load_rain(publisher, season, race.round),
             )
         )
     return NextForecasts(version=VERSION, as_of_season=last.season, as_of_round=last.round, races=races)

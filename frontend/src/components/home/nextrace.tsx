@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from
 import { Link } from "react-router-dom";
 import { ArrowRight, Clapperboard, Gamepad2, Target, Trophy, type LucideIcon } from "lucide-react";
 import { useApi } from "../../hooks/useApi";
+import { Rain } from "../forecast/rain";
 import { DriverAvatar } from "../ui/driveravatar";
 import { DriverSilhouette } from "../ui/driversilhouette";
 import { useDriverImages } from "../../lib/driverimages";
@@ -174,6 +175,7 @@ function Upcoming({ race, forecast, now }: { race: RaceIndexEntry; forecast?: Ra
               </dl>
             )}
             {session && <p className="mt-3 text-sm text-zinc-300">{session.name === "Race" ? "Lights out" : `Next on track: ${session.name}`}, {sessionTime(session)}</p>}
+            <Rain rain={forecast?.rain} className="mt-2" />
           </div>
           {forecast && (
             <div className="md:border md:border-white/10 md:bg-[#050505]/85 md:p-6">

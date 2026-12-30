@@ -5,6 +5,9 @@ import type { Allocation, Compound, UserEvent, Dry, PlanStint, RaceEvents, SimCi
 import { DRY } from "./types";
 
 const MIN_STINT = 5;
+// How far real stops fall from the usual lap (2025 and 2026, normal racing): part is the day itself, part is the team's own call.
+const RACE_SHIFT = 4;
+const TEAM_SHIFT = 3.5;
 export const QUALI_S = 0.36; // qualifying scatter around a car's true pace, seconds a lap
 
 /** Why a plan is not a legal race, or null when it is. */
@@ -174,6 +177,7 @@ export function fieldPlans(model: SimModel, k: SimCircuit, total: number, trackT
   const shares = options.map((o) => o.share ?? 0);
   const sum = shares.reduce((a, b) => a + b, 0);
   const weights = sum > 0 ? shares.map((s) => s / sum) : [0.55, 0.3, 0.15];
+  const together = gauss(r) * RACE_SHIFT;
   return Array.from({ length: 40 }, () => {
     let pick = r();
     let idx = 0;
@@ -181,7 +185,7 @@ export function fieldPlans(model: SimModel, k: SimCircuit, total: number, trackT
     const base = options[idx].plan.map((s) => ({ ...s }));
     let shift = 0;
     for (let i = 0; i < base.length - 1; i++) {
-      const move = Math.round(gauss(r) * 2);
+      const move = Math.round(together + gauss(r) * TEAM_SHIFT);
       base[i].laps = Math.max(MIN_STINT, base[i].laps + move - shift);
       shift = move;
     }

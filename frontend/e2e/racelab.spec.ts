@@ -85,3 +85,23 @@ test.describe("older races", () => {
     await expect(page.getByRole("list", { name: "Race events" })).toBeVisible(); // pits, passes and retirements still work
   });
 });
+
+test.describe("pit window", () => {
+  test("moving a stop shows where the car would have come out", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/race/2026/21/lab");
+    const block = page.getByRole("region", { name: /pit window/i });
+    await block.scrollIntoViewIfNeeded();
+    await block.getByRole("group", { name: "Choose a driver to move the stop of" }).getByRole("button", { name: "NOR" }).click();
+    const slider = block.getByRole("slider", { name: "Lap of the stop" });
+    await expect(block.getByText(/really stopped on lap 19, with the safety car/)).toBeVisible();
+    await expect(block.getByText(/laps around a safety car/)).toBeVisible(); // those laps are not guessed at
+    const before = await slider.getAttribute("aria-valuetext");
+    await slider.focus();
+    await page.keyboard.press("Home");
+    await expect(slider).toHaveAttribute("aria-valuetext", /Lap \d+, rejoins \d+(st|nd|rd|th)/);
+    expect(await slider.getAttribute("aria-valuetext")).not.toBe(before);
+    await expect(block.getByText("Comes out", { exact: true })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
+});

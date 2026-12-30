@@ -16,6 +16,7 @@ const SOURCES = [
   { name: "Jolpica-F1", years: "1950 to now", gives: "Results, grid, official standings (sprint points included), pit stops, champions." },
   { name: "TracingInsights", years: "2018 to now", gives: "Every lap: lap time, tyre compound and age, stint, track status, weather." },
   { name: "OpenF1", years: "2023 to now", gives: "Independent tyre-stint data, used to cross-check and to fill compounds the lap archive is missing." },
+  { name: "Open-Meteo", years: "next race", gives: "The rain forecast for the hours of the next race. It sets the simulator's chance of rain; it does not move the winner odds, because on past races it did not make them better." },
 ];
 
 const RULES = [

@@ -38,13 +38,21 @@ def test_only_full_dry_races_teach_strategy():
 
 def test_the_circuits_own_habit_outweighs_the_rest_of_the_calendar():
     history = [race(2025, n, "Elsewhere") for n in range(1, 7)] + [race(2025, 7, "Monza", TWO, TWO)]
-    assert usual_plans(history, "monza", 2026.1)[0]["tyres"] == "SHH"
-    assert usual_plans(history, "spa", 2026.1)[0]["tyres"] == "MH"
-    plan = usual_plans(history, "monza", 2026.1)[0]
+    assert usual_plans(history, "monza", 2026.1, {})[0]["tyres"] == "SHH"
+    assert usual_plans(history, "spa", 2026.1, {})[0]["tyres"] == "MH"
+    plan = usual_plans(history, "monza", 2026.1, {})[0]
     assert plan["stops"] == [0.2, 0.6] and 0 < plan["share"] <= 1
 
 
 def test_the_check_never_uses_the_race_it_judges():
-    assert check_plans([race(2026, 1)]) is None  # nothing before it to learn from
-    result = check_plans([race(2026, 1), race(2026, 2), race(2026, 3, winner=TWO)])
-    assert result == {"races": 2, "same_tyres": 0.5, "winner_in_top3": 0.5}
+    assert check_plans([race(2026, 1)], {}) is None  # nothing before it to learn from
+    result = check_plans([race(2026, 1), race(2026, 2), race(2026, 3, winner=TWO)], {})
+    assert result == {"races": 2, "same_tyres": 0.5, "winner_in_top3": 0.5, "stop_laps_off": 0.0}
+
+
+def test_stops_under_a_safety_car_do_not_teach_timing():
+    early = [("MEDIUM", 8), ("HARD", 42)]
+    history = [race(2025, n, winner=early, others=early) for n in range(1, 6)] + [race(2025, 6), race(2025, 7)]
+    assert usual_plans(history, "monza", 2026.1, {})[0]["stops"] == [0.16]
+    behind_safety_car = {(2025, n): {7, 8, 9} for n in range(1, 6)}
+    assert usual_plans(history, "monza", 2026.1, behind_safety_car)[0]["stops"] == [0.4]
