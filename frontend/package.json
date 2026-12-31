@@ -6,13 +6,14 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:site": "VITE_DATA=static npm run build",
     "lint": "eslint .",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
     "sim:backtest": "SIM_BACKTEST=1 vitest run --config vitest.sim.config.ts",
     "e2e": "playwright test",
-    "e2e:live": "E2E_DATA=published playwright test --config playwright.live.config.ts"
+    "e2e:live": "playwright test --config playwright.live.config.ts"
   },
   "dependencies": {
     "@fontsource-variable/doto": "^5.3.0",

@@ -1,6 +1,6 @@
 name: Monitor the live site
 
-# Checks what visitors actually get: fresh data, HTTPS, CORS and security headers. Opens an issue when something is
+# Checks what visitors actually get: fresh data, HTTPS and security headers. Opens an issue when something is
 # wrong and closes it once it is right again.
 on:
   schedule:
@@ -15,7 +15,6 @@ concurrency:
   group: monitor
 
 env:
-  API_URL: https://f1-for-f1.onrender.com
   SITE_URL: https://f1-for-f1.vercel.app
   GH_TOKEN: ${{ github.token }}
 
@@ -33,14 +32,14 @@ jobs:
       - name: Is the live data up to date?
         id: fresh
         continue-on-error: true
-        run: python scripts/check_freshness.py "$API_URL"
-      - name: Is the live API healthy and locked down?
+        run: python scripts/check_freshness.py "$SITE_URL"
+      - name: Is the live site healthy and locked down?
         id: safe
         continue-on-error: true
-        run: python scripts/check_deploy.py "$API_URL" --origin "$SITE_URL"
+        run: python scripts/check_site.py "$SITE_URL"
       - run: bash scripts/alert.sh "The live data is out of date" "$OK" "Visitors are seeing old data."
         env:
           OK: ${{ steps.fresh.outcome == 'success' }}
-      - run: bash scripts/alert.sh "The live API failed its health or security checks" "$OK" "See the failing lines in the run."
+      - run: bash scripts/alert.sh "The live site failed its health or security checks" "$OK" "See the failing lines in the run."
         env:
           OK: ${{ steps.safe.outcome == 'success' }}

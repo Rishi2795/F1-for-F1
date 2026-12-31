@@ -1,9 +1,23 @@
 # Deploying
 
-**Frontend → Vercel. API → Render.** The API is small and read-only: no database, no live-timing library, no
-secrets. Remove the old `MONGO_URI_NEW` variable; nothing uses it any more.
+**Vercel serves everything: the site and its data.** `frontend/vercel.json` runs `npm run build:site`, which builds the site
+and copies `backend/data/published` next to it (`dist/data`). The pages read those files directly
+(`frontend/src/lib/datafile.ts`), so there is no server to wake, protect or pay for.
 
-## 1. API on Render
+* **Vercel settings**: Root Directory `frontend`, and "Include source files outside of the Root Directory in the Build Step"
+  on (the default). `VITE_API_URL` is no longer used on Vercel and can be deleted.
+* **New data** is a commit to `main` by the refresh job; Vercel deploys it like any other commit.
+* **If the data is missing, the build fails** and the version that is live stays live.
+* **Check it**: `python scripts/check_site.py https://f1-for-f1.vercel.app` and
+  `python scripts/check_freshness.py https://f1-for-f1.vercel.app`. `monitor.yml` runs both every four hours.
+* **Another host** (Cloudflare Pages, for example): run `npm run build:site` in `frontend`, publish `dist`, send unknown
+  addresses except `/data/` and `/assets/` to `index.html`, and copy the headers from `vercel.json`.
+* **Protection**: the data is public and read-only. Vercel's network handles HTTPS, caching and floods of requests.
+
+The API below still works and is what the browser tests use, but the live site does not need it. Keep it only if you want to
+offer the data to other programs.
+
+## 1. Optional: the API on Render
 
 Two ways; both end in the same settings.
 
@@ -36,9 +50,9 @@ Delete `MONGO_URI_NEW`. Then **Manual Deploy → Clear build cache & deploy**.
 The published data (`backend/data/published`, ~3.6 MB) is committed, so a deploy carries the data
 with it. Updating data = run the pipeline, commit, merge.
 
-## 2. Frontend on Vercel
+## 2. Optional: a site that uses the API
 
-Set `VITE_API_URL` to your API URL, e.g. `https://f1-for-f1.onrender.com` (with or without `/api`;
+Build with `npm run build` instead of `build:site`, add the API's address to `connect-src` in `vercel.json`, and set `VITE_API_URL` to your API URL, e.g. `https://f1-for-f1.onrender.com` (with or without `/api`;
 the API answers both), then redeploy. `frontend/vercel.json` adds security headers and an
 **enforced** content security policy. It names the API's address: change `connect-src` there if the API moves. The browser
 tests run under the same policy, so a page that breaks it fails before it is deployed. Photographs may only come from the hosts
@@ -105,12 +119,12 @@ every three hours on Fridays and Saturdays, once a day at 06:30 UTC, and on dema
 secret or a person:
 
 1. **build** (can only read the repository) refreshes the data, runs every data gate, and opens every page of the site on it.
-2. **publish** commits the data to `main` and starts CI. Render deploys once CI passes. Headlines on their own are published
+2. **publish** commits the data to `main` and starts CI. Vercel deploys the commit. Headlines on their own are published
    at most every six hours, so a race Sunday does not cause a deploy every 20 minutes.
 3. **alert** opens a GitHub issue if anything failed, and closes it when a later run works.
 
 `.github/workflows/monitor.yml` looks at the live site every four hours: is a result missing two days after a race, are the
-headlines old, are HTTPS, CORS and the security headers right. It opens and closes issues the same way. GitHub e-mails you
+headlines old, are HTTPS and the security headers right. It opens and closes issues the same way. GitHub e-mails you
 about issues if you **watch** the repository.
 
 If you protect `main`, let GitHub Actions bypass the rule, or the publish step is refused (and you get an issue). GitHub

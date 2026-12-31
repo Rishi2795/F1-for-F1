@@ -49,7 +49,7 @@ jobs:
           cache: pip
           cache-dependency-path: pipeline/requirements-dev.txt
       - run: pip install -r pipeline/requirements-dev.txt
-      - run: ruff check pipeline scripts/check_freshness.py
+      - run: ruff check pipeline scripts/check_freshness.py scripts/check_site.py
       - name: Tests
         working-directory: pipeline
         run: python -m pytest -q

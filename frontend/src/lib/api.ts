@@ -1,9 +1,12 @@
 import axios, { AxiosError } from "axios";
+import { dataFile } from "./datafile";
 import { trackRequest } from "./pending";
 import { reportError } from "./report";
 
-/** Base URL of the API (must include /api). Set VITE_API_URL in production. */
-export const API_URL = String(import.meta.env.VITE_API_URL ?? "http://localhost:8000/api").replace(/\/+$/, "");
+/** True on the live site: the data files sit next to the pages (see vite.data.ts) and no API is involved. */
+export const STATIC_DATA = import.meta.env.VITE_DATA === "static";
+/** Base URL of the API (must include /api), for development and for hosting the API separately. */
+const API_URL = STATIC_DATA ? "/data" : String(import.meta.env.VITE_API_URL ?? "http://localhost:8000/api").replace(/\/+$/, "");
 
 const client = axios.create({ baseURL: API_URL, timeout: 20_000, headers: { Accept: "application/json" } });
 
@@ -41,10 +44,31 @@ function normalise(error: unknown): ApiRequestError {
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+const missing = (message: string, status?: string) =>
+  new ApiRequestError(message, 404, "not_available", null, status ? { data_status: status } : null);
+
+/** Reads a published file. A file that is not there is an expected state (a race still to come), answered the way the API does. */
+async function readFile<T>(path: string, signal?: AbortSignal): Promise<T> {
+  const file = dataFile(path);
+  if (!file) throw new ApiRequestError("That address does not exist.", 422, "invalid_request", null, null);
+  try {
+    const data = await fetchWithRetry<T>(`/${file}`, signal);
+    if (typeof data !== "string") return data;
+    // a host that answers a missing file with the site's own page
+  } catch (error) {
+    if (!(error instanceof ApiRequestError) || error.status !== 404) throw error;
+  }
+  const race = path.match(/^\/seasons\/(\d{4})\/races\/(\d{1,2})$/);
+  if (!race) throw missing("This is not available.");
+  const { races } = await apiGet<{ races: { round: number; data_status: string }[] }>(`/seasons/${race[1]}/races`);
+  const status = races.find((r) => r.round === Number(race[2]))?.data_status;
+  throw missing(status === "scheduled" ? "This race has not taken place yet." : status ? "Data for this race is not available yet." : `Race ${race[1]} round ${race[2]} is not available.`, status);
+}
+
 async function fetchOnce<T>(path: string, signal?: AbortSignal): Promise<T> {
   const done = trackRequest(); // shows the "waking the server" notice if this takes too long
   try {
-    return await fetchWithRetry<T>(path, signal);
+    return await (STATIC_DATA ? readFile<T>(path, signal) : fetchWithRetry<T>(path, signal));
   } finally {
     done();
   }

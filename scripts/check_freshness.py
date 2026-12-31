@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Is the live site showing current data?  python scripts/check_freshness.py https://your-api.onrender.com
+"""Is the live site showing current data?  python scripts/check_freshness.py https://your-site.vercel.app
 
-Standard library only. Exit code 0 = up to date, 1 = something is stale, 2 = the API could not be read.
+Standard library only. Exit code 0 = up to date, 1 = something is stale, 2 = the data could not be read.
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ def problems(seasons: list[int], races: list[dict], news_fetched: str | None, no
 
 
 def _get(url: str, tries: int = 3):
-    for attempt in range(tries):  # a sleeping free-tier host can need a second try
+    for attempt in range(tries):
         try:
             request = urllib.request.Request(url, headers={"User-Agent": "f1-freshness-check/1.0"})  # noqa: S310
             with urllib.request.urlopen(request, timeout=90) as response:  # noqa: S310
@@ -48,13 +48,13 @@ def main() -> int:
     if len(sys.argv) != 2 or not sys.argv[1].startswith("https://"):
         sys.stderr.write(f"{__doc__}\n")
         return 2
-    api = sys.argv[1].rstrip("/") + "/api"
+    data = sys.argv[1].rstrip("/") + "/data"
     try:
-        seasons = _get(f"{api}/seasons")["seasons"]
-        races = _get(f"{api}/seasons/{max(seasons)}/races")["races"]
-        news = _get(f"{api}/news").get("fetched_at")
+        seasons = _get(f"{data}/seasons.json")["seasons"]
+        races = _get(f"{data}/seasons/{max(seasons)}/races.json")["races"]
+        news = _get(f"{data}/news.json").get("fetched_at")
     except (OSError, ValueError, KeyError) as exc:
-        sys.stdout.write(f"FAIL  could not read the API ({type(exc).__name__})\n")
+        sys.stdout.write(f"FAIL  could not read the data ({type(exc).__name__})\n")
         return 2
     found = problems(seasons, races, news, datetime.now(UTC))
     for line in found:
