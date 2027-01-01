@@ -36,8 +36,13 @@ function Body({ card }: { card: RatingModelCard }) {
         {card.method.map((m) => <li key={m}>{m}</li>)}
       </ul>
       <h3 className="pt-2 font-semibold text-white">How well does it predict?</h3>
+      {card.skill && (
+        <p className="text-zinc-300">
+          On {card.skill.teammates.pairs} teammate battles from {card.test.seasons[0]} onward, each called from earlier races only, the better-rated driver finished ahead <b className="text-white">{pct(card.skill.teammates.accuracy)}</b> of the time (a coin flip gets 50%). Over every pair of drivers it is {pct(card.skill.everyone.accuracy)}.
+        </p>
+      )}
       <p className="text-zinc-400">
-        Tuned on {card.tuning.seasons.join(", ")} only, then scored on {card.test.races} races from {card.test.seasons[0]} onward
+        {card.skill && "The forecasts use a version that updates race by race. Here is how that one compares. "}Tuned on {card.tuning.seasons.join(", ")} only, then scored on {card.test.races} races from {card.test.seasons[0]} onward
         ({card.test.pairs.toLocaleString()} driver-vs-driver comparisons) that it never saw. Lower log loss is better; 0.693 is a coin flip.
       </p>
       <div className="relative overflow-x-auto">

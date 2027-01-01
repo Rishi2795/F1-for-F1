@@ -5,6 +5,7 @@ from f1data.models import (
     ForecastDriver,
     NextForecasts,
     RaceForecast,
+    RewindDoc,
     TitleConstructor,
     TitleDriver,
     TitleForecast,
@@ -36,7 +37,8 @@ def built(win_total=1.0):
         ],
         constructors=[TitleConstructor(name="T", team_color="#fff", points=19, champion=1.0, exp_points=59)],
     )
-    return {"next": nxt, "title": title, "review": [], "card": {"version": "v"}}
+    rewind = RewindDoc(races=[], model_average=0, grid_average=0)
+    return {"next": nxt, "title": title, "review": [], "card": {"version": "v"}, "rewind": rewind}
 
 
 def test_sound_forecasts_pass_validation(tmp_path):

@@ -12,6 +12,7 @@ _FILES = {
     "next": ("next.json", "Race forecasts", "Win, podium and points chances for each race still to come."),
     "championship": ("championship.json", "Championship forecast", "Title odds for drivers and constructors."),
     "review": ("review.json", "Forecast track record", "What the model said before recent races vs what happened."),
+    "rewind": ("rewind.json", "Past races for the game", "Past races as they looked before the start, no results."),
     "model": ("model.json", "Forecast model card", "How the forecasts are built and how accurate they were."),
 }
 

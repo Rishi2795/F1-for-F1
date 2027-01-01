@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 /** The test API's port: 8000 unless E2E_API_PORT says otherwise (see playwright.config.ts). */
@@ -530,6 +531,30 @@ test.describe("insights", () => {
     await expect(page.getByText("Rain could decide this one: 45% chance of needing wet tyres.")).toBeVisible();
     await why.getByRole("button", { name: "VER" }).click();
     await expect(page.getByRole("region", { name: "Why Max Verstappen is at 20%" })).toBeVisible();
+  });
+
+  test("mystery race: the name stays hidden until the podium is locked in, then the score is kept", async ({ page }) => {
+    const driver = (code: string, name: string, grid: number, podium: number) => ({ code, name, team: "Team", team_color: "#FF8000", grid, form: [1, 0, 3], standing: grid, win: 0.1, podium });
+    const drivers = [driver("VER", "Max Verstappen", 1, 0.9), driver("LEC", "Charles Leclerc", 2, 0.6), driver("PER", "Sergio Pérez", 5, 0.5), driver("SAI", "Carlos Sainz", 4, 0.2)];
+    await page.route("**/api/predictions/rewind", (route) =>
+      route.fulfill({ json: { model_average: 3.9, grid_average: 4.1, races: [{ season: 2024, round: 1, event_name: "Bahrain Grand Prix", date: "2024-03-02", model: ["VER", "LEC", "PER"], drivers }] } }),
+    );
+    await page.goto("/play");
+    const game = page.getByRole("region", { name: "Which podium do you see?" });
+    const grid = game.getByRole("list", { name: /^The grid/ });
+    await expect(grid.getByRole("button", { name: /^Max Verstappen, Team\. Starts 1st\. Last races: P1, out, P3\./ })).toBeVisible();
+    await expect(game).not.toContainText("Bahrain");
+    await expect(game.getByRole("button", { name: "Lock in and reveal" })).toBeDisabled();
+    for (const name of [/^Max/, /^Sergio/, /^Carlos/]) await grid.getByRole("button", { name }).click();
+    await game.getByRole("button", { name: "Lock in and reveal" }).click();
+    await expect(game.getByText("Bahrain Grand Prix 2024")).toBeVisible();
+    await expect(game.getByTestId("mystery-result")).toHaveText("9 to 4"); // the model had Verstappen right and Pérez a place out
+    await expect(game.getByText(/The surprise was Carlos Sainz/)).toBeVisible();
+    const axe = await new AxeBuilder({ page }).include("#main").analyze();
+    expect(axe.violations.map((v) => v.id)).toEqual([]);
+    await page.reload();
+    await expect(game.getByTestId("mystery-score")).toContainText("1");
+    await expect(game.getByTestId("mystery-result")).toHaveText("9 to 4");
   });
 
   test("you against the model keeps a running score", async ({ page }) => {

@@ -145,5 +145,6 @@ def test_report_has_everything_the_site_needs():
     assert [r["rank"] for r in current] == list(range(1, len(current) + 1))
     assert [r["overall"] for r in current] == sorted((r["overall"] for r in current), reverse=True)
     assert all(r["provisional"] is (r["races"] < 15) for r in current)
+    assert all(1 <= r["driver_rank_lo"] <= r["driver_rank_hi"] <= len(current) for r in current)
     assert all(len(v[0]) == 4 for v in report["history"].values())  # [season, round, driver, car]
     assert START.k_car > 0 and card["limitations"] and card["method"]

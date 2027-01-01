@@ -82,7 +82,7 @@ function SeasonStory({ title, races }: { title: TitleForecast | null; races: Rac
         <div className={ACTIONS}>
           <Action primary to="/simulation?run=1" Icon={Gamepad2} label="Run a strategy" text="Pick the stops and race it 500 times" color="#fff" />
           {best && <Action to={`/race/${best.season}/${best.round}`} Icon={Clapperboard} label="Race of the season" text={<>{short(best.event_name)}, <b className="text-white">{(best.excitement as number).toFixed(1)}</b> out of 10 for excitement</>} color="#fbbf24" />}
-          {model && <Action to="/forecast" Icon={Target} label="Did our model call it?" text={<>The winner was in its top three in <b className="text-white">{model.top3} of the last {model.races}</b></>} color="#38bdf8" />}
+          <Action to="/play" Icon={Target} label="Beat the model" text={model ? <>A new mystery race every day. It had the winner in its top three in <b className="text-white">{model.top3} of the last {model.races}</b></> : "A new mystery race every day"} color="#38bdf8" />
         </div>
       </div>
     </>

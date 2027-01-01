@@ -16,7 +16,7 @@ const TOOLS = [
   { to: "/team-pace", tag: "TEAM PACE", title: "Who is improving", text: "Race pace of every team, round by round: who is catching up and who is fading." },
   { to: "/circuits", tag: "CIRCUITS", title: "Every track, drawn", text: "Real outlines from car position data, with overtaking, safety-car and strategy profiles." },
   { to: "/duels", tag: "DUELS", title: "Teammate head-to-heads", text: "The fairest comparison in the sport: same car, qualifying, race, pace and points." },
-  { to: "/play", tag: "PLAY", title: "Beat the model", text: "Pick the podium before the race and see whether you out-called the forecast. Stays on your device." },
+  { to: "/play", tag: "PLAY", title: "Beat the model", text: "A mystery race from the past every day, and the next real one on race weekends. Can you pick the podium better than the forecast?" },
 ];
 
 const FLOW = [

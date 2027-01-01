@@ -26,6 +26,7 @@ from ..weather import load as load_rain
 from . import championship as ch
 from . import evaluate as ev
 from . import plackett
+from .rewind import build_rewind
 from .state import PStarter, load_timeline
 
 VERSION = "forecast-v2"
@@ -379,4 +380,4 @@ def build(publisher: Publisher, trials_backtest: int = 800) -> dict[str, Any]:
         "title_backtest": ch.summarise(rows, leader_rate),
         "limitations": LIMITATIONS,
     }
-    return {"next": next_doc, "title": title_doc, "review": review, "card": card}
+    return {"next": next_doc, "title": title_doc, "review": review, "card": card, "rewind": build_rewind(publisher, tl)}

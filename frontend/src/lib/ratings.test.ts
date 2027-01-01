@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ordinal, rateAll } from "./ratings";
+import { ordinal, rankRange, rateAll } from "./ratings";
 import type { RatingEntry } from "../types/api";
 
 const entry = (code: string, driver: number, car: number): RatingEntry => ({
@@ -9,6 +9,14 @@ const entry = (code: string, driver: number, car: number): RatingEntry => ({
 describe("ordinal", () => {
   it("handles the awkward teens", () => {
     expect([1, 2, 3, 4, 11, 12, 13, 21, 22, 112].map(ordinal)).toEqual(["1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "112th"]);
+  });
+});
+
+describe("rankRange", () => {
+  it("says the range in words, and nothing when there is none", () => {
+    expect(rankRange({ driver_rank_lo: 3, driver_rank_hi: 6 })).toBe("3rd to 6th");
+    expect(rankRange({ driver_rank_lo: 1, driver_rank_hi: 1 })).toBeNull();
+    expect(rankRange({})).toBeNull();
   });
 });
 

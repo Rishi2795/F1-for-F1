@@ -18,22 +18,27 @@ from .evaluate import (
     walk_forward,
 )
 from .model import BASE, SCALE
+from .skill import rate
 
 PROVISIONAL_BELOW = 15  # races of data before a rating stops being flagged "provisional"
 
 METHOD = [
-    "Each driver has a skill and each car a strength; pace = skill + car.",
-    "A race is read as head-to-head results between every pair of classified finishers.",
-    "Teammates share a car: teammate results move driver skill, results against other teams move car strength.",
-    "Ratings update after every race and shrink at each season boundary, harder when the rules change (2022, 2026).",
+    "Each driver has a skill and each car a strength for the season; pace = skill + car.",
+    "Every qualifying session and race is read as head-to-head results, all explained at once, recent ones counting most.",
+    "Teammates share a car, so their battles separate driver from car. Drivers who change teams tie the teams together.",
+    "How fast old results fade and how much qualifying counts were chosen on 2021 to 2023, by how well the ratings called "
+    "teammate battles in races they had not seen.",
+    "The range next to a driver's rank is where they land in 8 out of 10 redraws of the races. A wide range means the results "
+    "do not settle it.",
 ]
 
 LIMITATIONS = [
-    "Ratings describe finishing order, not outright pace: strategy, safety cars and reliability are folded in.",
-    "No uncertainty interval yet; a rating is flagged provisional until a driver has 15 races in the data.",
+    "Ratings describe who qualified and finished ahead, not outright pace: strategy and luck are folded in.",
+    "A rating is flagged provisional until a driver has 15 races in the data.",
+    "Recent races count most but older ones still count, so a driver who has just improved is rated between old and new.",
     "Driver skill is relative to teammates (and earlier teams, through transfers), so compare within an era.",
     "Team lineage (e.g. Alfa Romeo to Sauber to Audi) is an assumption; it only sets car-strength carry-over.",
-    "Only 2020 onward is used: 2020 trains the model, 2021-2023 tune it, 2024 onward tests it.",
+    "Results from 2019 on are used: 2019 and 2020 only train the model, 2021-2023 tune it, 2024 onward tests it.",
 ]
 
 
@@ -62,7 +67,8 @@ def _winner_pick(snapshots: list[Snapshot], weights: list[float], transform: str
 
 def build_report(races: list[RaceRecord]) -> dict:
     params, search = tune(races)
-    run = walk_forward(races, params, history=True)
+    run = walk_forward(races, params)  # the race-by-race ratings: an input of the forecasts, and the comparisons below
+    skill_model = rate(races, TUNE_SEASONS, TEST_SEASONS)  # the ratings the site shows
     tune_pairs = [p for p in run.pairs if p.season in TUNE_SEASONS]
     test_pairs = [p for p in run.pairs if p.season in TEST_SEASONS]
     transform, grid_cv = choose_grid_transform(tune_pairs)  # chosen on TUNE seasons only, used for every grid model
@@ -98,10 +104,10 @@ def build_report(races: list[RaceRecord]) -> dict:
     for r in races:
         for s in r.starters:
             races_per_driver[s.code] = races_per_driver.get(s.code, 0) + 1
-    mean_car = run.model.field_mean_car(last.starters)
     current = []
     for code, s in season_starters.items():
-        skill, car = run.model.driver.get(code, 0.0), run.model.car.get(s.key, 0.0) - mean_car
+        skill, car = skill_model.driver[code], skill_model.car[s.key]
+        low, high = skill_model.rank_range[code]
         current.append(
             {
                 "code": code,
@@ -112,6 +118,8 @@ def build_report(races: list[RaceRecord]) -> dict:
                 "car": run.model.elo(car),
                 "races": races_per_driver[code],
                 "provisional": races_per_driver[code] < PROVISIONAL_BELOW,
+                "driver_rank_lo": low,
+                "driver_rank_hi": high,
             }
         )
     current.sort(key=lambda row: -row["overall"])
@@ -120,7 +128,8 @@ def build_report(races: list[RaceRecord]) -> dict:
 
     baseline = metrics["grid_plus_form"]["log_loss"]
     card = {
-        "version": "ratings-v1",
+        "version": "ratings-v2",
+        "skill": skill_model.card(),
         "as_of": {"season": last.season, "round": last.round},
         "scale": {"base": BASE, "elo_points_per_log_odds": round(SCALE, 2), "meaning": "400 points = 10:1 odds"},
         "method": METHOD,
@@ -151,7 +160,9 @@ def build_report(races: list[RaceRecord]) -> dict:
         ),
         "limitations": LIMITATIONS,
     }
-    return {"current": current, "history": run.history, "card": card}
+    elo = run.model.elo
+    history = {c: [[y, r, elo(d), elo(k)] for y, r, d, k in rows] for c, rows in skill_model.history.items()}
+    return {"current": current, "history": history, "card": card}
 
 
 def params_from_card_or_default(card: dict | None):

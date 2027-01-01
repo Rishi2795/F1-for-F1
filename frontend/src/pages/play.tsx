@@ -9,7 +9,8 @@ import { chip } from "../components/ui/chipstyle";
 import { readableOnDark } from "../lib/color";
 import { picksClosed, scorePodium, tally, type Picks } from "../lib/picks";
 import { pct } from "../lib/forecast";
-import type { NextForecasts, RaceDoc } from "../types/api";
+import { MysteryRace } from "../components/play/mystery";
+import type { NextForecasts, RaceDoc, RewindDoc } from "../types/api";
 import { shortDate } from "../lib/dates";
 import { Link } from "react-router-dom";
 
@@ -49,6 +50,7 @@ function Result({ id, actual, picks, model }: { id: string; actual: string[] | n
 export default function Play() {
   useDocumentTitle("Predict the podium");
   const next = useApi<NextForecasts>("/predictions/next");
+  const past = useApi<RewindDoc>("/predictions/rewind");
   const [picks, setPicks] = useLocalState<Picks>("f1.picks", {});
   const [which, setWhich] = useState(0);
   const [draft, setDraft] = useState<string[]>([]);
@@ -71,10 +73,10 @@ export default function Play() {
   return (
     <div className="min-h-screen pb-32 pt-10 md:pt-12 text-zinc-300">
       <div className="page space-y-10">
-        <PageHead kicker="Play" title="Beat the" accent="model" intro="Pick the podium before the race and see if you can beat our forecast. Your picks stay on this device." />
+        <PageHead kicker="Play" title="Beat the" accent="model" intro="Pick the podium and see if you can out-think our forecast. Your picks stay on this device." />
         {next.loading && <Skeleton className="h-72" />}
         {next.error && <ErrorState error={next.error} onRetry={next.reload} subject="forecast" />}
-        {next.data && !race && (
+        {next.data && !race && !past.loading && !past.data && (
           <section aria-labelledby="closed-h" className="glass space-y-4 p-6">
             <h2 id="closed-h" className="text-2xl font-black uppercase italic tracking-tighter text-white">Picks open with the next season</h2>
             <p className="max-w-2xl text-zinc-300">There is no race left to predict. When the new calendar is out, pick your podium here and see whether you can beat the model.</p>
@@ -128,6 +130,8 @@ export default function Play() {
             )}
           </section>
         )}
+        {past.data && past.data.races.length > 0 && <MysteryRace doc={past.data} />}
+        {next.data && !race && past.data && <p className="text-sm text-zinc-400">Picks for real races open with the next season's calendar.</p>}
         {history.length > 0 && (
           <section aria-labelledby="hist-h" className="space-y-4">
             <h2 id="hist-h" className="text-2xl font-black uppercase italic tracking-tighter text-white">Your picks</h2>

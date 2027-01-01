@@ -18,6 +18,7 @@ class Starter:
     finish: int | None
     classified: bool
     grid: int | None  # None = pit-lane start / unknown
+    quali: int | None = None  # place in qualifying, before any penalty
 
 
 @dataclass(frozen=True)
@@ -36,7 +37,10 @@ def to_record(doc: RaceDoc) -> RaceRecord:
         season=doc.season,
         round=doc.round,
         starters=tuple(
-            Starter(d.driver_code, d.driver_name, d.team, lineage(d.team), d.finish, d.classified, d.grid)
+            Starter(
+                d.driver_code, d.driver_name, d.team, lineage(d.team), d.finish, d.classified, d.grid,
+                d.quali_position or d.grid,
+            )
             for d in doc.drivers
         ),
     )

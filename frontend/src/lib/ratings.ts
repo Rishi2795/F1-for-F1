@@ -42,5 +42,9 @@ export function rateAll(entries: RatingEntry[]): { views: RatingView[]; drivers:
   return { views, drivers, cars };
 }
 
+/** "3rd to 6th": where a driver plausibly ranks as a driver, or null when it is not known or is a single place. */
+export const rankRange = (e: Pick<RatingEntry, "driver_rank_lo" | "driver_rank_hi">): string | null =>
+  e.driver_rank_lo && e.driver_rank_hi && e.driver_rank_lo !== e.driver_rank_hi ? `${ordinal(e.driver_rank_lo)} to ${ordinal(e.driver_rank_hi)}` : null;
+
 /** Chance that the first finishes ahead of the second, from two ratings on the published scale (400 points = 10:1 odds). */
 export const chanceAhead = (a: number, b: number): number => 1 / (1 + 10 ** ((b - a) / 400));

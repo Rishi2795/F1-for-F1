@@ -56,6 +56,23 @@ On 71 test races (2024 to 2026) the forecast after practice picks the winner 34%
 for "the championship leader wins"). After qualifying, extra inputs, recency weighting and fitting on the podium alone were
 all tried and made no measurable difference: it picks the winner about as often as "pole wins" (59%), with better odds.
 
+## Driver and car ratings
+
+Two versions, on purpose. `f1data/ratings/model.py` updates race by race and feeds the forecasts. `f1data/ratings/skill.py`
+makes the ratings the site shows: one penalised fit over every qualifying session and race, recent ones counting most.
+
+* **Settings** (memory, pull to average, weight of qualifying) are chosen on 2021 to 2023, on teammate battles in races not
+  yet seen. Where memory lengths are within one standard error of the best, the shortest is used.
+* **Result** on 562 teammate battles from 2024 on: log loss 0.600 (0.619 for the race-by-race version), 67% called right. Over
+  every pair of drivers 0.451 against 0.460. On 2026 teammates alone the older version did better.
+* **Tried and dropped**: a shared learning curve for rookies made no difference on 2021 to 2023.
+* **Ranges**: the fit is repeated on 200 redraws of the races; the site shows the middle 80% of each driver's rank.
+
+## The mystery race
+
+`f1data/predict/rewind.py` writes `predictions/rewind.json`: each race since 2024 as it looked before the start, with the podium
+that would have scored most on average under the after-qualifying model (weights from earlier seasons only). It holds no results.
+
 ## The simulator against real races
 
 * **Car pace** (`f1data/simpace.py`, `frontend/src/lib/sim/pace.ts`): recent races weigh most, race pace and qualifying are

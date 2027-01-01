@@ -7,7 +7,7 @@ import { DataTable, DriverCell, Pos } from "../components/ui/datatable";
 import { HEAD, ROW, TD, TH } from "../components/ui/tablestyle";
 import { DriverCarMap } from "../components/ratings/drivercarmap";
 import { SameCar } from "../components/ratings/samecar";
-import { VERDICT_TEXT, ordinal, rateAll, type Verdict } from "../lib/ratings";
+import { VERDICT_TEXT, ordinal, rankRange, rateAll, type Verdict } from "../lib/ratings";
 import type { RatingsCurrent } from "../types/api";
 
 type SortKey = "overall" | "driver" | "car";
@@ -43,7 +43,7 @@ export default function Ratings() {
           </p>
           <h1 className="mt-4 text-5xl font-black uppercase italic leading-[0.95] tracking-tighter text-white md:text-7xl">Driver or <span className="text-red-500">car?</span></h1>
           <p className="mt-4 text-lg text-zinc-300">
-            We split every result since 2020 into driver and car, so you can see who really makes the difference. A guide, not a verdict on anyone.
+            We split qualifying and race results into driver and car, recent ones counting most, so you can see who really makes the difference. A guide, not a verdict on anyone.
           </p>
           <p className="mt-2 text-sm text-zinc-500">
             {data && `Up to date after the ${data.season} season's round ${data.round}. `}
@@ -106,7 +106,7 @@ export default function Ratings() {
                         {v.entry.provisional && <span className="ml-4 font-mono text-[11px] uppercase tracking-widest text-red-400">STILL LEARNING</span>}
                       </td>
                       <td className={`${TD} hidden text-zinc-400 md:table-cell`}>{v.entry.team}</td>
-                      <td className={`${TD} hidden text-right text-zinc-300 sm:table-cell`}>{ordinal(v.driverRank)}</td>
+                      <td className={`${TD} hidden text-right text-zinc-300 sm:table-cell`}>{ordinal(v.driverRank)}{rankRange(v.entry) && <span className="block whitespace-nowrap text-xs text-zinc-400">likely {rankRange(v.entry)}</span>}</td>
                       <td className={`${TD} hidden text-right text-zinc-300 sm:table-cell`}>{ordinal(v.carRank)}</td>
                       <td className="hidden px-4 py-3 text-right sm:table-cell">
                         <span title={VERDICT_TEXT[v.verdict].meaning} className={`inline-block whitespace-nowrap rounded-sm border px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider ${VERDICT_STYLE[v.verdict]}`}>
@@ -119,11 +119,12 @@ export default function Ratings() {
               </DataTable>
               <p className="text-xs text-zinc-500">
                 “As a driver” and “Car” are ranks among the {model.drivers} drivers and {model.cars} cars rated. Drivers in the same car share the car's rank.
+                “Likely” is where a driver lands in 8 out of 10 redraws of the races: drivers whose ranges overlap cannot be told apart for certain.
                 “Still learning” means fewer than 15 races so far, so the rating can still move a lot.
               </p>
               <p className="rounded-sm glass p-4 text-sm text-zinc-400">
                 <span className="font-semibold text-zinc-200">Read these as estimates, not verdicts.</span> A driver is judged against their teammates, so
-                someone beside a very strong teammate can look weaker than they are. The model only sees results, not the car's true pace.
+                someone beside a very strong teammate can look weaker than they are. The model only sees who qualified and finished ahead, not the car's true pace.
               </p>
             </section>
           </>

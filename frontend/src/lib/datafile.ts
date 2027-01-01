@@ -12,7 +12,7 @@ const ROUTES: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^\/ratings$/, () => "ratings/current.json"],
   [/^\/ratings\/model$/, () => "ratings/model.json"],
   [/^\/ratings\/([A-Za-z]{3})$/, (m) => `ratings/history/${m[1].toUpperCase()}.json`],
-  [/^\/predictions\/(next|championship|review|model)$/, (m) => `predictions/${m[1]}.json`],
+  [/^\/predictions\/(next|championship|review|rewind|model)$/, (m) => `predictions/${m[1]}.json`],
   [/^\/circuits$/, () => "circuits/index.json"],
   [/^\/circuits\/([a-z0-9-]{2,60})$/, (m) => `circuits/${m[1]}.json`],
   [/^\/coverage$/, () => "coverage.json"],

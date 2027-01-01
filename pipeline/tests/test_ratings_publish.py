@@ -20,7 +20,7 @@ def test_publishes_current_card_and_history_for_every_rated_driver(tmp_path):
     count = publish_ratings(pub, report)
     assert count == len(report["current"]) == 16
     current = json.loads((tmp_path / "ratings" / "current.json").read_text())
-    assert current["version"] == "ratings-v1" and len(current["ratings"]) == 16
+    assert current["version"] == "ratings-v2" and len(current["ratings"]) == 16
     assert (tmp_path / "ratings" / "model.json").exists()
     code = current["ratings"][0]["code"]
     history = json.loads((tmp_path / "ratings" / "history" / f"{code}.json").read_text())

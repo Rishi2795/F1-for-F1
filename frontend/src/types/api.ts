@@ -258,6 +258,9 @@ export type RatingEntry = {
   rank: number;
   races: number;
   provisional: boolean;
+  /** the middle 80% of where this driver ranks as a driver when the races are redrawn */
+  driver_rank_lo?: number | null;
+  driver_rank_hi?: number | null;
 };
 
 export type RatingsCurrent = {
@@ -278,11 +281,17 @@ export type RatingModelCard = {
   method: string[];
   tuning: { seasons: number[] };
   test: { seasons: number[]; pairs: number; races: number };
+  skill?: { settings: { memory: number }; teammates: ModelScore; everyone: ModelScore };
   metrics: Record<string, ModelScore>;
   winner_pick: Record<string, { correct: number; races: number; accuracy: number }>;
   calibration: { bin: string; predicted: number; observed: number | null; n: number }[];
   limitations: string[];
 };
+
+/** Past races as they looked before the start, for the game: no results. `form` holds the last finishes, 0 = did not finish. */
+export type RewindDriver = { code: string; name: string; team: string; team_color: string | null; grid: number | null; form: number[]; standing: number | null; win: number; podium: number };
+export type RewindRace = { season: number; round: number; event_name: string; date: string; model: string[]; drivers: RewindDriver[] };
+export type RewindDoc = { races: RewindRace[]; model_average: number; grid_average: number };
 
 /** Race and championship forecasts (probabilities are 0..1). */
 export type ForecastDriverGrid = { grid?: number | null };

@@ -299,6 +299,8 @@ class RatingEntry(_Model):
     races: int
     provisional: bool
     team_color: str | None = None  # the driver's most recent team colour, for charts
+    driver_rank_lo: int | None = None  # rank as a driver in 8 of 10 redraws of the races: best...
+    driver_rank_hi: int | None = None  # ... to worst
 
 
 class RatingsCurrent(_Model):
@@ -424,6 +426,36 @@ class ForecastReviewRow(_Model):
     winner_name: str
     winner_win: float
     winner_rank: int  # where the model ranked the real winner (1 = it backed the right driver)
+
+
+class RewindDriver(_Model):
+    code: str
+    name: str
+    team: str
+    team_color: str | None
+    grid: int | None
+    form: list[int]  # the last finishes before this race, oldest first; 0 = did not finish
+    standing: int | None  # championship place before this race
+    win: float
+    podium: float
+
+
+class RewindRace(_Model):
+    season: int
+    round: int
+    event_name: str
+    date: str
+    model: list[str]  # the model's podium
+    drivers: list[RewindDriver]  # in grid order
+
+
+class RewindDoc(_Model):
+    """Past races as they looked before the start, for the game. Holds no results."""
+
+    schema_version: int = SCHEMA_VERSION
+    races: list[RewindRace]
+    model_average: float  # points a race the model scores in the game
+    grid_average: float  # ... and what copying the front of the grid scores
 
 
 class DuelSide(_Model):

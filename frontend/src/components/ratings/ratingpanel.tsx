@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { tag } from "../../lib/tag";
 import { useApi } from "../../hooks/useApi";
 import { Skeleton } from "../ui/states";
-import { VERDICT_TEXT, ordinal, rateAll } from "../../lib/ratings";
+import { VERDICT_TEXT, ordinal, rankRange, rateAll } from "../../lib/ratings";
 import { RatingChart } from "./ratingchart";
 import type { RatingHistory, RatingsCurrent, RatingSummary } from "../../types/api";
 
@@ -29,7 +29,7 @@ export function RatingPanel({ code, name, rating }: { code: string; name: string
         <Tile label="Overall" value={`#${rating.rank}`} sub="on the current grid" />
         {view ? (
           <>
-            <Tile label="As a driver" value={ordinal(view.driverRank)} sub={`of ${view.drivers} rated drivers`} />
+            <Tile label="As a driver" value={ordinal(view.driverRank)} sub={`of ${view.drivers} rated drivers${rankRange(view.entry) ? `, likely ${rankRange(view.entry)}` : ""}`} />
             <Tile label="Car" value={ordinal(view.carRank)} sub={`best of ${view.cars} cars`} />
           </>
         ) : (
@@ -49,7 +49,7 @@ export function RatingPanel({ code, name, rating }: { code: string; name: string
 
       {history.loading ? <Skeleton className="h-[220px]" /> : history.data && <RatingChart history={history.data.history} name={name} />}
       <p className="mt-4 text-xs text-zinc-500">
-        An estimate from every result since 2020, updated after each race. A driver is judged against their teammates, so a very strong teammate can pull the rank down. <Link to="/methodology#ratings" className="underline underline-offset-4 hover:text-zinc-300">How it works</Link>
+        An estimate from qualifying and race results, recent ones counting most. A driver is judged against their teammates, so a very strong teammate can pull the rank down. <Link to="/methodology#ratings" className="underline underline-offset-4 hover:text-zinc-300">How it works</Link>
       </p>
     </section>
   );
