@@ -40,6 +40,8 @@ jobs:
       - run: bash scripts/alert.sh "The live data is out of date" "$OK" "Visitors are seeing old data."
         env:
           OK: ${{ steps.fresh.outcome == 'success' }}
+      # The API is no longer part of the site: closes the alerts left over from when it was.
+      - run: bash scripts/alert.sh "The live API failed its health or security checks" true "Retired."
       - run: bash scripts/alert.sh "The live site failed its health or security checks" "$OK" "See the failing lines in the run."
         env:
           OK: ${{ steps.safe.outcome == 'success' }}

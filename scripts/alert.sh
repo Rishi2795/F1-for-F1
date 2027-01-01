@@ -5,11 +5,11 @@ set -euo pipefail
 title=$1 ok=$2 meaning=$3
 run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
 # only issues this workflow opened: anyone can open one with the same title on a public repository
-number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --author "app/github-actions" --limit 100 \
-  --json number,title | jq -r --arg t "$title" 'map(select(.title == $t)) | .[0].number // empty')
+numbers=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" | jq -r --arg t "$title" \
+  '.[] | select(.title == $t and .user.login == "github-actions[bot]" and .pull_request == null) | .number')
 if [ "$ok" = "true" ]; then
-  if [ -n "$number" ]; then gh issue close "$number" --repo "$GITHUB_REPOSITORY" --comment "Working again: $run"; fi
-elif [ -z "$number" ]; then
+  for number in $numbers; do gh issue close "$number" --repo "$GITHUB_REPOSITORY" --comment "Working again: $run"; done
+elif [ -z "$numbers" ]; then
   gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$meaning
 
 First failing run: $run
