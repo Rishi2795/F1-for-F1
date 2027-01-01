@@ -111,7 +111,7 @@ export type PlayerRules = {
   /** laps the team waits after the rain comes before boxing */
   rainDelay: number;
 };
-export const DEFAULT_RULES: PlayerRules = { scStops: true, scAt: 0.55, rainReact: true, rainDelay: 1 };
+export const DEFAULT_RULES: PlayerRules = { scStops: true, scAt: 0.4, rainReact: true, rainDelay: 1 };
 
 /** Sets of tyres available for the weekend. */
 export type Allocation = Record<Dry, number>;

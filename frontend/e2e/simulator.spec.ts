@@ -13,13 +13,13 @@ test.describe("strategy simulator", () => {
     await page.getByRole("group", { name: "Stint 2 tyre" }).getByRole("button", { name: "Medium" }).click();
     await page.getByRole("group", { name: "Stint 1 tyre" }).getByRole("button", { name: "Medium" }).click();
     await expect(page.getByRole("alert")).toContainText(/two different compounds/);
-    await expect(page.getByRole("button", { name: /Run 300 races/ })).toBeDisabled();
+    await expect(page.getByRole("button", { name: /Run 500 races/ })).toBeDisabled();
     await expect(page.getByRole("button", { name: "Race it live" })).toBeDisabled();
   });
 
   test("running the races reports where the car finishes, what-ifs and a sample race", async ({ page }) => {
     await page.goto("/simulation");
-    await page.getByRole("button", { name: /Run 300 races/ }).click();
+    await page.getByRole("button", { name: /Run 500 races/ }).click();
     await expect(page.getByText("Where it finishes")).toBeVisible({ timeout: 30_000 });
     await expect(page.getByText("Average finish").first()).toBeVisible();
     await expect(page.getByRole("table", { name: /different race scenarios/ }).locator("tbody tr")).toHaveCount(4);
@@ -88,7 +88,7 @@ test.describe("strategy simulator", () => {
     await page.getByRole("group", { name: "Stint 2 tyre" }).getByRole("button", { name: "Hard" }).click();
     await page.getByRole("group", { name: "Sets of tyres for the weekend" }).getByLabel("Hard").fill("0");
     await expect(page.getByRole("alert")).toContainText(/Only 0 hard sets are available/);
-    await expect(page.getByRole("button", { name: /Run 300 races/ })).toBeDisabled();
+    await expect(page.getByRole("button", { name: /Run 500 races/ })).toBeDisabled();
   });
 
   test("find the best strategy: a recommendation, best and worst case, and the safety-car timing", async ({ page }) => {

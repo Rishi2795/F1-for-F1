@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { K, MODEL } from "./fixture";
+import { scStopChance } from "./race";
 import { monteCarlo, runOnce, type Scenario } from "./montecarlo";
 
 const plan = [
@@ -41,6 +42,13 @@ describe("a simulated race", () => {
       return Math.max(...t) - Math.min(...t);
     };
     expect(spread({ sc: [{ start: 40, laps: 4 }], vsc: [] })).toBeLessThan(spread({ sc: [], vsc: [] }));
+  });
+
+  it("teams are likelier to take a stop under the safety car the older their tyres are, and rarely near the end", () => {
+    expect(scStopChance(0, 30)).toBeCloseTo(0.41);
+    expect(scStopChance(0.4, 30)).toBeGreaterThan(scStopChance(0.2, 30));
+    expect(scStopChance(1.2, 30)).toBe(1);
+    expect(scStopChance(0.9, 5)).toBeLessThan(0.2);
   });
 
   it("a stop under the safety car costs less than one under green", () => {

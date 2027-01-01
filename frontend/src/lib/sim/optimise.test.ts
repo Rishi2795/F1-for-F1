@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { K, MODEL } from "./fixture";
 import { optimise } from "./optimise";
 import { planProblem } from "./plan";
-import type { Scenario } from "./montecarlo";
+import { monteCarlo, RUNS, type Scenario } from "./montecarlo";
 import type { PlanStint } from "./types";
 
 describe("the optimiser", () => {
@@ -17,10 +17,17 @@ describe("the optimiser", () => {
     expect(planProblem(o.recommended.plan, 50)).toBeNull();
     expect(o.recommended.summary.meanPosition).toBeLessThanOrEqual(o.yours.summary.meanPosition);
     expect(o.ranked[0]).toBe(o.recommended);
-    expect(o.scScan.length).toBe(13);
+    expect(o.scScan.length).toBe(11);
     expect(o.worstCase.meanPosition).toBeGreaterThanOrEqual(o.bestCase.meanPosition);
     expect(o.scenarios).toHaveLength(4);
     for (const row of o.scenarios) expect(row.best.summary.meanPosition).toBeLessThanOrEqual(row.yours.meanPosition + 1e-9);
+  }, 60_000);
+
+  it("gives the player's plan the same number as running it on its own", async () => {
+    const yours: PlanStint[] = [{ compound: "MEDIUM", laps: 25 }, { compound: "HARD", laps: 25 }];
+    const s: Scenario = { model: MODEL, circuit: K, total: 50, trackTemp: 35, player: { code: "C", trim: 0, slot: null, plan: yours }, weather: { kind: "dry" }, events: null, scProb: 0.4 };
+    const out = await optimise(s, yours, () => false, () => {});
+    expect(out!.yours.summary.meanPosition).toBe(monteCarlo(s, RUNS, yours).meanPosition);
   }, 60_000);
 
   it("stops when asked", async () => {

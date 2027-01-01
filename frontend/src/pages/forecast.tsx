@@ -23,6 +23,7 @@ export default function Forecast() {
   const upcoming = next.data?.races[0];
   const favourite = upcoming?.drivers[0];
   const over = next.data !== null && !upcoming; // between seasons: the title is the story, and there is no next race
+  const no = (n: number) => `0${over ? (n === 2 ? 1 : n - 2) : n}`; // two sections are not there between seasons
   const champion = title.data?.drivers.find((d) => d.code === title.data?.clinched_driver);
 
   return (
@@ -31,9 +32,9 @@ export default function Forecast() {
         <PageHead
           align="split"
           kicker="Predict"
-          title="Who wins"
-          accent="next?"
-          intro="Odds for every race to come and for both championships, from a model we score in public."
+          title={over ? "How did the" : "Who wins"}
+          accent={over ? "forecast do?" : "next?"}
+          intro={over ? "The season is over, so here is how our forecasts did, misses included. New odds appear with the next calendar." : "Odds for every race to come and for both championships, from a model we score in public."}
           aside={
             <div>
               <p className="text-sm text-zinc-400">{upcoming ? upcoming.event_name : champion ? `${title.data?.season} world champion` : "Between seasons"}</p>
@@ -47,7 +48,7 @@ export default function Forecast() {
           }
         />
 
-        <JumpNav items={[...(over ? [] : [{ id: "next-h", label: "Next race" }]), { id: "title-h", label: "Title race" }, ...(title.data?.drivers.some((d) => d.positions?.length) ? [{ id: "final-h", label: "Final standings" }] : []), { id: "record-h", label: "Track record" }, { id: "accuracy-h", label: "How accurate" }]} />
+        <JumpNav items={[...(over ? [] : [{ id: "next-h", label: "Next race" }]), { id: "title-h", label: over ? "Final table" : "Title race" }, ...(!over && title.data?.drivers.some((d) => d.positions?.length) ? [{ id: "final-h", label: "Final standings" }] : []), { id: "record-h", label: "Track record" }, { id: "accuracy-h", label: "How accurate" }]} />
 
         {!over && (
         <Block id="next-h" n="01" title="Next" accent="race">
@@ -55,22 +56,22 @@ export default function Forecast() {
         </Block>
         )}
 
-        <Block id="title-h" n="02" title="Title" accent="race">
+        <Block id="title-h" n={no(2)} title={over ? "Final" : "Title"} accent={over ? "table" : "race"}>
           {title.loading ? <Skeleton className="h-[420px]" /> : title.data ? <TitlePanel data={title.data} /> : <ErrorState error={title.error} onRetry={title.reload} subject="championship forecast" />}
         </Block>
 
-        {title.data && title.data.drivers.some((d) => d.positions?.length) && (
+        {!over && title.data && title.data.drivers.some((d) => d.positions?.length) && (
           <Block id="final-h" n="03" title="Final" accent="standings">
             <PossibleStandings data={title.data} />
           </Block>
         )}
 
-        <Block id="record-h" n="04" title="Track" accent="record">
+        <Block id="record-h" n={no(4)} title="Track" accent="record">
           {review.loading ? <Skeleton className="h-64" /> : review.data ? <TrackRecord rows={review.data} /> : null}
         </Block>
 
         <section id="accuracy" className="scroll-mt-20">
-          <Block id="accuracy-h" n="05" title="How" accent="accurate">
+          <Block id="accuracy-h" n={no(5)} title="How" accent="accurate">
             {card.loading ? <Skeleton className="h-64" /> : card.data ? <Accuracy card={card.data} /> : null}
           </Block>
         </section>

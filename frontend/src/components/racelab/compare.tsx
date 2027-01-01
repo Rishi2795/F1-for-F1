@@ -7,7 +7,7 @@ import type { DriverRace, LapDoc } from "../../types/api";
 
 const W = 920;
 const H = 220;
-const M = { l: 52, r: 14, t: 12, b: 26 };
+const M = { l: 88, r: 28, t: 12, b: 26 };
 
 /** Two drivers head to head: lap-by-lap time difference, plus best sectors and top speed. */
 export function Compare({ doc, drivers }: { doc: LapDoc; drivers: DriverRace[] }) {

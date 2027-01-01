@@ -1,6 +1,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { chip } from "../ui/chipstyle";
 import type { Optimisation, Scored } from "../../lib/sim/optimise";
+import { LEVEL } from "../../lib/sim/montecarlo";
 import type { PlanStint } from "../../lib/sim/types";
 import { Tyre } from "./bits";
 import { pct0 } from "./format";
@@ -8,6 +9,17 @@ import { StatBoard } from "../ui/statboard";
 import { Reveal } from "./fx";
 
 const P = (n: number) => `P${n.toFixed(1)}`;
+
+/** The laps a plan stops on. */
+const stopsOf = (plan: PlanStint[]) => plan.slice(0, -1).map((_, i) => plan.slice(0, i + 1).reduce((n, s) => n + s.laps, 0));
+
+/** Why that timing helps or hurts, said only when the plan's own stops explain it. */
+function why(plan: PlanStint[], lap: number, good: boolean): string {
+  const stops = stopsOf(plan);
+  if (good && stops.some((s) => s >= lap - 2 && s <= lap + 8)) return "It comes as you are due to stop, so the stop costs less.";
+  if (!good && stops.some((s) => s < lap && lap - s <= 8)) return "You have just paid for a full-price stop, and rivals who waited get a cheap one.";
+  return good ? "Of all the timings tried, this one suits the plan best." : "Of all the timings tried, this one suits the plan least.";
+}
 
 function PlanChips({ plan }: { plan: PlanStint[] }) {
   return (
@@ -29,6 +41,8 @@ export function OptimiserPanel({ data, total, current, onApply }: { data: Optimi
   const gain = yours.summary.meanPosition - recommended.summary.meanPosition;
   const key = (p: PlanStint[]) => JSON.stringify(p.map((s) => [s.compound, s.laps]));
   const same = data.ranked[0] === yours;
+  const level = !same && gain < LEVEL;
+  const flat = data.worstCase.meanPosition - data.bestCase.meanPosition < 2 * LEVEL;
   const applied = !same && key(current) === key(recommended.plan);
   return (
     <div className="space-y-8">
@@ -39,7 +53,7 @@ export function OptimiserPanel({ data, total, current, onApply }: { data: Optimi
           <StatBoard
             label="Recommended plan, simulated results"
             items={[
-              { label: "Average finish", value: recommended.summary.meanPosition, format: P, headline: true, sub: "best of the plans tried" },
+              { label: "Average finish", value: recommended.summary.meanPosition, format: P, headline: true, sub: "best of the plans tried, when it finishes" },
               { label: "Win", value: recommended.summary.win, format: pct0 },
               { label: "Podium", value: recommended.summary.podium, format: pct0 },
               { label: "Points", value: recommended.summary.points, format: pct0 },
@@ -48,6 +62,8 @@ export function OptimiserPanel({ data, total, current, onApply }: { data: Optimi
           <p className="text-zinc-300" role="status">
             {same
               ? "Your plan is already the best of the options tried across the usual mix of safety cars, red flags and weather."
+              : level
+                ? `Level with your plan (${P(yours.summary.meanPosition)}): the difference is too small to matter.`
               : applied
                 ? `You have set this plan. It beat the plan you started with by ${gain.toFixed(1)} places on average (${P(yours.summary.meanPosition)} for that one).`
                 : `Beats your plan by ${gain.toFixed(1)} ${Math.abs(gain - 1) < 0.05 ? "place" : "places"} on average (${P(yours.summary.meanPosition)} for yours).`}
@@ -56,22 +72,22 @@ export function OptimiserPanel({ data, total, current, onApply }: { data: Optimi
         </div>
       </Reveal>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      {flat ? <p className="glass p-5 text-zinc-300">When a safety car comes hardly changes this plan: it averages between {P(data.bestCase.meanPosition)} and {P(data.worstCase.meanPosition)} whenever it is called.</p> : <div className="grid gap-4 md:grid-cols-2">
         <Reveal delay={0.08}>
           <div className="h-full border border-emerald-400/40 bg-emerald-400/[0.06] p-5">
             <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-emerald-300">Best case</p>
             <p className="mt-2 text-lg text-white">A safety car around lap {data.bestCase.lap}</p>
-            <p className="mt-1 text-sm text-zinc-300">The recommended plan averages <b className="text-white">{P(data.bestCase.meanPosition)}</b> when it comes then: the field bunches up just as you are due to stop.</p>
+            <p className="mt-1 text-sm text-zinc-300">The recommended plan averages <b className="text-white">{P(data.bestCase.meanPosition)}</b> when it comes then. {why(recommended.plan, data.bestCase.lap, true)}</p>
           </div>
         </Reveal>
         <Reveal delay={0.14}>
           <div className="h-full border border-red-400/40 bg-red-400/[0.06] p-5">
             <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-red-300">Worst case</p>
             <p className="mt-2 text-lg text-white">A safety car around lap {data.worstCase.lap}</p>
-            <p className="mt-1 text-sm text-zinc-300">Averages <b className="text-white">{P(data.worstCase.meanPosition)}</b> if it comes then: the rivals who have not stopped yet get the cheap stop you just paid for.</p>
+            <p className="mt-1 text-sm text-zinc-300">Averages <b className="text-white">{P(data.worstCase.meanPosition)}</b> if it comes then. {why(recommended.plan, data.worstCase.lap, false)}</p>
           </div>
         </Reveal>
-      </div>
+      </div>}
 
       <Reveal delay={0.2}><ScanChart scan={data.scScan} best={data.bestCase.lap} worst={data.worstCase.lap} total={total} /></Reveal>
 
@@ -161,7 +177,7 @@ function ScanChart({ scan, best, worst, total }: { scan: Optimisation["scScan"];
       <div aria-hidden="true" className="mt-1 flex gap-1.5 font-mono text-[11px] text-zinc-400">
         {scan.map((s) => <span key={s.lap} className="flex-1 text-center">{s.lap}</span>)}
       </div>
-      <p className="mt-2 text-xs text-zinc-400">Safety car starting at each lap of {total}; taller is a better finish for your plan. Green is the best timing, red the worst.</p>
+      <p className="mt-2 text-xs text-zinc-400">Safety car starting at each lap of {total}; taller is a better finish for the recommended plan. Green is the best timing, red the worst.</p>
     </figure>
   );
 }

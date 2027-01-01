@@ -10,30 +10,30 @@
     "traffic": 5,
     "pass": 3,
     "dnfP": 0.098,
-    "formEarly": 0.35
+    "formEarly": 0.2
   },
   "before": {
     "races": 39,
-    "places": 2.18,
+    "places": 2.202,
     "grid_places": 2.322,
     "winner_picked": 0.513,
     "pole_won": 0.718,
-    "winner_log_loss": 1.362
+    "winner_log_loss": 1.367
   },
   "after": {
     "races": 39,
-    "places": 2.002,
+    "places": 2.025,
     "grid_places": 2.322,
     "winner_picked": 0.667,
     "pole_won": 0.718,
-    "winner_log_loss": 1.218
+    "winner_log_loss": 1.158
   },
   "before_qualifying": {
     "races": 39,
-    "places": 2.149,
+    "places": 2.122,
     "grid_places": 2.322,
-    "winner_picked": 0.615,
+    "winner_picked": 0.564,
     "pole_won": 0.718,
-    "winner_log_loss": 1.399
+    "winner_log_loss": 1.38
   }
 }

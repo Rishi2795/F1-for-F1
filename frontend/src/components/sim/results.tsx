@@ -1,7 +1,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { COMPOUND_COLOR } from "../../lib/sim/types";
 import type { CarResult } from "../../lib/sim/race";
-import type { Summary } from "../../lib/sim/montecarlo";
+import { LEVEL, type Summary } from "../../lib/sim/montecarlo";
 import { StatBoard } from "../ui/statboard";
 import { Reveal } from "./fx";
 import { pct0 } from "./format";
@@ -15,13 +15,13 @@ export function ResultsPanel({
 }: { mine: Summary; reference: Summary | null; referenceLabel: string | null; whatIf: WhatIf[]; runs: number; findings: string[] }) {
   const delta = reference ? reference.meanPosition - mine.meanPosition : 0;
   const verdict =
-    !reference ? null : Math.abs(delta) < 0.15 ? "About level with the usual plan." : delta > 0 ? `Better than the usual plan by ${delta.toFixed(1)} places on average.` : `The usual plan finishes ${(-delta).toFixed(1)} places higher on average.`;
+    !reference ? null : Math.abs(delta) < LEVEL ? "About level with the usual plan." : delta > 0 ? `Better than the usual plan by ${delta.toFixed(1)} places on average.` : `The usual plan finishes ${(-delta).toFixed(1)} places higher on average.`;
   return (
     <div className="space-y-8">
       <StatBoard
         label="Results of the simulated races"
         items={[
-          { label: "Average finish", value: mine.meanPosition, format: place, sub: `over ${runs} races`, headline: true },
+          { label: "Average finish", value: mine.meanPosition, format: place, sub: "when the car finishes", headline: true },
           { label: "Win", value: mine.win, format: pct0, sub: "first place" },
           { label: "Podium", value: mine.podium, format: pct0, sub: "top three" },
           { label: "Points", value: mine.points, format: pct0, sub: `${mine.meanPoints.toFixed(1)} on average` },
@@ -94,7 +94,7 @@ function Histogram({ finish, reference }: { finish: number[]; reference: number[
       <div aria-hidden="true" className="mt-1 flex gap-1 font-mono text-[11px] text-zinc-400">
         {finish.map((_, i) => <span key={i} className="flex-1 text-center">{i + 1}</span>)}
       </div>
-      <p className="mt-2 text-xs text-zinc-400">Red is the podium, white the points. {reference && "Dashed marks show the usual plan."}</p>
+      <p className="mt-2 text-xs text-zinc-400">Red is the podium, white the points. Retirements are the bars at the far right. {reference && "Dashed marks show the usual plan."}</p>
     </figure>
   );
 }

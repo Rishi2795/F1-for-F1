@@ -78,7 +78,8 @@ export function TrackReplay({ doc, drivers, outline, telemetry, replay, incident
         const frac = c.state === "out" ? (out && live ? live.frac : null) : live ? live.frac : suspended ? 1 - 0.006 * grid : c.state === "racing" ? c.frac : c.state === "finished" ? 0 : c.state === "grid" ? 1 - 0.006 * grid : null;
         return { code: d.code, meta, c, dist: distanceAt(c), frac, live, inPit, out, cause, tyre: stint?.compound ?? null };
       })
-      .sort((a, b) => b.dist - a.dist);
+      // level on distance (the start) means grid order, not the order the file happens to list them in
+      .sort((a, b) => b.dist - a.dist || (a.meta?.grid ?? 99) - (b.meta?.grid ?? 99));
   }, [doc, drivers, replay, incidents, t]);
 
   const leader = cars[0];
@@ -268,7 +269,7 @@ export function TrackReplay({ doc, drivers, outline, telemetry, replay, incident
                 {car.c.state === "out" ? "OUT" : car.c.state === "finished" ? "FINISHED" : car.inPit ? "PIT" : car.tyre ? car.tyre.slice(0, 1) : ""}
               </span>
               <span className="text-right font-mono text-xs text-zinc-300">
-                {car.c.state === "out" || car.c.state === "grid" ? "" : i === 0 ? "LEADER" : leader.dist - car.dist >= 1 ? `+${Math.floor(leader.dist - car.dist)} LAP` : `+${((leader.dist - car.dist) * avgLap).toFixed(1)}s`}
+                {car.c.state === "out" || car.c.state === "grid" ? "" : leader.dist === 0 ? `GRID ${car.meta?.grid ? `P${car.meta.grid}` : "PIT"}` : i === 0 ? "LEADER" : leader.dist - car.dist >= 1 ? `+${Math.floor(leader.dist - car.dist)} LAP` : `+${((leader.dist - car.dist) * avgLap).toFixed(1)}s`}
               </span>
             </li>
           ))}

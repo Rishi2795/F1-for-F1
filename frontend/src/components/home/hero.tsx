@@ -43,6 +43,7 @@ const Hero = () => {
 
   return (
     <section ref={section} data-scene data-hero data-title="Start" onMouseMove={onMove} className="home-scene relative min-h-[100svh] w-full bg-[#050505] overflow-hidden flex flex-col">
+      <h1 className="sr-only">F1 for F1: Formula 1 race replays, forecasts and strategy</h1>
       {/* ==========================================
           DESKTOP VIEW
       ========================================== */}

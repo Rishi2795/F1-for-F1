@@ -18,12 +18,14 @@ export function TitlePanel({ data }: { data: TitleForecast }) {
     tab === "drivers"
       ? data.drivers.map((d) => ({ id: d.code, code: d.code, name: d.name, team: d.team, color: d.team_color, points: d.points, champion: d.champion, expected: d.exp_points }))
       : data.constructors.map((c) => ({ id: c.name, name: c.name, color: c.team_color, points: c.points, champion: c.champion, expected: c.exp_points }));
-  const shown = all ? rows : rows.slice(0, 6);
   const byPoints = [...rows].sort((a, b) => b.points - a.points);
+  const table = data.races_left === 0 ? byPoints : rows;
+  const shown = all ? table : table.slice(0, 6);
   const lead = byPoints.length > 1 ? byPoints[0].points - byPoints[1].points : 0;
   const leaderName = byPoints[0]?.name ?? "";
   const favourite = rows[0];
   const left = data.races_left;
+  const finished = left === 0; // nothing left to forecast: a plain final table
 
   return (
     <div className="space-y-4">
@@ -58,14 +60,16 @@ export function TitlePanel({ data }: { data: TitleForecast }) {
         )}
       </div>
 
-      <DataTable scroll={false} caption={`${tab} championship odds after round ${data.as_of_round}`}>
+      <DataTable scroll={false} caption={`${tab} championship ${finished ? "final table" : `odds after round ${data.as_of_round}`}`}>
         <thead className={HEAD}>
           <tr>
             <th scope="col" className="px-4 py-3">RANK</th>
             <th scope="col" className={TH}>{tab === "drivers" ? "DRIVER" : "TEAM"}</th>
             <th scope="col" className={`${TH} text-right`}>POINTS</th>
-            <th scope="col" className={`${TH} w-[30%]`}>TITLE CHANCE</th>
-            <th scope="col" className="hidden px-4 py-4 text-right sm:table-cell">EXPECTED FINAL</th>
+            {finished ? <th scope="col" className={`${TH} text-right`}>BEHIND</th> : <>
+              <th scope="col" className={`${TH} w-[30%]`}>TITLE CHANCE</th>
+              <th scope="col" className="hidden px-4 py-4 text-right sm:table-cell">EXPECTED FINAL</th>
+            </>}
           </tr>
         </thead>
         <tbody>
@@ -74,8 +78,10 @@ export function TitlePanel({ data }: { data: TitleForecast }) {
               <td className="px-4 py-2"><Pos n={i + 1} /></td>
               <td className={TD}><DriverCell name={r.name} code={r.code} color={r.color} team={r.team} /></td>
               <td className={`${TD} text-right font-mono text-zinc-300`}>{r.points}</td>
-              <td className={TD}><ProbBar value={r.champion} lead={i === 0} delay={i * 40} label={`${r.name} title chance`} /></td>
-              <td className="hidden px-4 py-3 text-right font-mono text-zinc-400 sm:table-cell">{Math.round(r.expected)}</td>
+              {finished ? <td className={`${TD} text-right font-mono text-zinc-400`}>{i === 0 ? "Champion" : `-${byPoints[0].points - r.points}`}</td> : <>
+                <td className={TD}><ProbBar value={r.champion} lead={i === 0} delay={i * 40} label={`${r.name} title chance`} /></td>
+                <td className="hidden px-4 py-3 text-right font-mono text-zinc-400 sm:table-cell">{Math.round(r.expected)}</td>
+              </>}
             </tr>
           ))}
         </tbody>
@@ -84,10 +90,10 @@ export function TitlePanel({ data }: { data: TitleForecast }) {
       {rows.length > 6 && (
         <button type="button" aria-pressed={all} onClick={() => setAll((v) => !v)} className={chip(all)}>{all ? "SHOW TOP 6" : `SHOW ALL ${rows.length}`}</button>
       )}
-      {tab === "drivers" && <WhatDoesHeNeed data={data} />}
-      <p className="text-xs text-zinc-500">
+      {!finished && tab === "drivers" && <WhatDoesHeNeed data={data} />}
+      {!finished && <p className="text-xs text-zinc-500">
         Sprint races are not simulated, so expected points are for Grand Prix weekends only. A title counts as decided only if it is out of reach even with a win in every sprint.
-      </p>
+      </p>}
     </div>
   );
 }

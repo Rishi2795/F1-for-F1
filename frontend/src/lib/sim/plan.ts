@@ -90,7 +90,7 @@ function search(model: SimModel, k: SimCircuit, total: number, trackTemp: number
     const prev = out.get(key);
     if (!prev || time < prev.time) out.set(key, { plan: seq.map((c, i) => ({ compound: c, laps: lens[i], mode: "standard" as const })), time, stops: seq.length - 1 });
   };
-  for (const relax of [1.1, 1.7]) {
+  for (const relax of [1, 1.1, 1.7]) {
     for (const a of DRY) {
       for (const b of DRY) {
         if (a === b) continue;

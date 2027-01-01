@@ -35,9 +35,9 @@ export function insights(
 ): string[] {
   const out: string[] = [];
   const gained = mine.meanStart - mine.meanPosition;
-  const [best, worst] = likelyRange(mine.finish);
+  const [best, worst] = likelyRange(mine.whenFinished);
   out.push(
-    `Starting around P${Math.round(mine.meanStart)}, you ${Math.abs(gained) < MEANINGFUL ? "tend to finish about where you start" : `${gained > 0 ? "gain" : "lose"} ${places(Math.abs(gained))} on average`}. Eight runs in ten end between P${best} and P${worst}.`,
+    `Starting around P${Math.round(mine.meanStart)}, you ${Math.abs(gained) < MEANINGFUL ? "tend to finish about where you start" : `${gained > 0 ? "gain" : "lose"} ${places(Math.abs(gained))} on average`}. When the car finishes, eight runs in ten end between P${best} and P${worst}.`,
   );
 
   const top = [...stops.tests].sort((a, b) => a.summary.meanPosition - b.summary.meanPosition)[0];

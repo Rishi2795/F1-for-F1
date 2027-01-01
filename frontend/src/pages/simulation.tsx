@@ -15,7 +15,7 @@ import { ModelCard } from "../components/sim/modelcard";
 import { RaceProgress, Reveal, Swap } from "../components/sim/fx";
 import { useApi } from "../hooks/useApi";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
-import { monteCarloAsync, runOnce, type Scenario, type Summary } from "../lib/sim/montecarlo";
+import { CASE_RUNS, monteCarloAsync, RUNS, runOnce, type Scenario, type Summary } from "../lib/sim/montecarlo";
 import { optimise, optimiseCost, type Optimisation } from "../lib/sim/optimise";
 import { Rain } from "../components/forecast/rain";
 import { forWeekend } from "../lib/sim/weekend";
@@ -24,9 +24,6 @@ import type { CarResult, Race } from "../lib/sim/race";
 import { DEFAULT_ALLOCATION, DEFAULT_RULES, type PlanStint, type SimModel, type Weather } from "../lib/sim/types";
 import type { NextForecasts } from "../types/api";
 import { insights, shiftFirstStop, type StopTest } from "../lib/sim/insights";
-
-const RUNS = 300;
-const WHAT_IF_RUNS = 200;
 
 type Outcome = { id: number; signature: string; mine: Summary; reference: Summary | null; referenceLabel: string | null; whatIf: WhatIf[]; sample: CarResult | null; findings: string[] };
 
@@ -103,7 +100,7 @@ export default function StrategySim() {
 
   // the first stop a few laps either way, run under the same luck as the plan itself
   const stopShifts = [-4, 4].flatMap((by) => { const p = shiftFirstStop(plan, by); return p ? [{ by, plan: p }] : []; });
-  const totalRuns = RUNS * (isBest ? 1 : 2) + WHAT_IF_RUNS * (4 + 1 + stopShifts.length);
+  const totalRuns = RUNS * (isBest ? 1 : 2) + (CASE_RUNS * 4 + RUNS * stopShifts.length);
   const setupSig = JSON.stringify(setup);
   const foundNow = optimised && optimised.signature === setupSig ? optimised.data : null;
 
@@ -127,7 +124,7 @@ export default function StrategySim() {
     const total = totalRuns;
     let base = 0;
     const report = (offset: number) => (done: number) => setProgress((offset + done) / total);
-    const sc = (frac: number, laps = 4) => ({ sc: [{ start: Math.max(2, Math.round(circuit.laps * frac)), laps }], vsc: [] });
+    const sc = (frac: number, laps = Math.max(2, Math.round(circuit.sc_laps))) => ({ sc: [{ start: Math.max(2, Math.round(circuit.laps * frac)), laps }], vsc: [] });
     const s = scenario();
     const summary = await monteCarloAsync(s, RUNS, plan, 1000, cancelled, report(base));
     base += RUNS;
@@ -146,22 +143,19 @@ export default function StrategySim() {
     ];
     const whatIf: WhatIf[] = [];
     for (const c of cases) {
-      const r = await monteCarloAsync({ ...s, ...c.over, weather: s.weather === "circuit" ? { kind: "dry" } : s.weather }, WHAT_IF_RUNS, plan, 1000, cancelled, report(base));
-      base += WHAT_IF_RUNS;
+      const r = await monteCarloAsync({ ...s, ...c.over, weather: s.weather === "circuit" ? { kind: "dry" } : s.weather }, CASE_RUNS, plan, 1000, cancelled, report(base));
+      base += CASE_RUNS;
       if (!r) return;
       whatIf.push({ label: c.label, note: c.note, summary: r });
     }
-    const stopBase = await monteCarloAsync(s, WHAT_IF_RUNS, plan, 1000, cancelled, report(base));
-    base += WHAT_IF_RUNS;
-    if (!stopBase) return;
     const tests: StopTest[] = [];
     for (const shift of stopShifts) {
-      const r = await monteCarloAsync(s, WHAT_IF_RUNS, shift.plan, 1000, cancelled, report(base));
-      base += WHAT_IF_RUNS;
+      const r = await monteCarloAsync(s, RUNS, shift.plan, 1000, cancelled, report(base));
+      base += RUNS;
       if (!r) return;
       tests.push({ by: shift.by, lap: shift.plan[0].laps, summary: r });
     }
-    const findings = insights(summary, circuit, { base: stopBase, tests }, { none: whatIf[0].summary, mid: whatIf[2].summary });
+    const findings = insights(summary, circuit, { base: summary, tests }, { none: whatIf[0].summary, mid: whatIf[2].summary });
     const sample = runOnce(s, 77, plan).runToEnd().find((c) => c.player) ?? null;
     setOutcome({ id: Date.now(), signature, mine: summary, reference, referenceLabel: reference ? "the plan teams usually run here" : null, whatIf, sample, findings });
     setProgress(null);

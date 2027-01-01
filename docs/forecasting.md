@@ -67,8 +67,12 @@ all tried and made no measurable difference: it picks the winner about as often 
   threshold on 2024 (one setting for before and after qualifying), scores 2025 to 2026, and writes
   `src/lib/sim/validation.json`. Copy the fitted numbers into the constants at the top of `src/lib/sim/race.ts`. Set
   `SIM_DATA` to test another published bundle.
+* **Safety cars** (`race.ts`, `SC_STOP`): whether a rival takes the cheap stop follows what teams did in all 58 dry-race
+  safety cars since 2019, by how worn the tyre was; the field takes about three laps to close up.
+* **Sample size** (`montecarlo.ts`, `RUNS`): every panel uses the same number of races and the same luck, so one plan always
+  shows one number. Average finish counts only runs the car finished; the retirement chance is shown separately.
 * **Result** on 39 races: finishing order off by 2.0 places (2.3 for "finish where you start"), winner picked 67% of the time
-  (62% on recent form alone, 72% for pole). With 39 races these shares can move by about 8 points by chance. Circuit tyre
+  (56% on recent form alone, 72% for pole). With 39 races these shares can move by about 8 points by chance. Circuit tyre
   figures still come from a fit that includes the replayed races, which flatters it slightly.
 
 ## The pit window

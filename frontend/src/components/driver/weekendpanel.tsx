@@ -18,7 +18,7 @@ export function WeekendPanel({ code }: { code: string }) {
   const mate = duel && (mine === 0 ? duel.b.name : duel.a.name);
   return (
     <section aria-labelledby="weekend-h" className="glass p-6">
-      <h3 id="weekend-h" className="mb-5 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400"><span aria-hidden="true" className="h-2 w-2 bg-red-600" />THIS WEEKEND AND SEASON</h3>
+      <h3 id="weekend-h" className="mb-5 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400"><span aria-hidden="true" className="h-2 w-2 bg-red-600" />{race ? "THIS WEEKEND AND SEASON" : "THE SEASON"}</h3>
       <div className="grid gap-px border border-white/10 bg-white/10 sm:grid-cols-3">
         {f && race && (
           <div className="glass-cell p-4">
@@ -30,7 +30,7 @@ export function WeekendPanel({ code }: { code: string }) {
         {t && title && (
           <div className="glass-cell p-4">
             <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">{title.season} TITLE</p>
-            <p className="mt-2 font-serif text-3xl text-white">{t.champion >= 0.005 ? pct(t.champion) : "out"}</p>
+            <p className="mt-2 font-serif text-3xl text-white">{title.clinched_driver === code ? "Champion" : title.races_left === 0 ? `P${title.drivers.filter((d) => d.points > t.points).length + 1}` : t.champion >= 0.005 ? pct(t.champion) : "out"}</p>
             <p className="text-xs text-zinc-500">{t.points} points</p>
           </div>
         )}

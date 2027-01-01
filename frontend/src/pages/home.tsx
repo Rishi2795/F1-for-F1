@@ -37,7 +37,7 @@ export default function Home() {
   { 
     title: "Active Aerodynamics", 
     short: "Dual-mode wing configurations", 
-    detail: "Cars will feature movable front and rear wings with 'Z-mode' (high downforce for corners) and 'X-mode' (low drag for straights) to maximize efficiency.", 
+    detail: "Cars have movable front and rear wings with 'Z-mode' (high downforce for corners) and 'X-mode' (low drag for straights) to maximize efficiency.", 
     category: "AERO" 
   },
   { 
@@ -47,7 +47,7 @@ export default function Home() {
     category: "ENERGY" 
   },
   { 
-    title: "Chassis Diminution", 
+    title: "Smaller Cars", 
     short: "Smaller, lighter 2026 footprint", 
     detail: "Wheelbase reduced to 3400mm and width to 1900mm. Minimum weight cut to 768 kg to improve agility and reduce energy demand.", 
     category: "TECHNICAL" 
@@ -61,7 +61,7 @@ export default function Home() {
     { name: "Michael Schumacher", era: "2000–2004", titles: "7× World Champion", img: "https://www.merkur.de/assets/images/40/852/40852597-michael-schumacher-laesst-die-korken-knallen-2ta7xEQOSTBG.jpg", color: "#ef4444", impact: "Redefined professionalism in F1. Ferrari’s dominance was built on relentless testing and operational discipline." },
     { name: "Sebastian Vettel", era: "2010–2013", titles: "4× World Champion", img: "https://cdn.mos.cms.futurecdn.net/c6CmwiEQ2cHYUqYAK45ed8.jpg", color: "#3b82f6", impact: "Mastered peak-downforce aero. His success highlighted regulation exploitation and car-driver harmony." },
     { name: "Lewis Hamilton", era: "2014–2020", titles: "7× World Champion", img: "https://a.espncdn.com/photo/2024/1120/r1417327_1296x729_16-9.jpg", color: "#14b8a6", impact: "The reference of the hybrid era: adaptable, intelligent, and elite across massive technical refinements." },
-    { name: "Max Verstappen", era: "2021–Present", titles: "4× World Champion", img: "https://4kwallpapers.com/images/wallpapers/max-verstappen-f1-1280x1280-13972.jpeg", color: "#f97316", impact: "Combines aggressive precision with strategic maturity, defining the ground-effect era through tyre control." },
+    { name: "Max Verstappen", era: "2021–Present", titles: "4× World Champion", img: "https://i.pinimg.com/736x/2e/1f/a3/2e1fa3c0cc232ed9c7b5a3cab31b12e6.jpg", color: "#f97316", impact: "Combines aggressive precision with strategic maturity, defining the ground-effect era through tyre control." },
   ];
 
   /* ================= 04. REGULATION TIMELINE ================= */
@@ -70,7 +70,7 @@ export default function Home() {
     { year: "1980s", t: "Turbo Era", d: "Turbocharged engines reached extreme outputs, exceeding 1000hp, forcing radical safety controls and the eventual temporary ban on turbocharging.", tag: "POW-TRB", short: "Turbocharged Engines" },
     { year: "2014", t: "Hybrid Era", d: "Energy recovery systems (MGU-K/MGU-H) and software became the decisive performance differentiators in the most efficient engines ever built.", tag: "POW-HYB", short: "Energy Recovery Systems" },
     { year: "2022", t: "Ground Effect", d: "Aerodynamics were fundamentally redesigned to use under-car tunnels, reducing dirty air to allow cars to follow and overtake at high speeds.", tag: "AERO-GE", short: "Aerodynamic Redesign" },
-    { year: "2026", t: "Active Aero", d: "The future shift focuses on a 50/50 electrical-to-ICE power split and adaptive wing configurations to optimize drag-to-downforce ratios in real-time.", tag: "FUT-SPEC", short: "Adaptive Wing Configurations" }
+    { year: "2026", t: "Active Aero", d: "Close to half the power is now electric, and the wings move: flatter on the straights to cut drag, steeper in the corners for grip.", tag: "AERO-ACT", short: "Adaptive Wing Configurations" }
   ];
 
     /* ================= 05. MOTION CORE ================= */
@@ -120,7 +120,7 @@ export default function Home() {
 
         <div className="max-w-md space-y-5 md:space-y-10">
           <p className="text-base md:text-2xl text-zinc-400 font-serif leading-snug md:leading-relaxed tracking-tight">
-            A total technical departure. Modeling the interaction between 100% sustainable fuels and active aero in real-time.
+            Smaller, lighter cars with wings that change shape: flat on the straights for speed, up in the corners for grip.
           </p>
           
           <div className="flex flex-wrap gap-10 md:gap-16 border-t border-white/5 pt-4 md:pt-10">
@@ -150,8 +150,8 @@ export default function Home() {
           <div className="space-y-5 md:space-y-10">
             {[
               { label: "Minimum Weight", val: "768", unit: "kg" },
-              { label: "Turbo RPM Limit", val: "125", unit: "k" },
-              { label: "Peak G-Loading", val: "6.5", unit: "g" }
+              { label: "Wheelbase", val: "3400", unit: "mm" },
+              { label: "Width", val: "1900", unit: "mm" }
             ].map((item, i) => (
               <div key={i} className="group">
                 <div className="flex justify-between items-end mb-2 md:mb-4">
@@ -185,102 +185,6 @@ export default function Home() {
     </div>
   </div>
 </section>
-{/* 09.5 THE PINNACLE - COMPACT OPTIMIZATION */}
-<section data-scene data-title="Engineering" className="home-scene relative w-full flex items-center bg-[#050505] py-6 md:py-8 px-4 md:px-12 lg:px-24 border-b border-white/5 overflow-hidden">
-  
-  {/* Layer 1: Minimalist Texture */}
-  <div className="absolute inset-0 opacity-[0.02] pointer-events-none"
-    style={{ backgroundImage: `radial-gradient(#fff 1px, transparent 1px)`, backgroundSize: '40px 40px' }} 
-  />
-
-  <div className="max-w-[1200px] mx-auto w-full border border-white/5 relative z-10 bg-[#070707]/60 flex flex-col">
-    
-    {/* HEADER BLOCK - Optimized Height */}
-    <div className="border-b border-white/5 p-4 md:p-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-      <div className="space-y-2">
-        <div className="flex items-center gap-3">
-          <span className="w-1.5 h-1.5 bg-red-600" />
-          <span className="text-[11px] md:text-[11px] font-mono tracking-[0.1em] text-zinc-400 uppercase">The business of speed</span>
-        </div>
-        <h2 className="text-3xl md:text-5xl lg:text-6xl font-serif text-white uppercase leading-[0.85] tracking-tighter">
-          Engineering <br />
-          <span className="text-red-500">Marvel</span>
-        </h2>
-      </div>
-    </div>
-
-    {/* CONTENT GRID - Flexible Growth */}
-    <div className="grid grid-cols-1 lg:grid-cols-12 flex-1">
-      
-      {/* LEFT: NARRATIVE (7 Columns) */}
-      <div className="lg:col-span-7 border-b lg:border-b-0 lg:border-r border-white/5 p-4 md:p-6 flex flex-col justify-between gap-5">
-        <p className="text-lg md:text-2xl lg:text-3xl font-serif leading-tight text-zinc-300 tracking-tight">
-          "F1 is the world's fastest laboratory. A convergence of <span className="text-white underline decoration-red-600 decoration-1 underline-offset-4">sovereign wealth</span> and aerospace engineering."
-        </p>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-end">
-          <div className="space-y-4">
-            <p className="text-[11px] md:text-xs text-zinc-500 font-mono leading-relaxed uppercase tracking-tighter max-w-[280px]">
-              Since 2021, focus shifted from "Who spends" to "Who optimizes." Every gram is a line item.
-            </p>
-            <div className="flex gap-4">
-              <div className="flex-1 border-l border-zinc-800 pl-3 py-1">
-                <span className="block text-[11px] font-mono text-zinc-400 uppercase mb-1">R&D Cap</span>
-                <span className="text-xl font-serif text-white">$135M</span>
-              </div>
-              <div className="flex-1 border-l border-zinc-800 pl-3 py-1">
-                <span className="block text-[11px] font-mono text-zinc-400 uppercase mb-1">Data/Sec</span>
-                <span className="text-xl font-serif text-white">1.1M</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* RIGHT: DATA VISUAL (5 Columns) */}
-      <div className="lg:col-span-5 p-4 md:p-6 bg-black/20 flex flex-col justify-between gap-5">
-        <h3 className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400 flex items-center gap-3">
-          <span className="w-6 h-[1px] bg-red-900" /> Where the money comes from
-        </h3>
-
-        <div className="space-y-5 md:space-y-6">
-          {[
-            { label: "Constructor", val: 45, color: "bg-red-600" },
-            { label: "Partnerships", val: 35, color: "bg-zinc-200" },
-            { label: "Broadcast", val: 20, color: "bg-zinc-800" }
-          ].map((item, i) => (
-            <div key={i} className="group">
-              <div className="flex justify-between items-end mb-2">
-                <div className="space-y-1">
-                  <span className="text-[11px] font-mono uppercase text-zinc-400 tracking-tighter group-hover:text-white transition-colors">{item.label}</span>
-                </div>
-                <span className="text-2xl md:text-3xl font-serif text-white tracking-tighter">{item.val}%</span>
-              </div>
-              <div className="h-[1px] w-full bg-zinc-900 overflow-hidden">
-                <motion.div 
-                  initial={{ x: "-100%" }} 
-                  whileInView={{ x: "0%" }} 
-                  transition={{ duration: 1, delay: i * 0.1 }}
-                  className={`h-full ${item.color}`} 
-                  style={{ width: `${item.val}%` }}
-                />
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="flex justify-between items-center pt-2">
-          <div className="flex gap-1">
-             <div className="w-1 h-1 bg-red-600/20" />
-             <div className="w-1 h-1 bg-red-600/40" />
-             <div className="w-1 h-1 bg-red-600/60" />
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
 {/* 11. World champions on the grid, from the published data */}
 <Reign />
 

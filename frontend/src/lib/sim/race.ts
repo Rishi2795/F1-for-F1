@@ -59,6 +59,7 @@ type CarState = {
   held: number; // green laps spent stuck behind a car it could not pass
   wetDelay: number;
   dsq: boolean;
+  scLap: number; // the lap its team has decided to stop on under this safety car (0: staying out)
   outLap: number; // the lap a car retires on (Infinity: it finishes)
 };
 
@@ -110,6 +111,24 @@ const BUNCH_S = 1.1;
 const RESTART_GAP_S = 0.4; // cars line up on the grid again after a red flag
 const isWetTyre = (c: Compound) => c === "INTERMEDIATE" || c === "WET";
 
+/** How often a team that still had a stop to make took it under a safety car, by how much of its tyre's life was used.
+ *  Counted from every dry-race safety car since 2019 (58 of them); 2019-23 and 2024-26 show the same shape. */
+const SC_STOP: [number, number][] = [[0.1, 0.41], [0.3, 0.63], [0.5, 0.86], [0.7, 0.96], [0.9, 0.98]];
+const SC_LATE = 0.11; // ... and with eight laps or fewer to go
+/** Share of the gap left after each lap behind the safety car: the queue takes about three laps to form. */
+const SC_CLOSING = [0.6, 0.25, 0];
+
+export function scStopChance(tyreLife: number, left: number): number {
+  if (left <= 8) return SC_LATE;
+  if (tyreLife <= SC_STOP[0][0]) return SC_STOP[0][1];
+  for (let i = 1; i < SC_STOP.length; i++) {
+    const [x1, y1] = SC_STOP[i];
+    const [x0, y0] = SC_STOP[i - 1];
+    if (tyreLife <= x1) return y0 + ((tyreLife - x0) / (x1 - x0)) * (y1 - y0);
+  }
+  return 1;
+}
+
 /** A lap-by-lap race of the whole field: tyres, fuel, traffic, safety cars, rain and pit decisions. */
 export class Race {
   readonly cfg: RaceConfig;
@@ -121,6 +140,8 @@ export class Race {
   private wasWet = false;
   private lastFlag: Flag = "green";
   private restartLap = -1;
+  private scRun = 0; // laps spent behind the current safety car
+  private scOpen = 0; // the first lap of it on which cars can reach the pits
   /** the race is stopped under a red flag and waiting for `restart()` */
   suspended = false;
   /** safety cars, VSCs and red flags: a copy, so race control can add to it without touching the scenario */
@@ -154,6 +175,7 @@ export class Race {
         held: 0,
         wetDelay: -1,
         dsq: false,
+        scLap: 0,
         outLap: this.rand() < this.tune.dnfP ? 2 + Math.floor(this.rand() * (cfg.total - 2)) : Infinity,
       };
     });
@@ -202,6 +224,17 @@ export class Race {
     } else if (this.wasWet && wet < 0.08) {
       say("dry", "The track is dry again");
       this.wasWet = false;
+    }
+
+    this.scRun = flag === "sc" ? this.scRun + 1 : 0;
+    if (this.scRun === 1) {
+      // Every pit wall makes its call as the safety car comes out. Whether the field can still stop on this lap or only on the
+      // next depends on where it was on the track, so it is the same for everyone, the player's car included.
+      this.scOpen = lap + (this.rand() < 0.5 ? 0 : 1);
+      for (const c of this.cars) {
+        const life = isWetTyre(c.compound) ? 0 : (c.age + 1) / k.max_age[c.compound as Dry];
+        c.scLap = this.rand() < scStopChance(life, total - lap) ? this.scOpen : 0;
+      }
     }
 
     const gapAhead = new Map<number, number>();
@@ -288,10 +321,9 @@ export class Race {
   /** Behind the safety car the field closes up. */
   private bunchUp(lap: number): void {
     const sorted = this.cars.filter((c) => c.outLap > lap).sort((a, b) => a.t - b.t);
-    for (let i = 1; i < sorted.length; i++) {
-      const limit = sorted[i - 1].t + BUNCH_S;
-      if (sorted[i].t > limit) sorted[i].t = limit;
-    }
+    const gaps = sorted.map((c, i) => (i ? c.t - sorted[i - 1].t : 0));
+    const keep = SC_CLOSING[Math.min(this.scRun, SC_CLOSING.length) - 1];
+    for (let i = 1; i < sorted.length; i++) sorted[i].t = sorted[i - 1].t + Math.min(gaps[i], BUNCH_S + keep * Math.max(0, gaps[i] - BUNCH_S));
   }
 
   private slickFor(c: CarState, left: number): Dry {
@@ -330,7 +362,7 @@ export class Race {
     if (cur && next) {
       const last = c.stintLap + 1 >= cur.laps;
       const at = rules ? rules.scAt : 0.55;
-      const cheap = rules && !rules.scStops ? false : flag === "sc" ? c.stintLap + 1 >= at * cur.laps : flag === "vsc" ? c.stintLap + 1 >= Math.min(0.95, at + 0.2) * cur.laps : false;
+      const cheap = rules && !rules.scStops ? false : flag === "sc" && !rules ? c.scLap === lap : flag === "sc" ? lap >= this.scOpen && c.stintLap + 1 >= at * cur.laps : flag === "vsc" ? c.stintLap + 1 >= Math.min(0.95, at + 0.2) * cur.laps : false;
       if (last || cheap) return next.compound;
     }
     // a tyre that is long past anything seen at this circuit comes off
@@ -433,13 +465,15 @@ export class Race {
     r.lastFlag = this.lastFlag;
     r.restartLap = this.restartLap;
     r.suspended = this.suspended;
+    r.scRun = this.scRun;
+    r.scOpen = this.scOpen;
     const left = Math.max(1, this.cfg.total - this.lap);
     r.cars.forEach((c, i) => {
       const o = this.cars[i];
       Object.assign(c, {
         t: o.t, compound: o.compound, age: o.age, mode: o.mode, plan: o.plan, stintIdx: o.stintIdx, stintLap: o.stintLap,
         pits: [...o.pits], laps: [...o.laps], positions: [...o.positions], compounds: [...o.compounds], used: new Set(o.used),
-        jitter: o.jitter, held: o.held, wetDelay: o.wetDelay, dsq: o.dsq,
+        jitter: o.jitter, held: o.held, scLap: o.scLap, wetDelay: o.wetDelay, dsq: o.dsq,
       });
       const alive = o.outLap > this.lap;
       c.outLap = alive ? (r.rand() < this.tune.dnfP * (left / this.cfg.total) ? this.lap + 1 + Math.floor(r.rand() * left) : Infinity) : o.outLap;

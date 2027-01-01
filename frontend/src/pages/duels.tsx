@@ -97,7 +97,7 @@ export default function Duels() {
                   </div>
                 </dl>
                 {(d.only_a_finished > 0 || d.only_b_finished > 0) && (
-                  <p className={`text-xs text-zinc-500 ${open === id ? "" : "hidden md:block"}`}>One driver finished while the other did not: {aName} {d.only_a_finished} times, {bName} {d.only_b_finished} times. Those races are left out of the race result score.</p>
+                  <p className={`text-xs text-zinc-500 ${open === id ? "" : "hidden md:block"}`}>One driver finished while the other did not: {aName} {d.only_a_finished} {d.only_a_finished === 1 ? "time" : "times"}, {bName} {d.only_b_finished} {d.only_b_finished === 1 ? "time" : "times"}. Those races are left out of the race result score.</p>
                 )}
                 <div className="flex flex-wrap gap-2">
                   <button type="button" aria-expanded={open === id} onClick={() => setOpen(open === id ? null : id)} className={`${chip(open === id)} md:hidden`}>{open === id ? "Less" : "Pace and points"}</button>

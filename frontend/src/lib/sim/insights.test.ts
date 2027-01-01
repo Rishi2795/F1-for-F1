@@ -4,7 +4,7 @@ import { insights, likelyRange, shiftFirstStop } from "./insights";
 import { monteCarlo, type Scenario, type Summary } from "./montecarlo";
 import { suggestPlans } from "./plan";
 
-const summary = (over: Partial<Summary>) => ({ meanStart: 8, meanPosition: 6, meanHeld: 0, finish: [0, 0, 0, 0, 0.5, 0.5], ...over }) as Summary;
+const summary = (over: Partial<Summary>) => ({ meanStart: 8, meanPosition: 6, meanHeld: 0, finish: [0, 0, 0, 0, 0.5, 0.5], whenFinished: [0, 0, 0, 0, 0.5, 0.5], ...over }) as Summary;
 
 describe("simulator insights", () => {
   it("moves the first stop without changing the race distance", () => {

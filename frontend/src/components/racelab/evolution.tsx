@@ -5,7 +5,7 @@ import type { DriverRace, LapDoc } from "../../types/api";
 
 const W = 920;
 const H = 240;
-const M = { l: 60, r: 14, t: 12, b: 28 };
+const M = { l: 60, r: 28, t: 12, b: 28 };
 
 /** The field's typical lap time across the race: it falls as the track rubbers in and cars burn fuel, and jumps after flags. */
 export function Evolution({ doc, drivers }: { doc: LapDoc; drivers: DriverRace[] }) {
