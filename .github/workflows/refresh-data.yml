@@ -1,7 +1,7 @@
 name: Refresh data
 
 # Pulls the latest results, rebuilds the models and forecasts, runs every data-quality gate, and publishes the result
-# straight to main, which redeploys the API. No person and no secret is involved: every source is free and public.
+# straight to main, which redeploys the site (Vercel serves the data next to the pages). No person and no secret is involved: every source is free and public.
 #
 # Two jobs on purpose. "build" runs all the third-party code and can only read the repository. "publish" can write, and
 # runs nothing but git and GitHub's own command line on the files "build" produced.
@@ -44,8 +44,7 @@ jobs:
           cache: pip
           cache-dependency-path: |
             pipeline/requirements-dev.txt
-            backend/requirements.txt
-      - run: pip install -r pipeline/requirements-dev.txt -r backend/requirements.txt
+      - run: pip install -r pipeline/requirements-dev.txt
       - name: Refresh (ingest, qualifying, practice, derived stats, ratings, forecasts, gates)
         working-directory: pipeline
         env:
@@ -106,9 +105,9 @@ jobs:
             git pull --rebase origin main
           done
           exit 1
-      # A push made with the built-in token starts no other workflow, and Render only deploys a commit whose checks have
-      # passed. So CI is started here by hand.
-      - name: Start CI, which lets the API deploy
+      # Vercel deploys the push by itself. A push made with the built-in token starts no other workflow, so CI is started
+      # here by hand.
+      - name: Start CI on the published data
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref main

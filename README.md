@@ -57,11 +57,11 @@ npm run dev                              # VITE_API_URL=http://localhost:8000/ap
 
 Checks: `ruff check backend pipeline`, `pytest` in `backend/` and `pipeline/`, and in `frontend/`: `npm run typecheck`, `npm test`, `npm run lint`, `npm run build`, `npm run e2e`.
 
-Deployment (Vercel for the site, Render for the API, no database) is in [docs/deploy.md](docs/deploy.md).
+Deployment (Vercel serves the site and its data; no server, no database) is in [docs/deploy.md](docs/deploy.md).
 
 ## Branches
 
-* **`main`** is the released version: Vercel and Render deploy it, and the scheduled jobs run from it. The data refresh commits new data here by itself.
+* **`main`** is the released version: Vercel deploys it, and the scheduled jobs run from it. The data refresh commits new data here by itself.
 * **`dev`** is where features and fixes go. Branch from `dev`, merge back into `dev`, and open a pull request from `dev` to `main` to release.
 * Do not commit `backend/data/published` or `audit` on `dev`: they belong to the refresh on `main`. To get the latest data, merge `main` into `dev`.
 * An urgent fix can branch from `main`; merge `main` into `dev` afterwards.
